@@ -119,11 +119,19 @@ def _write(path, xyz, meta, mask, *, source=None, keep_ink=False):
 
 def run(args):
     keep_ink = getattr(args, "keep_ink", False)
+    half_step = getattr(args, "half_step", False)
+    if half_step and (args.polish or args.existing):
+        raise ValueError(
+            "Choose --half-step only for an automatic fit without --polish"
+        )
+    refine_fit = args.polish or half_step
     if keep_ink and not args.out:
         raise ValueError(
             "--keep-ink requires --out. For review only, use it at merge time."
         )
     if args.existing:
+        if getattr(args, "fast", False):
+            raise ValueError("--fast requires an automatic fit")
         if not args.review or args.out or args.adaptive or args.polish or args.pins:
             raise ValueError(
                 "Use --existing with --review and without --out, --adaptive, --polish or --pins"
@@ -211,16 +219,32 @@ def run(args):
             print(f"Wrote {args.review} from the supplied surface")
             return
         solver = trace
-        if args.adaptive or args.review or args.polish:
+        if args.adaptive or args.review or refine_fit:
             from .alternative import trace as solver
-        prediction = solver(seed, k, s, volume, origin)
-        if args.polish:
+        if getattr(args, "fast", False):
+            from .fast import trace as fast_trace
+
+            prediction = fast_trace(
+                seed,
+                k,
+                s,
+                volume,
+                origin,
+                adaptive=bool(args.adaptive or args.review or refine_fit),
+            )
+        else:
+            prediction = solver(seed, k, s, volume, origin)
+        if refine_fit:
             from .polish import refine
 
             # Match the float32 handoff used for scoring, without rounding the approved input.
             start = prediction.copy()
             start[s] = start[s].astype("f4")
             prediction = refine(start, k, s, volume, origin)
+            if half_step:
+                from .halfstep import midpoint
+
+                prediction[s] = midpoint(start[s], prediction[s])
         _check_xyz(prediction[s], origin, volume.shape, "Predicted cells")
         # For an explicit redo only, keep the old proposal for display AFTER fitting.
         previous = None
@@ -317,6 +341,16 @@ def main(argv=None):
     parser.add_argument("--title", help="Display label for the standalone editor")
     parser.add_argument("--out", type=Path, help="New output tifxyz directory")
     add_ink_option(parser)
+    parser.add_argument(
+        "--half-step",
+        action="store_true",
+        help="Apply half the residual CT update to Adaptive (experimental)",
+    )
+    parser.add_argument(
+        "--fast",
+        action="store_true",
+        help="Reuse phase samples and the tangent solve for enclosed gaps",
+    )
     parser.add_argument(
         "--polish",
         action="store_true",

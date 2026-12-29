@@ -262,6 +262,16 @@ def main(argv=None):
     p.add_argument("--out", type=Path, help="New tifxyz directory")
     add_ink_option(p)
     p.add_argument(
+        "--half-step",
+        action="store_true",
+        help="Apply half the residual CT update to Adaptive (experimental)",
+    )
+    p.add_argument(
+        "--fast",
+        action="store_true",
+        help="Reuse phase samples and the tangent solve for enclosed gaps",
+    )
+    p.add_argument(
         "--review",
         type=Path,
         help="New offline HTML editor. For empty gaps you may omit --out and merge later with --source",

@@ -6,6 +6,8 @@ Use Python 3.11 or newer. Run these commands from the repository root after inst
 
 **To leave part of a gap open**, use [review before writing a mesh](PARTIAL.md#review-first-on-your-own-data). For a missing component, pass `--review inspect.html` without `--out`, then use `lamina.merge --source` with the original full mesh. A redo still requires `--out`.
 
+Add `--fast` for an automatic CPU fit that reuses unchanged samples and sparse factors. The [12 matched cases](results/match.md#cpu-work-and-mesh-export) produced identical Adaptive coordinates with and without it. Add `--half-step` to try half of the CT refinement after Adaptive. Choose only one of `--polish` and `--half-step`. Both require an automatic fit. Inspect the starting trace and the resulting mesh on CT. The [half-step lost score on six of twelve new holes](results/transfer.md).
+
 ## Try an enclosed hole on PHerc0139
 
 ```sh

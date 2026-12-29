@@ -9,6 +9,8 @@ from lamina.panel import fingerprint, render
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 EDITORS = {
+    "depth_w057.zip": "w057.html",
+    "depth_w058.zip": "w058.html",
     "gap_893.zip": "gap_893.html",
     "gap_1158.zip": "gap_1158.html",
     "PHerc0814.zip": "Lamina_PHerc0814.html",
@@ -64,7 +66,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--kits", type=Path, default=EXAMPLES)
     parser.add_argument(
-        "--out", type=Path, help="Rebuild all three kits into a new directory"
+        "--out", type=Path, help="Rebuild all kits into a new directory"
     )
     args = parser.parse_args()
     if args.out:

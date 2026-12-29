@@ -4,6 +4,12 @@
 
 [Open the walkthrough](GUIDE.md) · [Download the offline demo](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/PHerc0814.zip) · [See both gains and losses](results/auto.md)
 
+## Repair two failed traces yourself
+
+[Try w057](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/depth_w057.zip) or [w058](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/depth_w058.zip). Open the HTML, inspect the CT, then select **Apply simulated marks**. [Score your exported tifxyz](results/transfer.md) against the hidden reference. Across 12 new locations, one simulated depth per half-step repair corrected 2,021 large errors and introduced 160. Both failures crossed into the passing range. We have no estimates of human accuracy or time saved.
+
+On the [12 small holes from the SurfNet comparison](results/match.md), default CPU repair scored 95.61 against published means of 82.28 for GrowPatch and 96.00 for standalone SurfNet. It passed both GrowPatch failures with zero new failures. Both recovered locations overlap prior development. SurfNet passed all twelve. The optional fast path reduced total solver CPU time by 22% with identical coordinates. [Reproduce 84 native mesh conversions](results/match_native.log) or [see the separate PHerc0211 run](results/match_0211.md).
+
 ## Two checks before export
 
 **Before editing**, [open the 893-vertex PHerc0814 example](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/gap_893.zip). Choose **Surface → Inspect largest disagreement**. Compare the CT fit against the orange rim-only depth in two sections, then locate the point on the scanner slice. This [inspection shortcut](benchmark/PRIORITY.md) can miss a layer jump. Both original holes lack ground truth.

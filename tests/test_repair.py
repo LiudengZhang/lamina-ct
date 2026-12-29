@@ -190,3 +190,14 @@ def test_real_solver_on_synthetic_hole(tmp_path):
     np.testing.assert_array_equal(cli._sheet(src)[0], q)
     with pytest.raises(SystemExit):
         repair.main(args)
+    fast = tmp_path / "fast"
+    args[args.index(str(out))] = str(fast)
+    repair.main([*args, "--fast"])
+    np.testing.assert_array_equal(cli._sheet(fast)[0], result)
+    np.testing.assert_array_equal(cli._sheet(fast)[2], flags)
+    half = tmp_path / "half"
+    args[args.index(str(fast))] = str(half)
+    repair.main([*args, "--fast", "--half-step"])
+    np.testing.assert_array_equal(cli._sheet(half)[0][~s], q[~s])
+    with pytest.raises(SystemExit):
+        repair.main([*args, "--half-step", "--polish"])
