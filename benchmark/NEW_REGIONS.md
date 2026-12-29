@@ -2,6 +2,12 @@
 
 These 22 regions come from **14 previously sampled scans**. They test generalization to new locations within familiar scans. A new location can have similar papyrus structure and overlapping CT context. Keep these measurements separate from the earlier 57 cases.
 
+## Replay from the supplied proposals
+
+Install `requirements.txt` and run `python -m benchmark.replay_pairs` from the repository root. The [replay](replay_pairs.py) recomputes the blend from each pair of fixed input meshes, verifies the rim and scores the four methods in the [December table](../DECEMBER.md). It reads [paired.zip](../examples/paired.zip) directly. With `--out repairs` it writes the 22 level-zero tifxyz surfaces to a new folder. All predictions finish before the scoring code opens any reference array. The exact XYZ hashes describe the original build. The replay also checks scores to 0.01 points to allow for numerical differences.
+
+To rebuild the pack after completing the CT workflow below, run `python -m benchmark.pair_pack ../prospective --out rebuilt.zip`. The builder checks the recorded output hashes and expects the original floating-point results. Compression libraries can change binary ZIP bytes. The replay checks the digest of the distributed archive.
+
 ## Selection before scoring
 
 We fixed the [window manifest](region_manifest.json) before running the comparison on these targets. Its SHA-256 is `838188a43872e16836cbecf792871440b40fe62965432a38857b0cb65e4374ab`. The [builder](new_regions.py) verifies the manifest, including a digest of every 70 × 70 XYZ array stored as little-endian float32 in row-major order. It reads geometry to determine eligibility. No CT intensities, solver outputs, simulated responses or previous scores enter selection.

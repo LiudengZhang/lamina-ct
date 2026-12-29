@@ -2,7 +2,7 @@
 
 Follow a sheet through a gap in CT, check up to five depths in two crossing sections and export a new **tifxyz** surface. Lamina can start from the approved rim alone or from a complete proposal made by another solver. It runs on CPU. The interactive editor works offline.
 
-**[Download the worked example](examples/PHerc0814.zip)** · [Edit your own patch](GUIDE.md) · [Inspect all 57 trials](results/guided.md) · [Reproduce](benchmark/GUIDED.md)
+**[December update · replay 22 repairs offline](DECEMBER.md)** · [Download the worked example](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/PHerc0814.zip) · [Edit your own patch](GUIDE.md) · [Inspect all 57 trials](results/guided.md) · [Reproduce](benchmark/GUIDED.md)
 
 Unzip the example and open `Lamina_PHerc0814.html` in a desktop browser. Click **Apply simulated marks** to see the effect of five reference depths. Switch the texture back and forth, inspect site 3 and try moving that mark. **Reset** returns to the automated fill. The download includes the matching starting mesh. No installation or scan download is needed for this example.
 
@@ -22,6 +22,8 @@ For a new gap, start with the approved rim and a CT crop. Use [one additional CT
 All 22 gaps are new locations on 14 previously sampled scans. These scores cover **all 1,600 hidden vertices** per gap. The later methods used the 90 earlier patches for development. Keep these scores separate from the simulated review below.
 
 The additional CT step improved 13 of 22 gaps relative to Adaptive. The blend improved 16 of 22 relative to Papyrus Fill CT, with a median gain of 0.61 points. Much of the mean difference came from PHerc1447. Excluding that scan reduced the mean gain over Papyrus Fill to 0.36 points and placed the blend below a simple average. On the 12 additional ATLAS patches Papyrus Fill scored 98.77 and the blend scored 98.66.
+
+Run `python -m benchmark.replay_pairs` after installing [the Python dependencies](requirements.txt) to reproduce the blend and score all 22 pairs from the bundled meshes. Add `--out repairs` to keep the new tifxyz surfaces. No CT download or Papyrus Fill installation is needed for this step.
 
 [All results and limits](results/auto.md) · [How to reproduce](benchmark/NEW_REGIONS.md) · [66 file round trips](results/auto_cli.csv)
 

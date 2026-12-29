@@ -1,0 +1,41 @@
+# Lamina · December 2026 update
+
+**Repair a gap without retracing the whole sheet.** A surface that crosses into the next winding can mix two layers in the flattened image. Lamina starts with the approved rim of a small hole and a local CT crop. It returns a new tifxyz mesh and keeps every vertex outside the hole fixed. If another tool has already filled the gap, an annotator can open that proposal directly and adjust it against the CT.
+
+[Open the walkthrough](GUIDE.md) · [Download the offline demo](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/PHerc0814.zip) · [See both gains and losses](results/auto.md)
+
+## Try one correction
+
+Unzip the demo, open `Lamina_PHerc0814.html` and select **3**. Follow the same layer from the gold rim in both sections. Click **Apply simulated marks** and compare the surface using **Original texture**. At site 3 the example moves seven voxels along the negative normal. Try clearing that site and putting it back. **Download tifxyz** exports the revised patch and an edit record. The [merge command](GUIDE.md#put-a-reviewed-patch-back-into-a-complete-surface) applies the record to the full starting surface.
+
+This example was selected for a visible change. Its score rose from 83.51 to 98.06 with five simulated responses. The [complete comparison](results/guided.md) includes the seven cases that got worse.
+
+## What changed since the first submission
+
+- [V2](https://github.com/LiudengZhang/lamina-ct/commit/eb517af6a8d1c4b78e9737c0f14911d56ffcab67) adds a CPU tracer that adapts to the rim and an offline editor. A depth correction moves nearby vertices with it. A [warning](results/wrong_layer.md) suggests rechecking a mark that disagrees with the others. It leaves the decision to the reviewer. The editor also [works on Papyrus Fill proposals](results/external.md).
+- [V2.1](https://github.com/LiudengZhang/lamina-ct/commit/9a0e60d553d7c348c9df2461893eac08df87c531) adds two optional automatic repairs. With one CT crop, [Polish](POLISH.md) estimates residual shifts between neighboring profiles. With two registered proposals, [Blend](BLEND.md) weights them by how sharply the surfaces bend relative to the rim. Neither path requires training or a GPU.
+
+## Replay all 22 blends on CPU
+
+From the root of a [source checkout](https://github.com/LiudengZhang/lamina-ct/archive/refs/heads/main.zip) with Python 3.11 or newer, run
+
+```sh
+python -m pip install -r requirements.txt
+python -m benchmark.replay_pairs --out repairs
+```
+
+Choose a new directory for `--out` or omit the option to discard the meshes after scoring. The [4 MiB data pack](examples/paired.zip) contains two completed proposals for every gap. The command rebuilds each blend, checks the fixed coordinates, then reads the reference surfaces to score the two inputs, their arithmetic mean and the blend. It needs no network after setup. [Rebuilding the input proposals from CT](benchmark/NEW_REGIONS.md) is a separate experiment.
+
+| Geometry score out of 100 | Papyrus Fill CT | Adaptive | Arithmetic mean | Blend |
+|---|---:|---:|---:|---:|
+| Mean over 22 new gaps | 94.04 | 96.02 | 95.62 | **96.94** |
+| Largest gain over Papyrus Fill · PHerc1447, region 00 | 76.64 | 92.68 | 84.64 | **97.15** |
+| Largest loss against Papyrus Fill · PHerc0483A, region 2 | **99.90** | 97.83 | 99.12 | 97.82 |
+
+**Automatic repair.** After development on 90 patches, we fixed [the methods and regions](benchmark/AUTO_PROTOCOL.md) and tested 22 new locations on 14 previously sampled scans. All methods used the same rim, no depth marks and all 1,600 hidden vertices. Polish raised Adaptive's mean from 96.02 to 96.27 and improved 13 cases. Blend beat Papyrus Fill on 16 cases. Much of its mean gain came from PHerc1447. Removing that scan leaves a 0.36-point gain over Papyrus Fill and puts Blend below simple averaging. Even on PHerc1447 region 00, a thin plate alone scored 99.89. [All methods and CT comparisons](results/auto.md)
+
+**Simulated review.** A separate, earlier study covered 57 gaps on PHerc1447, PHerc0814 and 13 ATLAS-15k identifiers. Up to five responses from the hidden trace raised Adaptive's mean from 92.75 to 96.18 on the other 1,595 vertices. Forty-nine cases improved, seven declined and one tied. These patches entered later automatic development. [Simulation protocol](benchmark/GUIDED.md) · [Results by scroll](results/guided.md#by-scroll)
+
+Both studies measure recovery of published geometry in enclosed gaps. Human review speed, correct layer selection by annotators and gains in readable ink remain open questions. Inspect consecutive CT slices before accepting a repair.
+
+[Original v1 study on PHerc0841 and PHerc1667](results/summary.md) · [Data sources and licenses](ATTRIBUTION.md) · [MIT software](LICENSE)
