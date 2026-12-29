@@ -1,6 +1,6 @@
 # Reproduce the surface repairs
 
-For the interactive editor, 57 new patches, simulated review and stress tests, see the [guided repair protocol](GUIDED.md).
+For the automated follow-up on 22 new locations see the [new regions and reproduction commands](NEW_REGIONS.md). For the interactive editor, 57 new patches, simulated review and stress tests, see the [guided repair protocol](GUIDED.md).
 
 Run the commands below from the **repository root**. Each experiment can run independently after setup. The shortest route to a real surface you can inspect in VC3D is the [nine-repair pilot](#nine-repairs-on-one-surface).
 

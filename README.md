@@ -6,11 +6,34 @@ Follow a sheet through a gap in CT, check up to five depths in two crossing sect
 
 Unzip the example and open `Lamina_PHerc0814.html` in a desktop browser. Click **Apply simulated marks** to see the effect of five reference depths. Switch the texture back and forth, inspect site 3 and try moving that mark. **Reset** returns to the automated fill. The download includes the matching starting mesh. No installation or scan download is needed for this example.
 
+## Automatic repair without depth marks
+
+For a new gap, start with the approved rim and a CT crop. Use [one additional CT registration step](POLISH.md) to correct residual shifts, or [combine two existing fills](BLEND.md) when you also have a Papyrus Fill CT proposal on the same grid. Both options leave the original tracer available.
+
+| Automatic method | Mean score on 22 new gaps |
+|---|---:|
+| Papyrus Fill CT | 94.04 |
+| Lamina v1 | 94.86 |
+| Adaptive | 96.02 |
+| Adaptive with one more CT registration step | 96.27 |
+| Arithmetic mean of Adaptive and Papyrus Fill | 95.62 |
+| Geometric blend of Adaptive and Papyrus Fill | **96.94** |
+
+All 22 gaps are new locations on 14 previously sampled scans. These scores cover **all 1,600 hidden vertices** per gap. The later methods used the 90 earlier patches for development. Keep these scores separate from the simulated review below.
+
+The additional CT step improved 13 of 22 gaps relative to Adaptive. The blend improved 16 of 22 relative to Papyrus Fill CT, with a median gain of 0.61 points. Much of the mean difference came from PHerc1447. Excluding that scan reduced the mean gain over Papyrus Fill to 0.36 points and placed the blend below a simple average. On the 12 additional ATLAS patches Papyrus Fill scored 98.77 and the blend scored 98.66.
+
+[All results and limits](results/auto.md) · [How to reproduce](benchmark/NEW_REGIONS.md) · [66 file round trips](results/auto_cli.csv)
+
+![Best and worst changes for each automatic comparison, showing the same region on the surface and in an XY slice](results/auto.jpg)
+
+Top two rows show the largest gain and loss of the additional CT step relative to Adaptive. Bottom two show the same extremes for the blend relative to Papyrus Fill CT. The thin plate alone scores highest on PHerc1447 region 00. Inspect several axial slices before accepting any fill.
+
 ## What five depth corrections can change
 
 A trace sometimes follows a neighboring layer through the middle of a hole. Moving a few vertices independently leaves the surrounding sheet behind. Lamina moves the intervening surface along local normals while keeping the approved rim fixed. The editor updates from five precomputed response fields without rerunning the CT solver. The [timing study](results/edit_cost.md) measures computation separately from drawing and manual review.
 
-We hid 40 × 40 squares in published traces from 15 previously unused scroll identifiers. Each method was scored at the same 1,595 unqueried vertices. **Simulated** marks came from intersections with the withheld trace, rounded to half a voxel. They represent information a reviewer might provide. They cannot tell us how often a person will recognize the right sheet.
+We hid 40 × 40 squares in published traces from 15 scroll identifiers held out for this earlier study. Each method was scored at the same 1,595 unqueried vertices. **Simulated** marks came from intersections with the withheld trace, rounded to half a voxel. They represent information a reviewer might provide. They cannot tell us how often a person will recognize the right sheet.
 
 | New panel | Gaps | Papyrus Fill CT | Lamina v1 | Adaptive | Adaptive + 5 simulated checks |
 |---|---:|---:|---:|---:|---:|

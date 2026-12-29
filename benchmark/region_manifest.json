@@ -1,0 +1,286 @@
+[
+  {
+    "ct": "PHerc1447/volumes/20250521151220-8.640um-1.2m-116keV-masked.zarr/0",
+    "mesh": "PHerc1447/segments/20260928183145-w062/mesh/intermediate/tifxyz_flattened",
+    "name": "pherc1447_w062__next_00",
+    "origin": [
+      955,
+      1184
+    ],
+    "pitch_um": 8.64,
+    "prior_rim_overlap_limit": 0,
+    "seed": 2026122901,
+    "surface": "pherc1447_w062",
+    "xyz_sha256": "82d71608ddc858a53da07308b6570a03474377f2f99c4e2dff3695c433850209"
+  },
+  {
+    "ct": "PHerc1447/volumes/20250521151220-8.640um-1.2m-116keV-masked.zarr/0",
+    "mesh": "PHerc1447/segments/20260928183145-w062/mesh/intermediate/tifxyz_flattened",
+    "name": "pherc1447_w062__next_01",
+    "origin": [
+      955,
+      350
+    ],
+    "pitch_um": 8.64,
+    "prior_rim_overlap_limit": 0,
+    "seed": 2026122901,
+    "surface": "pherc1447_w062",
+    "xyz_sha256": "f23c1646f4c90992b5f73b545e62d3a27c16ae64b406d7a5aa08a9041ed2091c"
+  },
+  {
+    "ct": "PHerc1447/volumes/20250521151220-8.640um-1.2m-116keV-masked.zarr/0",
+    "mesh": "PHerc1447/segments/20260928183145-w062/mesh/intermediate/tifxyz_flattened",
+    "name": "pherc1447_w062__next_02",
+    "origin": [
+      629,
+      425
+    ],
+    "pitch_um": 8.64,
+    "prior_rim_overlap_limit": 0,
+    "seed": 2026122901,
+    "surface": "pherc1447_w062",
+    "xyz_sha256": "d5ab73fa36fa827ea66575e25cbc37e2704bd17b2ab33d063016bc22c1a66fd2"
+  },
+  {
+    "ct": "PHerc1447/volumes/20250521151220-8.640um-1.2m-116keV-masked.zarr/0",
+    "mesh": "PHerc1447/segments/20260928183145-w062/mesh/intermediate/tifxyz_flattened",
+    "name": "pherc1447_w062__next_03",
+    "origin": [
+      886,
+      1272
+    ],
+    "pitch_um": 8.64,
+    "prior_rim_overlap_limit": 0,
+    "seed": 2026122901,
+    "surface": "pherc1447_w062",
+    "xyz_sha256": "821b7b779146e2fa0786e940d7fbaa54a1f718258c7c8dd3325f3c0f2be918fb"
+  },
+  {
+    "ct": "PHerc1447/volumes/20250521151220-8.640um-1.2m-116keV-masked.zarr/0",
+    "mesh": "PHerc1447/segments/20260928183145-w062/mesh/intermediate/tifxyz_flattened",
+    "name": "pherc1447_w062__next_04",
+    "origin": [
+      315,
+      1178
+    ],
+    "pitch_um": 8.64,
+    "prior_rim_overlap_limit": 0,
+    "seed": 2026122901,
+    "surface": "pherc1447_w062",
+    "xyz_sha256": "fe1c3ccdc9d117798325e70ff21ae2ecbf17d645003e53c526b50e4725a50eea"
+  },
+  {
+    "ct": "PHerc0814/volumes/20260309142202-2.399um-0.2m-78keV-masked.zarr/2",
+    "mesh": "PHerc0814/segments/20260226000000-46527_2um_try2/mesh/20260226000000-on-20260309142202-2.399um.tifxyz",
+    "name": "pherc0814_46527__next_00",
+    "origin": [
+      167,
+      367
+    ],
+    "pitch_um": 9.596,
+    "prior_rim_overlap_limit": 8,
+    "seed": 2026122901,
+    "surface": "pherc0814_46527",
+    "xyz_sha256": "3e650fcd65de66280a4f66bc9862d4a134414f7a9b9f8c680d476a008510f406"
+  },
+  {
+    "ct": "PHerc0814/volumes/20260309142202-2.399um-0.2m-78keV-masked.zarr/2",
+    "mesh": "PHerc0814/segments/20260226000000-46527_2um_try2/mesh/20260226000000-on-20260309142202-2.399um.tifxyz",
+    "name": "pherc0814_46527__next_01",
+    "origin": [
+      108,
+      150
+    ],
+    "pitch_um": 9.596,
+    "prior_rim_overlap_limit": 8,
+    "seed": 2026122901,
+    "surface": "pherc0814_46527",
+    "xyz_sha256": "43e82059f8d65c929f6a48fbaa0c3bf9cf89acb0e86197e76eeb8b776066ec53"
+  },
+  {
+    "ct": "PHerc0814/volumes/20260309142202-2.399um-0.2m-78keV-masked.zarr/2",
+    "mesh": "PHerc0814/segments/20260226000000-46527_2um_try2/mesh/20260226000000-on-20260309142202-2.399um.tifxyz",
+    "name": "pherc0814_46527__next_02",
+    "origin": [
+      61,
+      287
+    ],
+    "pitch_um": 9.596,
+    "prior_rim_overlap_limit": 8,
+    "seed": 2026122901,
+    "surface": "pherc0814_46527",
+    "xyz_sha256": "12407287bb5989eca5119638509efe0ce0557e179b36dab80776c82926ebe22e"
+  },
+  {
+    "ct": "PHerc0814/volumes/20260309142202-2.399um-0.2m-78keV-masked.zarr/2",
+    "mesh": "PHerc0814/segments/20260226000000-46527_2um_try2/mesh/20260226000000-on-20260309142202-2.399um.tifxyz",
+    "name": "pherc0814_46527__next_03",
+    "origin": [
+      215,
+      255
+    ],
+    "pitch_um": 9.596,
+    "prior_rim_overlap_limit": 8,
+    "seed": 2026122901,
+    "surface": "pherc0814_46527",
+    "xyz_sha256": "722f49e49d1ce25d5dec4c5b1947bc788e392507199d7ee8b861eabfcffcf26e"
+  },
+  {
+    "ct": "PHerc0814/volumes/20260309142202-2.399um-0.2m-78keV-masked.zarr/2",
+    "mesh": "PHerc0814/segments/20260226000000-46527_2um_try2/mesh/20260226000000-on-20260309142202-2.399um.tifxyz",
+    "name": "pherc0814_46527__next_04",
+    "origin": [
+      26,
+      416
+    ],
+    "pitch_um": 9.596,
+    "prior_rim_overlap_limit": 8,
+    "seed": 2026122901,
+    "surface": "pherc0814_46527",
+    "xyz_sha256": "a6bfc6691b46fc918bff7f9fec2abb49b21e273cbd9c3eea878ebcb9c1abad9d"
+  },
+  {
+    "ct": "PHerc0175A/volumes/20250521115057-8.640um-1.2m-116keV-masked.zarr/0",
+    "name": "atlas_PHerc0175A_2",
+    "origin": [
+      26,
+      54
+    ],
+    "pitch_um": 8.640000343322754,
+    "shard": 4,
+    "surface": "PHerc0175A-x04755-y05115-z06342",
+    "xyz_sha256": "7f02469ab515d9418243d26a0d4db897355b3bbdf1dfb68e0f3e28468c4bab70"
+  },
+  {
+    "ct": "PHerc0175B/volumes/20250521125822-8.640um-1.2m-116keV-masked.zarr/0",
+    "name": "atlas_PHerc0175B_2",
+    "origin": [
+      38,
+      54
+    ],
+    "pitch_um": 8.640000343322754,
+    "shard": 4,
+    "surface": "PHerc0175B-x02746-y06455-z04318",
+    "xyz_sha256": "ffa6c6b8338c5fa59509b00b42fd70122f4efafff02f6e421def8f0297c058d1"
+  },
+  {
+    "ct": "PHerc0191/volumes/20250821151635-9.362um-1.2m-113keV-masked.zarr/0",
+    "name": "atlas_PHerc0191_2",
+    "origin": [
+      38,
+      46
+    ],
+    "pitch_um": 9.362000465393066,
+    "shard": 4,
+    "surface": "PHerc0191-x03326-y06293-z06830",
+    "xyz_sha256": "012bb05edc9c3367561657a211ec3ab37c9ff4bc53eb05c9b63aea58d86d52ca"
+  },
+  {
+    "ct": "PHerc0257/volumes/20250821151750-9.362um-1.2m-113keV-masked.zarr/0",
+    "name": "atlas_PHerc0257_2",
+    "origin": [
+      50,
+      38
+    ],
+    "pitch_um": 9.362000465393066,
+    "shard": 4,
+    "surface": "PHerc0257-x03210-y02676-z11021",
+    "xyz_sha256": "90525886019c575e9a0fda4880a854bd4c658559cbc9d14a1617eeb637e32c8d"
+  },
+  {
+    "ct": "PHerc0306B/volumes/20250521133212-8.640um-1.2m-116keV-masked.zarr/0",
+    "name": "atlas_PHerc0306B_2",
+    "origin": [
+      30,
+      50
+    ],
+    "pitch_um": 8.640000343322754,
+    "shard": 6,
+    "surface": "PHerc0306B-x05714-y03016-z06073",
+    "xyz_sha256": "59e43ed0c9ce83f4d0823bc9dcea6ce44ab345c7031471b8db56ec8418c813f9"
+  },
+  {
+    "ct": "PHerc0343/volumes/20250521140437-8.640um-1.2m-116keV-masked.zarr/0",
+    "name": "atlas_PHerc0343_2",
+    "origin": [
+      14,
+      54
+    ],
+    "pitch_um": 8.640000343322754,
+    "shard": 6,
+    "surface": "PHerc0343-x02432-y05055-z06590",
+    "xyz_sha256": "2a7446c70666dbd606d3ee0375348ff0efb5ef8bdd481e0051888f26e059e6b3"
+  },
+  {
+    "ct": "PHerc0358/volumes/20250821151737-9.362um-1.2m-113keV-masked.zarr/0",
+    "name": "atlas_PHerc0358_2",
+    "origin": [
+      34,
+      54
+    ],
+    "pitch_um": 9.362000465393066,
+    "shard": 6,
+    "surface": "PHerc0358-x01864-y02625-z03864",
+    "xyz_sha256": "33693c63e5377eb7f2242e6d3fec78b93d0869cdab89275a1619a2e344d59c7f"
+  },
+  {
+    "ct": "PHerc0483A/volumes/20250521140913-8.640um-1.2m-116keV-masked.zarr/0",
+    "name": "atlas_PHerc0483A_2",
+    "origin": [
+      46,
+      18
+    ],
+    "pitch_um": 8.640000343322754,
+    "shard": 6,
+    "surface": "PHerc0483A-x01520-y03924-z03970",
+    "xyz_sha256": "f4d6b8a99000d7c8f4a67f2a0ac79a5fbbccd6333cfb4da8c7bbe8b5c7fe9207"
+  },
+  {
+    "ct": "PHerc0483B/volumes/20251124083638-8.640um-1.2m-116keV-masked.zarr/0",
+    "name": "atlas_PHerc0483B_2",
+    "origin": [
+      30,
+      50
+    ],
+    "pitch_um": 8.640000343322754,
+    "shard": 6,
+    "surface": "PHerc0483B-x03671-y05941-z04416",
+    "xyz_sha256": "ded3debd85962673fa2d44a29b5953453e8303692ecb471fad736336ea2560b2"
+  },
+  {
+    "ct": "PHerc0490A/volumes/20250521151210-8.640um-1.2m-116keV-masked.zarr/0",
+    "name": "atlas_PHerc0490A_2",
+    "origin": [
+      50,
+      34
+    ],
+    "pitch_um": 8.640000343322754,
+    "shard": 6,
+    "surface": "PHerc0490A-x04718-y02094-z03161",
+    "xyz_sha256": "bd4bc37e2bd94d97fea32ddbae2a36b187bb013df592dcfac686b123c78a20e6"
+  },
+  {
+    "ct": "PHerc0490B/volumes/20250521151215-8.640um-1.2m-116keV-masked.zarr/0",
+    "name": "atlas_PHerc0490B_2",
+    "origin": [
+      54,
+      38
+    ],
+    "pitch_um": 8.640000343322754,
+    "shard": 6,
+    "surface": "PHerc0490B-x02126-y05575-z07940",
+    "xyz_sha256": "482baf99e921c357e07d65ad2c0dfa0ed207099fee6af1ff88829be721f63d55"
+  },
+  {
+    "ct": "PHerc0800/volumes/20250521135224-8.640um-1.2m-116keV-masked.zarr/0",
+    "name": "atlas_PHerc0800_2",
+    "origin": [
+      14,
+      54
+    ],
+    "pitch_um": 8.640000343322754,
+    "shard": 6,
+    "surface": "PHerc0800-x02338-y05202-z13126",
+    "xyz_sha256": "752dbb129fcd45b929251175e138bdb0f91a0b6d65e53e8df9b0bf9f6c934049"
+  }
+]

@@ -109,9 +109,9 @@ def _write(path, xyz, meta, mask):
 
 def run(args):
     if args.existing:
-        if not args.review or args.out or args.adaptive or args.pins:
+        if not args.review or args.out or args.adaptive or args.polish or args.pins:
             raise ValueError(
-                "Use --existing with --review and without --out, --adaptive or --pins"
+                "Use --existing with --review and without --out, --adaptive, --polish or --pins"
             )
     elif not args.out:
         raise ValueError("A new --out directory is required")
@@ -192,9 +192,16 @@ def run(args):
             print(f"Wrote {args.review} from the supplied surface")
             return
         solver = trace
-        if args.adaptive or args.review:
+        if args.adaptive or args.review or args.polish:
             from .alternative import trace as solver
         prediction = solver(seed, k, s, volume, origin)
+        if args.polish:
+            from .polish import refine
+
+            # Match the float32 handoff used for scoring, without rounding the approved input.
+            start = prediction.copy()
+            start[s] = start[s].astype("f4")
+            prediction = refine(start, k, s, volume, origin)
         _check_xyz(prediction[s], origin, volume.shape, "Predicted cells")
         xyz[solve] = prediction[s] * factor + offset
         _check_xyz(
@@ -264,6 +271,11 @@ def main(argv=None):
     )
     parser.add_argument("--title", help="Display label for the standalone editor")
     parser.add_argument("--out", type=Path, help="New output tifxyz directory")
+    parser.add_argument(
+        "--polish",
+        action="store_true",
+        help="Apply one residual CT registration step after Adaptive for an enclosed gap",
+    )
     parser.add_argument(
         "--adaptive",
         action="store_true",
