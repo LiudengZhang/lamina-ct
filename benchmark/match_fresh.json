@@ -1,0 +1,143 @@
+{
+  "seed": 2026122909,
+  "extent": 144,
+  "target": 80,
+  "known": 20,
+  "margin": 15,
+  "cells_um": 47.46,
+  "pitch_um": 9.362,
+  "windows": [
+    {
+      "name": "0139_w056__fresh_00",
+      "surface": "0139_w056",
+      "origin": [
+        1163,
+        1727
+      ],
+      "spacing_vox": 13.363763048331275,
+      "location": 0,
+      "sha256": "a93e8c9b35e2969fd8400ee0b55bb11b61713c0dba1b165b9663ed3d0f34447f"
+    },
+    {
+      "name": "0139_w056__fresh_01",
+      "surface": "0139_w056",
+      "origin": [
+        512,
+        1268
+      ],
+      "spacing_vox": 13.363763048331275,
+      "location": 1,
+      "sha256": "06114854d85e8a52a9f42c2d9cc4e5121ff89289c283b9b4136567eb5da0dff0"
+    },
+    {
+      "name": "0139_w056__fresh_02",
+      "surface": "0139_w056",
+      "origin": [
+        1179,
+        403
+      ],
+      "spacing_vox": 13.363763048331275,
+      "location": 2,
+      "sha256": "15c7c2d83a7ab08a8cac7b53233d66c5f5c0a5b44f45f25b47a46dd52d83e53e"
+    },
+    {
+      "name": "0139_w057__fresh_00",
+      "surface": "0139_w057",
+      "origin": [
+        966,
+        514
+      ],
+      "spacing_vox": 11.961970238928279,
+      "location": 0,
+      "sha256": "f907ff8da72f10423484e6f819a8cc4dc4649e2885d76f550960963f23674308"
+    },
+    {
+      "name": "0139_w057__fresh_01",
+      "surface": "0139_w057",
+      "origin": [
+        653,
+        547
+      ],
+      "spacing_vox": 11.961970238928279,
+      "location": 1,
+      "sha256": "abe87b308a9630eb513cfb47787b94ece1acafcebea42214d6a708d199851eaa"
+    },
+    {
+      "name": "0139_w057__fresh_02",
+      "surface": "0139_w057",
+      "origin": [
+        721,
+        1669
+      ],
+      "spacing_vox": 11.961970238928279,
+      "location": 2,
+      "sha256": "65ef4087fb266d7579147ca2dadabd0906898a9021ea8732ec35907dc44d904a"
+    },
+    {
+      "name": "0139_w058__fresh_00",
+      "surface": "0139_w058",
+      "origin": [
+        380,
+        469
+      ],
+      "spacing_vox": 12.41671770505891,
+      "location": 0,
+      "sha256": "d234bc485e61802942d4513dd58015094f6844884309ccdce155fb6bd9d57318"
+    },
+    {
+      "name": "0139_w058__fresh_01",
+      "surface": "0139_w058",
+      "origin": [
+        739,
+        960
+      ],
+      "spacing_vox": 12.41671770505891,
+      "location": 1,
+      "sha256": "e3b3e4f52d0b9e8cb0c848a5a6db1bf30f82c8693b4c31ffa0bc2f163e911e30"
+    },
+    {
+      "name": "0139_w058__fresh_02",
+      "surface": "0139_w058",
+      "origin": [
+        1200,
+        608
+      ],
+      "spacing_vox": 12.41671770505891,
+      "location": 2,
+      "sha256": "03ede677c0466242d5a69a69921c7ea1acff671395f6d3e1c10620a288ee3a41"
+    },
+    {
+      "name": "0139_w059__fresh_00",
+      "surface": "0139_w059",
+      "origin": [
+        76,
+        1165
+      ],
+      "spacing_vox": 12.65629699110618,
+      "location": 0,
+      "sha256": "e3ea6d3f91e1b3ff19bffe8b20093c9e62b27540a209e3c11ecf08c7d87e78f3"
+    },
+    {
+      "name": "0139_w059__fresh_01",
+      "surface": "0139_w059",
+      "origin": [
+        761,
+        602
+      ],
+      "spacing_vox": 12.65629699110618,
+      "location": 1,
+      "sha256": "0d05984c74cc885c514a6f1f1471b52cd90a9b814e82081a76aeb22620c86c49"
+    },
+    {
+      "name": "0139_w059__fresh_02",
+      "surface": "0139_w059",
+      "origin": [
+        1008,
+        240
+      ],
+      "spacing_vox": 12.65629699110618,
+      "location": 2,
+      "sha256": "a311bf7a247f1404a78129fb1fbc9f30ccd93f9698498ba6538a146b39def5b8"
+    }
+  ]
+}
