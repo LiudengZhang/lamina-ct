@@ -1,0 +1,207 @@
+"""Trace a target mask from approved vertices on a local ZYX CT volume."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import shutil
+from pathlib import Path
+
+import numpy as np
+import tifffile
+import zarr
+from PIL import Image
+from scipy import ndimage
+
+from .flow import trace
+
+
+def _read_region(path, shape):
+    with Image.open(path) as im:
+        mask = np.asarray(im)
+    if mask.shape != shape or not np.isin(mask, (0, 1, 255)).all():
+        raise ValueError(
+            f"{path}: expected a single-channel binary image of shape {shape}"
+        )
+    return mask != 0
+
+
+def _sheet(path):
+    meta = json.loads((path / "meta.json").read_text())
+    scale = np.asarray(meta.get("scale"), dtype=float)
+    if (
+        meta.get("format", "tifxyz") != "tifxyz"
+        or scale.shape != (2,)
+        or not (np.isfinite(scale) & (scale > 0)).all()
+    ):
+        raise ValueError("Expected a tifxyz mesh with two positive scale values")
+    q = np.stack([tifffile.imread(path / f"{a}.tif") for a in "xyz"], axis=-1)
+    if q.ndim != 3:
+        raise ValueError("Expected three matching single-channel coordinate TIFFs")
+    # Keep double precision if supplied. Integer channels need floating-point output.
+    q = q.astype(np.result_type(q.dtype, np.float32), copy=False)
+    optional = path / "mask.tif"
+    mask = tifffile.imread(optional) if optional.exists() else None
+    if mask is not None and (mask.shape != q.shape[:2] or mask.dtype != np.uint8):
+        raise ValueError(
+            "Optional mask.tif must be a mesh-sized, single-channel uint8 image"
+        )
+    return q, meta, mask
+
+
+def _apply_pins(path, q, known, solve):
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        rows = csv.reader(handle)
+        if next(rows, None) != ["row", "col", "x", "y", "z"]:
+            raise ValueError("Expected CSV header row,col,x,y,z")
+        for i, fields in enumerate(rows, 2):
+            if len(fields) != 5:
+                raise ValueError(f"{path}:{i}: expected five fields")
+            r, c = map(int, fields[:2])
+            if not (
+                0 <= r < solve.shape[0] and 0 <= c < solve.shape[1] and solve[r, c]
+            ):
+                raise ValueError(
+                    f"{path}:{i}: pin must be a unique target cell (zero-based)"
+                )
+            q[r, c] = tuple(map(float, fields[2:]))
+            known[r, c], solve[r, c] = True, False
+
+
+def _check_xyz(points, origin, shape, label):
+    relative = points - origin
+    if not (
+        np.isfinite(relative).all()
+        and (points[:, 2] > 0).all()
+        and (relative >= 0).all()
+        and (relative <= np.asarray(shape[::-1]) - 1).all()
+    ):
+        raise ValueError(
+            f"{label}: invalid XYZ or outside CT. Check --origin X Y Z and crop bounds"
+        )
+
+
+def _write(path, xyz, meta, mask):
+    valid = np.isfinite(xyz).all(axis=-1) & (xyz[..., 2] > 0)
+    if mask is not None:
+        valid &= mask == 255
+    points = xyz[valid]
+    meta = dict(
+        meta, format="tifxyz", bbox=[points.min(0).tolist(), points.max(0).tolist()]
+    )
+    meta.setdefault("type", "seg")
+    meta.pop("uuid", None)  # This is a new surface.
+    meta.pop("area_vx2", None)
+    path.mkdir(parents=True, exist_ok=False)
+    try:
+        for i, axis in enumerate("xyz"):
+            tifffile.imwrite(path / f"{axis}.tif", xyz[..., i], metadata=None)
+        if mask is not None:
+            tifffile.imwrite(path / "mask.tif", mask, metadata=None)
+        (path / "meta.json").write_text(
+            json.dumps(meta, indent=2, allow_nan=False) + "\n"
+        )
+    except Exception:
+        shutil.rmtree(path)
+        raise
+
+
+def run(args):
+    out = args.out.resolve()
+    if out.exists() or any(
+        p.resolve() in out.parents for p in (args.sheet, args.volume)
+    ):
+        raise ValueError(
+            "--out must be a new directory outside the input mesh and volume"
+        )
+    xyz, meta, mask = _sheet(args.sheet)
+    known = _read_region(args.known, xyz.shape[:2])
+    target = _read_region(args.solve, xyz.shape[:2])
+    if not known.any() or not target.any() or (known & target).any():
+        raise ValueError("Known and solve masks must be nonempty and disjoint")
+    if mask is not None and np.any(mask[known] < 255):
+        raise ValueError("A known cell is invalid in mask.tif")
+    solve = target.copy()
+    if args.pins:
+        _apply_pins(args.pins, xyz, known, solve)
+    components, count = ndimage.label(known | solve)
+    if len(np.unique(components[known])) != count:
+        raise ValueError("Each 4-connected target region needs an approved anchor")
+    origin = np.asarray(args.origin, dtype=np.int64)
+    if (origin < 0).any():
+        raise ValueError("--origin must be nonnegative")
+    volume = zarr.open_array(str(args.volume), mode="r")
+    if volume.ndim != 3 or volume.dtype.kind not in "uif":
+        raise ValueError(
+            "Expected a numeric 3D Zarr array in Z,Y,X order, e.g. scan.zarr/0"
+        )
+    # Keep input pins and exported mesh in level-zero voxels. The CT pyramid
+    # uses 2x block means at each level, so samples sit at block centres.
+    factor = 2**args.level
+    offset = (factor - 1) / 2
+    approved = (xyz[known].astype(float) - offset) / factor
+    _check_xyz(approved, origin, volume.shape, "Approved cells")
+    if solve.any():
+        # Never expose the target or any unapproved geometry to the solver.
+        # Bound the working mesh even when the input is an entire winding.
+        window = ndimage.find_objects((known | solve).astype("u1"))[0]
+        window = tuple(slice(max(0, x.start - 8), x.stop + 8) for x in window)
+        k, s = known[window], solve[window]
+        seed = np.full((*k.shape, 3), -1.0)
+        seed[k] = approved
+        prediction = trace(seed, k, s, volume, origin)
+        _check_xyz(prediction[s], origin, volume.shape, "Predicted cells")
+        xyz[solve] = prediction[s] * factor + offset
+        _check_xyz(
+            (xyz[solve] - offset) / factor, origin, volume.shape, "Exported cells"
+        )
+    if mask is not None:
+        mask[target] = 255
+    _write(out, xyz, meta, mask)
+    print(
+        f"Wrote {out} ({int(solve.sum())} traced, {int((target & known).sum())} pinned)"
+    )
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="python -m lamina", description=__doc__)
+    parser.add_argument(
+        "--sheet", type=Path, required=True, help="Input tifxyz directory"
+    )
+    parser.add_argument(
+        "--known", type=Path, required=True, help="Binary image of approved cells"
+    )
+    parser.add_argument(
+        "--solve", type=Path, required=True, help="Binary image of target cells"
+    )
+    parser.add_argument(
+        "--volume", type=Path, required=True, help="Path to a local ZYX Zarr array"
+    )
+    parser.add_argument(
+        "--level",
+        type=int,
+        default=0,
+        choices=range(5),
+        help="Level of a 2x mean-pooled CT pyramid. Mesh and pins use level-zero XYZ.",
+    )
+    parser.add_argument(
+        "--origin",
+        type=int,
+        nargs=3,
+        default=(0, 0, 0),
+        metavar=("X", "Y", "Z"),
+        help="XYZ of the first crop voxel in the selected CT level (default 0 0 0)",
+    )
+    parser.add_argument(
+        "--pins",
+        type=Path,
+        help="Optional target anchors, CSV row,col,x,y,z (zero-based)",
+    )
+    parser.add_argument(
+        "--out", type=Path, required=True, help="New output tifxyz directory"
+    )
+    try:
+        run(parser.parse_args(argv))
+    except (OSError, ValueError, KeyError, csv.Error) as exc:
+        parser.error(str(exc))
