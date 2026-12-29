@@ -1,0 +1,10 @@
+Chromium 158.0.8127.0
+Independent Gaussian columns and Gram matrix verified
+Changed panel fields ['compactSigma', 'demo', 'gram', 'id', 'kernel', 'title']
+Manual shifts [4.0, 5.0] browser ZIP and independent float32 XYZ identical, no network requests
+Before 1109 after 947 fixed 162 added 0
+Wrote work/check/merged.tifxyz with 2 marked sites, 6400 proposed vertices and 0 left open
+Whole copy identical to independent result, input unchanged
+Original HTML rejected compact ZIP before writing This ZIP belongs to another panel
+proposal.tifxyz  110 x 110  12100 vertices  23762 triangles  float32 exact=True  OK
+merged.tifxyz  118 x 118  12100 vertices  23762 triangles  float32 exact=True  OK

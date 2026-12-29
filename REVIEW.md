@@ -45,6 +45,12 @@ Follow the layer again. Keep the mark if supported, change the depth, or choose 
 
 **Limit spread of opposing marks** is experimental and starts off. Try positive and negative shifts, then toggle it to compare two fits with the same pins. The local version attenuates distant displacements and uses the rim to guide the intervening surface. With all marks on one side both versions give the same answer. Keep checking the XY stack. A smaller affected area can still be on the wrong layer.
 
+## Compare shorter reach for several marks
+
+If moves in opposite directions disturb the surface between marks, make a separate offline panel. Run `python -m lamina.compact --review original.html --out shorter.html`. Open both files locally and enter the same depths. Leave the other correction options off for this comparison. The second panel keeps the CT and sites and shortens each mark's reach. It starts without edits or simulated answers.
+
+Compare both sections at and between the marks. Broad bends often need the original panel. [See the failure on w058 and the improvement on PHerc1667](results/compact.md). For any export from the second panel, use **shorter.html** for the merge. The original panel will reject that ZIP. Neither file overwrites your source mesh.
+
 ## Save only what you trust
 
 If the striped area divides a repair, [edit the pieces independently](PARTIAL.md#edit-separated-regions-independently) to keep each correction on its own side. Reinspect the edges before export.

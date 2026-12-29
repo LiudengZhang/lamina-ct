@@ -1,0 +1,6 @@
+pherc1667_w030__visible_00 outside each depth range [(16, 0), (24, 0), (40, 0)]
+limit 16 answers [ 3.5 -6.5  6.   0.5] severe 631 added 268 missing 6 score 77.40814
+limit 24 answers [ 3.5 -6.5  6.   0.5] severe 631 added 268 missing 6 score 77.40814
+pherc1667_w030__visible_03 outside each depth range [(16, 236), (24, 66), (40, 0)]
+limit 16 answers [  4.  -3. -16.  -2.] severe 1275 added 419 missing 699 score 70.20024
+limit 24 answers [  4.  -17.5  -3.  -16.   -2. ] severe 1387 added 864 missing 337 score 67.89838
