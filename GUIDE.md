@@ -2,6 +2,8 @@
 
 For a hole that is already in a public mesh, [try the two field examples](TRIAL.md). For your own data, [select a patch by coordinate](REPAIR.md). If you used the older column view, [check the corrected example](results/column.md) before relying on manual marks.
 
+For untraced regions, [paint over a suspected tear](PARTIAL.md) to export a partial repair. Existing surfaces and the simulated example below use the five depth controls only.
+
 ## First run
 
 Extract [PHerc0814.zip](examples/PHerc0814.zip) and open `Lamina_PHerc0814.html` in a desktop browser. This example uses the gap at site 12, selected to make the correction visible. It includes five simulated responses derived from the published trace. The editor starts with those responses turned off.

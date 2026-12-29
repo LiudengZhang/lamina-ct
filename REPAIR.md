@@ -4,6 +4,8 @@ Select a gap or a suspect trace in a local tifxyz. The command builds the two ma
 
 Use Python 3.11 or newer. Run these commands from the repository root after installing the [dependencies](requirements.txt) with `python -m pip install -r requirements.txt`. The examples below use a shell.
 
+**To leave part of a gap open**, use [review before writing a mesh](PARTIAL.md#review-first-on-your-own-data). For a missing component, pass `--review inspect.html` without `--out`, then use `lamina.merge --source` with the original full mesh. A redo still requires `--out`.
+
 ## Try an enclosed hole on PHerc0139
 
 ```sh

@@ -62,6 +62,8 @@ def check(browser, root, size, work, capture):
         page.locator("#save").click()
     edits = work / f"edits_{size}.zip"
     event.value.save_as(edits)
+    if capture:
+        event.value.save_as(capture / f"mark_{size}.zip")
     base = root / f"gap_{size}.tifxyz"
     out = work / f"new_{size}.tifxyz"
     merge.merge(base, path, edits, out)
@@ -89,6 +91,8 @@ if __name__ == "__main__":
     ap.add_argument("--chrome", default=None)
     ap.add_argument("--capture", type=Path)
     args = ap.parse_args()
+    if args.capture:
+        args.capture.mkdir(exist_ok=True, parents=True)
     with sync_playwright() as pw, tempfile.TemporaryDirectory() as d:
         browser = pw.chromium.launch(executable_path=args.chrome, headless=True)
         print("Chromium", browser.version)

@@ -1,4 +1,4 @@
-// Triangle intersections at a fixed scanner Z. The patch diagonal is 00 to 11.
+// Triangle intersections at a fixed scanner Z. Match vc_tifxyz2obj (01 to 10).
 // Half-open edges avoid double intersections when a vertex lies on the plane.
 function cutPlane(q, mask, w, h, z) {
   const paths = [[], []];
@@ -15,7 +15,8 @@ function cutPlane(q, mask, w, h, z) {
   }
   for(let r=0;r<h-1;r++) for(let c=0;c<w-1;c++){
     const i=r*w+c;
-    triangle(i,i+w,i+w+1); triangle(i,i+w+1,i+1);
+    if(!mask[i]||!mask[i+1]||!mask[i+w]||!mask[i+w+1]) continue;
+    triangle(i,i+1,i+w); triangle(i+1,i+w,i+w+1);
   }
   return paths;
 }
@@ -44,9 +45,9 @@ function paintPlane(canvas,stack,pixels,frame,channels,mask,w,h,zoom,showRim=tru
     ctx.lineWidth=width+2;ctx.strokeStyle='#00141dd9';ctx.stroke();
     ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
   }
-  for(const [q,color] of channels) {
-    const [rim,editable]=cutPlane(q,mask,w,h,z);
+  for(const [q,color,active=mask] of channels) {
+    const [rim,editable]=cutPlane(q,active,w,h,z);
     if(showRim)stroke(rim,'#ffdf86',2.5);
-    stroke(editable,color,3);
+    if(color)stroke(editable,color,3);
   }
 }

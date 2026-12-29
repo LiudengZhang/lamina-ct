@@ -25,12 +25,20 @@ def load_marks(page, edits):
         if pack.getinfo("review.json").file_size > 64_000:
             raise ValueError("Unexpected review size")
         review = json.loads(pack.read("review.json"))
-    if review["panel_id"] != data["id"]:
+    # Deliberately change the ID for partial exports. Earlier versions must
+    # reject them instead of silently filling a region the reviewer omitted.
+    partial = "open_indices" in review
+    prefix = "partial-v1/" if partial else ""
+    if review["panel_id"] != prefix + data["id"]:
         raise ValueError("This ZIP belongs to another panel")
-    return data, review["sites"]
+    if partial and (
+        type(review["open_indices"]) is not list or not review["open_indices"]
+    ):
+        raise ValueError("Invalid empty omission record")
+    return data, review["sites"], review.get("open_indices", [])
 
 
-def replay(xyz, meta, mask, data, marks):
+def replay(xyz, meta, mask, data, marks, *, omitted=(), source=False):
     """Apply only the original marked displacements to the original targets."""
     r, c = data["offset"]
     h, w = data["h"], data["w"]
@@ -57,15 +65,56 @@ def replay(xyz, meta, mask, data, marks):
     domain = grid != 0
     target = grid == 2
     base = array("xyz", "<f8", 3)
-    if (
-        not target.any()
-        or (grid > 2).any()
-        or not np.array_equal(xyz[win][domain], base[domain].astype(xyz.dtype))
-        or (mask is not None and (mask[win][domain] != 255).any())
+    if not target.any() or (grid > 2).any():
+        raise ValueError("Invalid target area")
+    if (source or omitted) and not (
+        data.get("observedGap") is True and data.get("partialVersion") == 1
+    ):
+        raise ValueError("Use a current panel for a missing gap, not a retrace")
+    fixed = grid == 1 if source else domain
+    if not np.array_equal(xyz[win][fixed], base[fixed].astype(xyz.dtype)) or (
+        mask is not None and (mask[win][fixed] != 255).any()
     ):
         raise ValueError(
-            "Base geometry differs from the panel. Supply the same complete proposal"
+            "Base geometry differs from the panel. Supply the matching input"
         )
+    if source and (
+        not np.all(xyz[win][target] == -1)
+        or (mask is not None and (mask[win][target] != 0).any())
+    ):
+        raise ValueError(
+            "The original gap now contains data. Refusing to replace existing work"
+        )
+    left = np.zeros_like(target)
+    for i in omitted:
+        if (
+            type(i) is not int
+            or not 0 <= i < h * w
+            or not target.flat[i]
+            or left.flat[i]
+        ):
+            raise ValueError("Invalid or duplicate omitted vertex")
+        left.flat[i] = True
+    keep = target & ~left
+    if left.any() and keep.any():
+        from scipy.ndimage import label
+
+        valid = (grid == 1) | keep
+        corners = [
+            np.s_[dr : h - 1 + dr, dc : w - 1 + dc]
+            for dr in range(2)
+            for dc in range(2)
+        ]
+        quads = np.logical_and.reduce([valid[sl] for sl in corners])
+        # Two native faces can be connected by a shared corner.
+        components, _ = label(quads, structure=np.ones((3, 3)))
+        grounded = np.logical_or.reduce([grid[sl] == 1 for sl in corners])
+        reachable = quads & np.isin(components, components[grounded])
+        attached = np.zeros_like(valid)
+        for sl in corners:
+            attached[sl] |= reachable
+        if (keep & ~attached).any():
+            raise ValueError("Isolated fragment without a fixed boundary")
     model = Plan(
         np.array(data["sites"]),
         array("normal", "<f8", 3),
@@ -79,6 +128,8 @@ def replay(xyz, meta, mask, data, marks):
             raise ValueError("Mismatched review site")
         v = item["shift"]
         if v is not None:
+            if left[y, x]:
+                raise ValueError("Cannot pin an omitted vertex")
             if (
                 type(v) not in (float, int)
                 or not -16 <= v <= 16
@@ -90,7 +141,7 @@ def replay(xyz, meta, mask, data, marks):
     field = model.response(ids, moves)
     if not np.isfinite(field).all() or np.max(np.abs(field)) > 18:
         raise ValueError("Correction exceeds the preview interval")
-    update = base[target] + model.normal[target] * field[target, None]
+    update = base[keep] + model.normal[keep] * field[keep, None]
     update = update.astype(xyz.dtype)
     if not (
         np.isfinite(update).all()
@@ -99,27 +150,46 @@ def replay(xyz, meta, mask, data, marks):
         and (update[:, 2] > (data["zoom"] - 1) / 2).all()
     ):
         raise ValueError("Corrected surface outside the CT crop")
-    xyz[win][target] = update
-    return len(ids), int(target.sum())
+    xyz[win][keep] = update
+    xyz[win][left] = -1
+    if mask is not None:
+        mask[win][keep] = 255
+        mask[win][left] = 0
+    return len(ids), int(keep.sum())
 
 
-def merge(base, page, edits, out):
+def merge(base, page, edits, out, *, source=False):
     if out.exists() or base.resolve() in out.resolve().parents:
         raise ValueError("Use a new folder outside the input sheet")
-    data, marks = load_marks(page, edits)
+    data, marks, omitted = load_marks(page, edits)
     xyz, meta, mask = _sheet(base)
-    pins, count = replay(xyz, meta, mask, data, marks)
+    pins, count = replay(xyz, meta, mask, data, marks, omitted=omitted, source=source)
     _write(out, xyz, meta, mask)
-    print(f"Wrote {out} with {pins} marked sites and {count} editable vertices")
+    print(
+        f"Wrote {out} with {pins} marked sites, {count} proposed vertices and {len(omitted)} left open"
+    )
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    for option in ("base", "panel", "edits", "out"):
+    start = parser.add_mutually_exclusive_group(required=True)
+    start.add_argument(
+        "--base", type=Path, help="Complete proposal shown in the editor"
+    )
+    start.add_argument(
+        "--source", type=Path, help="Original tifxyz with the selected gap still empty"
+    )
+    for option in ("panel", "edits", "out"):
         parser.add_argument("--" + option, type=Path, required=True)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     try:
-        merge(args.base, args.panel, args.edits, args.out)
+        merge(
+            args.source or args.base,
+            args.panel,
+            args.edits,
+            args.out,
+            source=args.source is not None,
+        )
     except (OSError, KeyError, BadZipFile, ValueError, TypeError, IndexError) as exc:
         parser.error(str(exc))
 

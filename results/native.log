@@ -1,0 +1,19 @@
+input_893.tifxyz  69 x 57  3040 vertices  5696 triangles  float32 exact=True  OK
+proposal_893.tifxyz  69 x 57  3933 vertices  7616 triangles  float32 exact=True  OK
+input_1158.tifxyz  72 x 61  3234 vertices  6056 triangles  float32 exact=True  OK
+proposal_1158.tifxyz  72 x 61  4392 vertices  8520 triangles  float32 exact=True  OK
+base.tifxyz  70 x 70  4900 vertices  9522 triangles  float32 exact=True  OK
+all_open_1158.zip
+proposal.tifxyz  72 x 61  3234 vertices  6056 triangles  float32 exact=True  OK
+all_open_893.zip
+proposal.tifxyz  69 x 57  3040 vertices  5696 triangles  float32 exact=True  OK
+partial_1158.zip
+proposal.tifxyz  72 x 61  4100 vertices  7820 triangles  float32 exact=True  OK
+partial_893.zip
+proposal.tifxyz  69 x 57  3887 vertices  7488 triangles  float32 exact=True  OK
+mark_1158.zip
+proposal.tifxyz  72 x 61  4392 vertices  8520 triangles  float32 exact=True  OK
+mark_893.zip
+proposal.tifxyz  69 x 57  3933 vertices  7616 triangles  float32 exact=True  OK
+worked.zip
+proposal.tifxyz  70 x 70  4900 vertices  9522 triangles  float32 exact=True  OK

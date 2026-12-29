@@ -1,6 +1,6 @@
 # Lamina · Repair small gaps in papyrus surfaces
 
-**Would you trace through this gap?** [Compare two traces on three adjacent CT slices](TRIAL.md) directly on GitHub. If neither follows the same sheet, leave the gap open.
+**Repair a sheet without bridging a suspected tear.** [Try the offline editor](PARTIAL.md) or [compare traces on three adjacent CT slices](TRIAL.md) directly on GitHub.
 
 Lamina retraces a suspected layer jump or proposes a surface inside a small hole. Start from a **tifxyz** mesh and local **Zarr** CT. Check the proposal against the original surface, adjust up to five depths and export a new mesh. The solver runs on CPU and the editor works offline. Coordinates outside the selected region stay fixed.
 
@@ -10,9 +10,33 @@ Extract either ZIP and open the HTML in a desktop browser. Turn **Proposal** off
 
 ![PHerc0814 input gaps, rim interpolation, Lamina CT surfaces and corresponding XY placements](results/natural.jpg)
 
+In **Surface**, choose **Leave open** and paint over a doubtful area. Stripes mark excluded vertices. Recheck the green trace on **XY slices**. The [walkthrough](PARTIAL.md) shows how to export the remaining geometry and merge it into a copy of the original unfilled sheet.
+
+| Weak CT signal in the starting fit | Explicitly left open | The edited trace in XY |
+|---|---|---|
+| ![Signal warning](results/weak.png) | ![Region left open](results/excluded.png) | ![Edited XY slice](results/section.png) |
+
+The [signal hint](results/support.md) marks where to look. It missed three of five serious geometric failures in development. It never deletes vertices on its own. The [native Volume Cartographer converter](results/native.md) read 12 meshes, including two partial edits and two full rejections, with exact float32 XYZ and the expected faces. Local [Zarr window reuse](results/read_cost.md) reduced 12 array reads to one per example with identical editor files.
+
 Both gaps already existed in this PHerc0814 mesh. Neither has a reference inside the hole. **We would leave the upper gap open** until the sheet can be followed through the dark region near z 3174. The two cases are for inspection. The fixed rim appears in gold, the geometry-only trace in pink and the CT proposal in green.
 
 [Is a trace wrong or hard to import? Share the first doubtful slice or blocker.](https://github.com/LiudengZhang/lamina-ct/issues/new?template=field-report.md) A rejection is useful. Please omit private material.
+
+## Eight fresh locations on two scrolls
+
+We copied the larger outline onto intact areas of two previously sampled meshes and hid 1,158 vertices at each new location. [All 56 method results, fixed site list and reproduction](results/eight.md)
+
+| Mean geometry score out of 100 | Papyrus Fill CT | Adaptive | Polish | Blend | Experimental adjustment to Polish |
+|---|---:|---:|---:|---:|---:|
+| PHerc1447 and PHerc1667, four sites each | 94.77 | 97.43 | 97.77 | 97.83 | 97.78 |
+
+Polish and Blend each outscored Papyrus Fill CT on all eight. Blend uses both Adaptive and Papyrus Fill as inputs. [The experimental adjustment](GATE.md) improved one Polish result and tied seven. These geometry scores cannot establish which real tears to leave open or how much annotation time is saved.
+
+**Replay the eight patches offline** with `python -m benchmark.replay_eight --out work/eight-patches` after installing [the runtime dependencies](requirements.txt). The [690 KiB bundle](examples/eight.npz) includes the input repairs. The command rebuilds the combinations, checks all 56 scores and exports the gaps, proposals and reference meshes as tifxyz. [Rebuild the individual methods from CT](results/eight.md#protocol-and-reproduction) for a full comparison.
+
+![Lowest Adaptive score on each of two scrolls, with reference surface, predictions and matched CT slices](results/eight_hard.jpg)
+
+Shown here are the lowest-scoring Adaptive locations on each chart. The white contour on PHerc1667 marks the weak signal prompt. [See the fourth draw on each chart](results/eight.jpg), where the methods were much closer.
 
 **Separate test with a known surface.** Transferring the smaller outline to 22 previously used regions gave mean geometry scores of 98.47 for Lamina with Polish, 96.80 for a thin plate and 95.66 for Papyrus Fill CT. Papyrus Fill was slightly ahead on the 12 ATLAS cases. [All cases, caveats and reproduction](results/irregular.md)
 

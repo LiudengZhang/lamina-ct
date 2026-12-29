@@ -101,7 +101,9 @@ def plot(work, output):
         low, high = np.percentile(img, [0.5, 99.8])
         a.imshow(img, cmap="gray", vmin=low, vmax=high, interpolation="bilinear")
         for q, domain, color in ((plate, ~k, PINK), (new, ~k, CYAN), (new, k, GOLD)):
-            line = section(q, domain, z) - [x, y]
+            # Reverse columns so the historical section helper cuts along
+            # the native OBJ diagonal (row+1, col) to (row, col+1).
+            line = section(q[:, ::-1], domain[:, ::-1], z) - [x, y]
             if line.size:
                 from matplotlib.collections import LineCollection
 

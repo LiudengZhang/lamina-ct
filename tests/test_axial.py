@@ -66,7 +66,7 @@ def test_triangles_and_shared_vertex():
         + """
 const q=[0,0,0,  4,0,0,  0,2,2,  4,2,2];
 console.log(JSON.stringify([
- cutPlane(q,[1,1,1,2],2,2,1),cutPlane(q,[1,1,1,1],2,2,2),
+ cutPlane(q,[1,2,1,1],2,2,1),cutPlane(q,[1,1,1,1],2,2,2),
  cutPlane(q,[0,1,1,1],2,2,1),cutPlane(q,[1,1,1,1],2,2,-1)
 ]));
 """
@@ -77,6 +77,6 @@ console.log(JSON.stringify([
     a, b, c, d = json.loads(result.stdout)
     assert a[0] == [] and b[1] == []
     for values, y in ((a[1], 1), (b[0], 2)):
-        assert sorted(values[::2]) == [0, 2 if y == 1 else 4, 2 if y == 1 else 4, 4]
+        assert sorted(values[::2]) == [0, 2 if y == 1 else 0, 2 if y == 1 else 0, 4]
         assert values[1::2] == [y] * 4
     assert c == d == [[], []]

@@ -4,6 +4,14 @@
 
 [Open the walkthrough](GUIDE.md) · [Download the offline demo](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/PHerc0814.zip) · [See both gains and losses](results/auto.md)
 
+## Keep a tear open
+
+The [offline editor](PARTIAL.md) now lets a reviewer exclude a doubtful area, inspect the changed trace on CT and merge only the retained geometry into a copy of the original sheet. The [official native converter](results/native.md) preserved float32 coordinates and left incomplete quads open in twelve small tests. The [weak signal prompt](results/support.md) caught two of five serious geometric failures in development. It has no authority to accept or reject a repair.
+
+The [eight new trials](results/eight.md) use the larger gap outline at fresh locations on two previously sampled scrolls. Blend scored 97.83, Polish 97.77 and Papyrus Fill CT 94.77. An [experimental adjustment](GATE.md) added only 0.011 points over Polish. The standard defaults remain unchanged.
+
+The [offline eight-region replay](results/eight.md#quick-replay-without-ct) needs only the normal Lamina dependencies. It rebuilds the combinations and exports all patches. The full benchmark also includes the CT solvers.
+
 ## Check a disputed trace
 
 [Compare two traces without downloading anything](TRIAL.md) or [start with your own mesh](REPAIR.md). Select one existing hole or point to a suspected layer jump in level-zero XYZ. Inspect consecutive CT planes, switch between the original and the new trace, adjust depths and keep the result on a separate copy.

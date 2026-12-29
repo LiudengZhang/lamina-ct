@@ -64,6 +64,10 @@ connection is needed. In XY slices hide Proposal. Trace the fixed sheet from
 both sides. Compare Proposal and Rim only across all 17 slices. Inspect
 Surface and both sections. If the layer changes or a tear seems possible,
 leave the gap open. The view covers only part of the surface.
+In Surface, choose Leave open and paint over a doubtful part. The rim is
+protected. Stripes also include detached fragments. Removing a marked site
+clears its mark. Undo restores it. Recheck retained fibers and XY slices.
+The signal hint describes the starting fit and can miss layer jumps.
 The optional review note stays on your device.
 
 The two tifxyz folders are inspection crops for a separate scratch project.
@@ -71,8 +75,9 @@ They start at full mesh row {r}, column {c} and contain {h} rows by {w} columns.
 Both use global XYZ of PHerc0814 volume 20260309142202 at level zero.
 Input retains the gap. Proposal is an unverified automatic estimate.
 Do not use either crop as a full merge base or overwrite production work.
-For the matching full proposal, rebuild with python -m benchmark.natural
---gap {size} and use its own panel to review and export edits.
+Use the HTML you edited and its matching Download tifxyz ZIP with the
+current lamina.merge --source on the original full mesh. To rebuild the
+whole example run python -m benchmark.natural --gap {size}.
 
 Guide, source, feedback and reproduction
 https://github.com/LiudengZhang/lamina-ct/blob/main/TRIAL.md

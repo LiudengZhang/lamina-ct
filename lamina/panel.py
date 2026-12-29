@@ -11,6 +11,7 @@ from scipy import ndimage as nd
 from .axial import stack
 from .flow import sample
 from .guidance import plan
+from .support import from_profiles
 
 
 def b64(values, dtype):
@@ -61,6 +62,11 @@ def package(
     values = sample(ct, np.asarray(origin), dense, normal, np.arange(-18, 19))
     if not np.isfinite(values).all():
         raise ValueError("CT contains nonfinite values")
+    # Select the existing raw, integer-grid profiles before contrast scaling.
+    # No second scan read, and no geometry from inside the original gap.
+    sample_at = np.zeros_like(valid)
+    sample_at[::step, ::step] = mask
+    support = from_profiles(values[sample_at[valid]], k, s)
     pool = values[values != 0]
     lo, hi = np.percentile(pool, [0.8, 99.7]) if pool.size else (0, 255)
     texture = np.zeros((*valid.shape, 37), "u1")
@@ -72,6 +78,7 @@ def package(
         if not np.isfinite(prior[mask]).all() or not np.array_equal(prior[k], q[k]):
             raise ValueError("Input comparison requires the same approved rim")
     return {
+        "support": support,
         "xy": stack(ct, origin, q, s, prior, factor),
         "title": str(title),
         "w": w,
@@ -112,6 +119,9 @@ def save(path, data):
     )
     source = source.replace(
         "/* AXIAL */", (here / "axial.js").read_text(encoding="utf8")
+    )
+    source = source.replace(
+        "/* PARTIAL */", (here / "partial.js").read_text(encoding="utf8")
     )
     raw = json.dumps(data, ensure_ascii=True, separators=(",", ":")).replace(
         "<", "\\u003c"

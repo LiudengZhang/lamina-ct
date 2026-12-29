@@ -12,6 +12,13 @@
 #tracekey label{display:flex;align-items:center;cursor:pointer;gap:4px}#tracekey input{accent-color:#146a60}
 #tracekey{gap:8px;font-size:13px}#xybox p{font-size:13px;margin:7px 0}.tabbutton[aria-pressed=true]{background:#122935;color:white}
 #assessment{margin-bottom:16px;padding:13px 16px}select{font:inherit;padding:7px 9px;max-width:100%;border:1px solid #a4b7be;border-radius:6px;color:#153945;background:white}#fieldNote{background:#fff1d7;color:#653c0c}
+#signal{background:#fff3e2;color:#743408;border-left:3px solid #bd641e}
+#cutTools{border-top:1px solid #dce5e2;padding-top:12px;margin-top:12px}
+#cutTools p,#signal{font-size:13px}#cutTools label{font-size:12px}#radius{padding:4px}
+.cutModes button[aria-pressed=true]{color:white;background:#122935;border-color:#122935}
+#cutStatus{font-size:13px;font-weight:600;color:#115a56;overflow-wrap:anywhere;margin-top:9px}
+#weakKey{font-size:12px}#weakKey input{accent-color:#c5761b}
+#openKey:before{content:"";display:inline-block;width:18px;height:10px;background:repeating-linear-gradient(-45deg,#123340,#123340 4px,#b5d9e4 5px);margin-right:6px}
 </style>
 <header><b>Lamina</b><span>Local CT editor</span><span class="end">Offline</span></header>
 <main>
@@ -23,6 +30,7 @@
 <button id="reset">Reset</button>
 </section>
 <div id="fieldNote" class="at" hidden><b>Unverified gap in the input mesh.</b> The gap could be a tear. Compare the green CT fit to the pink rim-only interpolation. Hide both to see the original gap. If the evidence is weak, leave the gap open. These missing vertices have no reference coordinates.</div>
+<div id="signal" class="at" role="status" hidden><span id="signalText"></span> <button class="sm" id="inspectWeak">Inspect on surface</button></div>
 <div class="grid">
 <section class="card">
 <div class="bar">
@@ -46,12 +54,30 @@
 </div>
 <div id="surfacetab">
 <div class="bar"><h2>Surface texture</h2><div class="row"><label style="font-size:13px"><input type="checkbox" id="overlay" checked> Sites</label><button class="sm" id="compare" aria-pressed="false">Original texture</button></div></div>
+<label id="weakKey" hidden><input type="checkbox" id="weakLayer" checked> Orange · weak signal in starting fit</label>
 <canvas id="topview" aria-label="Texture along the proposed mesh. Number keys select sites."></canvas>
-<div class="key"><span class="line" style="--c:#e5af3b">Approved</span><span class="line" style="--c:#089d86">Current surface</span><span class="line" style="--c:#de5277">Selected site</span></div>
+<div class="key"><span class="line" style="--c:#e5af3b">Approved</span><span class="line" style="--c:#089d86">Current surface</span><span class="line" style="--c:#de5277">Selected site</span><span id="openKey" hidden>Left open</span></div>
+<div id="cutTools" hidden>
+<div class="row cutModes">
+<button class="sm" data-mode="pick" aria-pressed="true">Select site</button>
+<button class="sm" data-mode="cut" aria-pressed="false">Leave open</button>
+<button class="sm" data-mode="restore" aria-pressed="false">Restore</button>
+<label>Radius <select id="radius" aria-label="Brush radius in grid steps">
+<option value="0">Point</option><option value="1">1</option><option selected value="3">3</option><option value="6">6</option></select></label>
 </div>
+<p id="paintHint"></p>
+<div class="row">
+<button class="sm" id="cutWeak" hidden>Leave weak area open</button>
+<button class="sm" id="cutAll">Leave entire gap open</button>
+<button class="sm" id="clearCuts">Restore all</button>
+</div>
+</div>
+
+</div>
+<div id="cutStatus" aria-live="polite" hidden></div>
 <div id="where" class="at code"></div>
 <p id="warn" role="status"></p>
-<details><summary>What will I download?</summary><p>A ZIP containing a local proposal.tifxyz patch in the source volume's level-zero XYZ frame and a review.json file listing your choices. The input mesh stays unchanged. Inspect the patch in VC3D. To apply the marks to a copy of the full sheet, use python -m lamina.merge with this HTML, your original proposal and the downloaded ZIP.</p></details>
+<details><summary>What will I download?</summary><p>A ZIP containing a local proposal.tifxyz patch in the source volume's level-zero XYZ frame and a review.json file listing your choices. The input mesh stays unchanged. Inspect the patch in VC3D. To apply the marks to a copy of the full sheet, use python -m lamina.merge with this HTML, your original proposal and the downloaded ZIP. For a missing gap, --source also accepts the original unfilled sheet. Striped vertices stay open. Depth edits are computed on the full proposal before exclusions.</p></details>
 </section>
 <section class="card">
 <div class="bar"><h2>Depth along the normal</h2><span class="muted" id="count" aria-live="polite"></span></div>
@@ -92,7 +118,7 @@
 </select></label>
 <button class="sm end" id="noteSave" disabled>Download review note</button>
 </div>
-<p><small>The note contains your choice, reason, number of marked sites, current slice and a patch ID. It excludes the CT, full surface and file paths. Nothing is submitted.</small></p>
+<p><small>The note includes the decision, reason, marked and open counts, slice and a patch ID. It excludes the CT, full surface and file paths. Nothing is submitted.</small></p>
 </details>
 <div class="foot">Preview uses CT samples at the original surface normals. The row and column views are curved reslices, vertically enlarged. XY shows scanner slices. Use keys 1–5 to select a site and the slider's arrow keys for half-voxel steps. No network requests or uploads.<br>Vesuvius Challenge scans and derived textures · G. Angelotti et al., CT Scans of Herculaneum Papyri (2026) · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Inspect all proposed changes for layer jumps.</div>
 </main>
@@ -146,6 +172,7 @@ function suspect(marks) {
   }
   return flag;
 }
+/* PARTIAL */
 // UI
 /* AXIAL */
 function sectionPixel(row,r,c,i,stride,step){
@@ -159,16 +186,129 @@ const coord=(i)=>[i%w,Math.floor(i/w)];
 const stack=data.xy, voxels=stack?decode(stack.pixel,Uint8Array):null;
 $('fieldNote').hidden=!data.observedGap;
 const prior=stack?.prior?decode(stack.prior,Float64Array):xyz;
+const partial=data.observedGap && data.partialVersion===1;
+const excluded=new Uint8Array(total);
+let visible=grid, omitted=[], mode='pick', islandCount=0;
+const info=data.support, weak=info?.reason==='weak';
+const targetCount=grid.filter(x=>x===2).length;
+const paintModes=document.querySelectorAll('[data-mode]');
+
+function snapshot() {
+  undo.push([selected,moves.slice(),excluded.slice()]);
+  if(undo.length>80)undo.shift();
+}
+function syncCut() {
+  visible=excluded.some(Boolean)?connectedGrid(grid,excluded,w):grid;
+  omitted=[]; islandCount=0;
+  for(let i=0;i<total;i++)if(grid[i]===2&&!visible[i]){
+    omitted.push(i);
+    if(!excluded[i])islandCount++;
+  }
+  sites.forEach((_,i)=>{if(!visible[index(i)])moves[i]=null});
+}
+function changeCut(indices,omit) {
+  if(!partial || !indices.some(i=>grid[i]===2 && Boolean(excluded[i])!==omit))return;
+  snapshot();
+  for(const i of indices)if(grid[i]===2)excluded[i]=Number(omit);
+  original=false;syncCut();redraw();
+}
+function paintMode(value) {
+  mode=value;
+  for(const b of paintModes)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+  topCanvas.style.touchAction=mode==='pick'?'manipulation':'none';
+  $('paintHint').textContent=mode==='pick'?'Select a site or paint a part of the original gap to leave open.':
+    'Tap or drag inside the rim. Stripes stay open. Removing a site clears its mark. Undo restores it.';
+}
+function renderSupport() {
+  if(!info?.flagged)return;
+  $('signal').hidden=false;
+  const advice = info.reason==='missing' ? 'At least one vertex has an empty CT profile. Check the scan coverage.' :
+    info.reason==='flat'?'The fixed rim has little contrast. Verify the input scan.':
+    'Weak CT signal across '+info.largest+' of '+info.target+' vertices in one connected area of the starting fit. Check for a tear or a misplaced trace.';
+  $('signalText').textContent=advice;
+  $('inspectWeak').hidden=!weak;
+  $('inspectWeak').onclick=()=>{$('weakLayer').checked=true;tab(false)};
+  $('weakKey').hidden=!weak;
+  $('weakLayer').onchange=view;
+}
+function cutStatus() {
+  if(!partial)return;
+  const count=omitted.length, left=!visible[index(selected)];
+  $('cutStatus').textContent=(targetCount-count).toLocaleString()+' proposed · '+count.toLocaleString()+' left open'+
+    (islandCount?' (including '+islandCount+' disconnected)':'');
+  $('clearCuts').disabled=!count;
+  $('cutAll').disabled=count===targetCount;
+  $('slider').disabled=left;
+  $('hold').disabled=left;
+  if(left){$('status').textContent='Left open';$('depth').textContent='—'}
+  $('save').textContent=count===targetCount?'Download open gap ↓':count?'Download partial tifxyz ↓':'Download tifxyz ↓';
+  $('cutWeak').disabled=weak&&info.largest_component.every(i=>excluded[i]);
+}
+function shade(ctx) {
+  const warn=weak&&$('weakLayer').checked;
+  if(!warn&&!omitted.length)return;
+  const cell=(i,color,hatch)=>{
+    const x=(i%w)*step*2+1-step, y=Math.floor(i/w)*step*2+1-step;
+    ctx.fillStyle=color;ctx.fillRect(x,y,step*2,step*2);
+    if(hatch) {
+      ctx.beginPath();ctx.moveTo(x,y+2*step);ctx.lineTo(x+2*step,y);
+      ctx.strokeStyle='#b5d9e4';ctx.lineWidth=1.3;ctx.stroke();
+    }
+  };
+  if(warn)for(const i of info.largest_component)cell(i,'#ff97318c',false);
+  for(const i of omitted)cell(i,'#0a2939d4',true);
+}
+function brushSetup() {
+  if(!partial)return;
+  $('cutTools').hidden=false;
+  $('cutStatus').hidden=false;
+  $('openKey').hidden=false;
+  for(const b of paintModes)b.onclick=()=>paintMode(b.dataset.mode);
+  paintMode('pick');
+  $('cutWeak').hidden=!weak;
+  $('cutWeak').onclick=()=>changeCut(info.largest_component,true);
+  const targets=[];
+  for(let i=0;i<total;i++)if(grid[i]===2)targets.push(i);
+  $('cutAll').onclick=()=>changeCut(targets,true);
+  $('clearCuts').onclick=()=>changeCut(targets,false);
+  let prev=null, active=null, pending=null;
+  const stroke=e=>{
+    const pt=gridPoint(e.clientX,e.clientY,topCanvas.getBoundingClientRect(),stride,rows,step);
+    if(!pt){prev=null;return}
+    const [r,c]=pt, [y,x]=prev||pt;
+    const n=Math.max(1,Math.ceil(Math.hypot(y-r,x-c)*2));
+    for(let j=1;j<=n;j++)brushCells(pending,grid,w,Math.round(y+(r-y)*j/n),
+      Math.round(x+(c-x)*j/n),Number($('radius').value),mode==='cut');
+    prev=pt;
+    const changed=[];
+    for(let i=0;i<total;i++)if(pending[i]!==excluded[i])changed.push(i);
+    if(!changed.length)return;
+    if(!active.changed){snapshot();active.changed=true}
+    for(const i of changed)excluded[i]=pending[i];
+    original=false;syncCut();redraw();
+  };
+  topCanvas.onpointerdown=e=>{
+    if(mode==='pick'||active||e.button!==0)return;
+    active={id:e.pointerId,changed:false};
+    pending=excluded.slice();prev=null;
+    topCanvas.setPointerCapture(e.pointerId);stroke(e);
+  };
+  topCanvas.onpointermove=e=>{if(e.pointerId===active?.id)stroke(e)};
+  topCanvas.onlostpointercapture=e=>{if(e.pointerId===active?.id){active=null;prev=null;pending=null}};
+}
+
 function axial(){
   if(!stack||$('xybox').hidden)return;
   const channels=[];
   if($('showBase').checked)channels.push([prior,'#ff7297']);
-  if(updated && $('showNew').checked)channels.push([updated,'#51ffd9']);
+  if(updated && $('showNew').checked)channels.push([updated,'#51ffd9',visible]);
+  if(!channels.length && $('showRim').checked)channels.push([xyz,null,visible]);
   const j=Number($('frames').value), z=stack.start[2]+j;
   $('zlabel').textContent='L'+data.level+' · z '+z;
   $('xyinfo').textContent='L0  z '+(z*data.zoom+(data.zoom-1)/2)+'  ·  '+(j+1)+' / '+stack.size[2]+' slices';
   $('prevZ').disabled=j===0;$('nextZ').disabled=j===stack.size[2]-1;
   paintPlane($('xycanvas'),stack,voxels,j,channels,grid,w,h,data.zoom,$('showRim').checked);
+  $('xyinfo').textContent+=omitted.length?' · Open vertices hidden on green trace':'';
 }
 function tab(xy){
   $('showTexture').setAttribute('aria-pressed',String(!xy));
@@ -217,6 +357,7 @@ function grey(ctx,n,m,calc,sectionView=false) {
 function view(){
   const ctx=topCanvas.getContext('2d'), dx=original?blank:field;
   grey(ctx,stride,rows,(i,j)=>sample(j*stride+i,interp(i/step,j/step,dx)));
+  shade(ctx);
   if(!$('overlay').checked)return;
   ctx.strokeStyle='#ffd675';ctx.lineWidth=2;
   for(let i=0;i<total;i++)if(grid[i]===2){
@@ -229,6 +370,7 @@ function view(){
   const rad=Math.max(10,topCanvas.width*.024);
   sites.forEach(([r,c],i)=>{
     const x=c*step*2+1,y=r*step*2+1;
+    if(!visible[index(i)])return;
     ctx.fillStyle=i===selected?'#ca2957':moves[i]!==null?'#0b655b':'#122935';
     ctx.strokeStyle='white';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,rad,0,2*Math.PI);ctx.fill();ctx.stroke();
     ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+rad*1.3+'px system-ui';ctx.fillText(String(i+1),x,y);
@@ -243,13 +385,14 @@ function section(canvas,row){
   ctx.lineWidth=2;ctx.strokeStyle='#ffffffbb';ctx.setLineDash([10,8]);ctx.beginPath();
   ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();ctx.setLineDash([]);
   for(let i=1;i<len;i++){
-    const l=cut(i-1),k=cut(i); if(!grid[k]||!grid[l])continue;
+    const l=cut(i-1),k=cut(i); if(!visible[k]||!visible[l])continue;
     ctx.beginPath();ctx.moveTo(x(i-1),y(field[l]));ctx.lineTo(x(i),y(field[k]));
     ctx.lineWidth=6;ctx.strokeStyle='#091622af';ctx.stroke();
     ctx.lineWidth=3;ctx.strokeStyle=grid[k]===1&&grid[l]===1?'#ffdc7b':'#54f8d7';ctx.stroke();
   }
   const tx=x(row?c:r),ty=y(field[index(selected)]);
   ctx.strokeStyle='#ff6596';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tx,0);ctx.lineTo(tx,H);ctx.stroke();
+  if(!visible[index(selected)])return;
   ctx.beginPath();ctx.arc(tx,ty,7,0,Math.PI*2);ctx.fillStyle='#ca2957';ctx.fill();ctx.strokeStyle='#fff';ctx.stroke();
 }
 function redraw(){
@@ -258,9 +401,12 @@ function redraw(){
     const s=$('site'+i);
     s.className=(selected===i?'current ':'')+(moves[i]!==null?'set':'');
     s.setAttribute('aria-pressed',String(selected===i));
+    s.textContent=(i+1)+(visible[index(i)]?'':' ×');
+    s.title=visible[index(i)]?'Inspect site '+(i+1):'Left open. Restore the area to mark this site.';
   });
   const i=index(selected),d=field[i], [r,c]=sites[selected];
   $('where').textContent='Site '+(selected+1)+'  ·  row '+(data.offset[0]+r)+' / col '+(data.offset[1]+c)+'  ·  XYZ '+Array.from((updated||xyz).slice(3*i,3*i+3),x=>x.toFixed(1)).join(', ');
+  if(!visible[i])$('where').textContent='Site '+(selected+1)+' · row '+(data.offset[0]+r)+' / col '+(data.offset[1]+c)+' · Left open in the exported mesh';
   $('count').textContent=moves.filter(x=>x!==null).length+' / '+count+' marked';
   $('status').textContent=moves[selected]===null?'Unmarked':'Pinned';
   $('depth').textContent=(d>0?'+':'')+d.toFixed(2)+' vox';
@@ -268,6 +414,7 @@ function redraw(){
   const overflow=field.some(v=>Math.abs(v)>18);
   $('save').disabled=!updated||overflow;
   $('warn').textContent=!updated?'Patch exceeds the CT crop. Reduce your shifts.':overflow?'A shift exceeds the preview range. Reduce your shifts.':data.missing>=1?data.missing+'% of sampled CT values are zero. Check for missing signal before editing.':'';
+  cutStatus();
   const check=suspect(moves);
   $('conflict').style.display=check===null?'none':'block';
   if(check!==null){
@@ -279,8 +426,8 @@ function redraw(){
 }
 function select(i){selected=i;redraw()}
 function change(v){
-  if(v===moves[selected])return;
-  undo.push([selected,moves.slice()]);moves[selected]=v;original=false;redraw();
+  if(!visible[index(selected)]||v===moves[selected])return;
+  snapshot();moves[selected]=v;original=false;redraw();
 }
 sites.forEach((p,i)=>{const el=document.createElement('button');el.id='site'+i;el.textContent=String(i+1);el.onclick=()=>select(i);$('sites').appendChild(el)});
 for(const id of ['a','b'])$(id).onclick=e=>{const b=e.currentTarget.getBoundingClientRect();change(clamp(Math.round((18-36*(e.clientY-b.top)/b.height)*2)/2,-16,16))};
@@ -290,38 +437,39 @@ $('compare').onclick=()=>{original=!original;redraw()};
 $('next').onclick=()=>select((selected+1)%count);
 $('hold').onclick=()=>change(0);
 $('unset').onclick=()=>change(null);
-$('undo').onclick=()=>{if(!undo.length)return;const [i,v]=undo.pop();moves.splice(0,count,...v);original=false;select(i)};
+$('undo').onclick=()=>{if(!undo.length)return;const [i,v,mask]=undo.pop();moves.splice(0,count,...v);excluded.set(mask);syncCut();original=false;select(i)};
 if(data.demo){
   $('demo').style.display='flex';
   $('example').textContent=' · '+data.demo.note;
   const restore=marks=>{
-    undo.push([selected,moves.slice()]);
+    snapshot();
     moves.splice(0,count,...marks);original=false;redraw();
   };
   $('reveal').onclick=()=>restore(data.demo.moves);
   $('reset').onclick=()=>restore(Array(count).fill(null));
 }
 topCanvas.onclick=e=>{
-  const rect=topCanvas.getBoundingClientRect(),fit=Math.min(rect.width/stride,rect.height/rows);
-  const x=(e.clientX-rect.left-(rect.width-fit*stride)/2)/fit;
-  const y=(e.clientY-rect.top-(rect.height-fit*rows)/2)/fit;
-  const dst=sites.map(([r,c])=>Math.hypot(x-c*step,y-r*step));
+  if(mode!=='pick')return;
+  const pt=gridPoint(e.clientX,e.clientY,topCanvas.getBoundingClientRect(),stride,rows,step);
+  if(!pt)return;
+  const dst=sites.map(([r,c],i)=>visible[index(i)]?Math.hypot(pt[1]-c,pt[0]-r):Infinity);
+  if(!Number.isFinite(Math.min(...dst)))return;
   select(dst.indexOf(Math.min(...dst)));
 };
 document.addEventListener('keydown',e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-5]$/.test(e.key))select(Number(e.key)-1)});
 $('save').onclick=()=>{
   if(!updated||$('save').disabled)return;
-  const bytes=patchZip(updated,h,w,data.scale,provenance(moves));
+  const bytes=patchZip(omitFromMesh(updated,omitted),h,w,data.scale,recordOmissions(provenance(moves),omitted));
   const url=URL.createObjectURL(new Blob([bytes],{type:'application/zip'}));
   const a=document.createElement('a');a.href=url;a.download='Lamina_patch.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
 };
-redraw();
+renderSupport();brushSetup();redraw();
 if(stack?.prior||data.observedGap)tab(true);
 $('decision').onchange=()=>{$('noteSave').disabled=!$('decision').value};
 $('noteSave').onclick=()=>{
   const decision=$('decision').value;
   if(!decision)return;
-  const note={patch:data.id,decision,reason:$('reasonCode').value,
+  const note={patch:data.id,decision,left_open:omitted.length,reason:$('reasonCode').value,
     marked_sites:moves.filter(n=>n!==null).length,
     level:data.level,xy_z:stack?stack.start[2]+Number($('frames').value):null};
   const url=URL.createObjectURL(new Blob([JSON.stringify(note,null,2)+'\n'],{type:'application/json'}));

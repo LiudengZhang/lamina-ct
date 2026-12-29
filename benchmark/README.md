@@ -1,5 +1,7 @@
 # Reproduce the surface repairs
 
+For the latest work see [eight new locations](../results/eight.md), [partial repairs](../PARTIAL.md), [native readback](../results/native.md) and [local Zarr reads](../results/read_cost.md).
+
 To inspect existing gaps in PHerc0814 see the [two cases and rebuild commands](../TRIAL.md#locate-and-reproduce). To test the smaller outline against known coordinates see the [irregular comparison](../results/irregular.md).
 
 For the automated follow-up on 22 new locations see the [new regions and reproduction commands](NEW_REGIONS.md). For the interactive editor, 57 new patches, simulated review and stress tests, see the [guided repair protocol](GUIDED.md).

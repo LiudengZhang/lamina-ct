@@ -15,6 +15,7 @@ from PIL import Image
 from scipy import ndimage
 
 from .flow import trace
+from .window import Window
 
 
 def _read_region(path, shape):
@@ -83,16 +84,23 @@ def _check_xyz(points, origin, shape, label):
 
 
 def _write(path, xyz, meta, mask):
-    valid = np.isfinite(xyz).all(axis=-1) & (xyz[..., 2] > 0)
+    # Match native tifxyz readers when computing the bounds of the saved mesh.
+    # Selection of trusted solver inputs remains a separate, stricter check.
+    valid = (
+        np.isfinite(xyz).all(axis=-1)
+        & (xyz[..., :2] >= 0).all(axis=-1)
+        & (xyz[..., 2] > 0)
+    )
     if mask is not None:
-        valid &= mask == 255
+        valid &= mask != 0
     points = xyz[valid]
     meta = dict(
         meta, format="tifxyz", bbox=[points.min(0).tolist(), points.max(0).tolist()]
     )
     meta.setdefault("type", "seg")
     meta.pop("uuid", None)  # This is a new surface.
-    meta.pop("area_vx2", None)
+    for key in ("area", "area_vx2", "area_cm2"):
+        meta.pop(key, None)
     path.mkdir(parents=True, exist_ok=False)
     try:
         for i, axis in enumerate("xyz"):
@@ -113,7 +121,7 @@ def run(args):
             raise ValueError(
                 "Use --existing with --review and without --out, --adaptive, --polish or --pins"
             )
-    elif not args.out:
+    elif not args.out and not getattr(args, "review_only", False):
         raise ValueError("A new --out directory is required")
     out = args.out.resolve() if args.out else None
     if args.review and (
@@ -154,6 +162,7 @@ def run(args):
         raise ValueError(
             "Expected a numeric 3D Zarr array in Z,Y,X order, e.g. scan.zarr/0"
         )
+    volume = Window(volume)
     # Keep input pins and exported mesh in level-zero voxels. The CT pyramid
     # uses 2x block means at each level, so samples sit at block centres.
     factor = 2**args.level
@@ -235,7 +244,19 @@ def run(args):
             )
             if native_gap:
                 view["observedGap"] = True
+                view["partialVersion"] = 1
+                problem = view["support"]
+                if problem["flagged"]:
+                    print(
+                        f"Inspect CT before use ({problem['reason']}). Largest weak area: "
+                        f"{problem['largest']}/{problem['target']} vertices. No automatic exclusions."
+                    )
             save(args.review, view)
+            if out is None:
+                print(
+                    f"Wrote {args.review} only. Use lamina.merge --source with the original gap."
+                )
+                return
     if mask is not None:
         mask[target] = 255
     _write(out, xyz, meta, mask)

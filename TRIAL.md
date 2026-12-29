@@ -35,8 +35,9 @@ For 893, A uses only boundary geometry and B is the Adaptive CT fit. For 1158, A
 
 1. Extract one ZIP and open the HTML locally in a desktop browser. In **XY slices**, hide **Proposal** and **Rim only**. Toggle **Fixed** off to see the CT alone. Move through the stack, then show each proposal separately. The XY view stays near the largest disagreement between fits when you select a site. It covers only a small part of the volume.
 2. Switch to **Surface** and inspect both crossing sections. Select a site from 1 to 5 and move its depth with the slider arrows in half-voxel increments. Check the other section, the fiber texture and the XY view again. **Undo** reverses a change.
-3. **Record a review locally** saves an optional note with a decision, reason, patch ID, slice and mark count. The note does not apply edits or upload anything. Closing the page discards unsaved changes. For a possible tear or layer jump, keep the original.
-4. **Download tifxyz** exports a local edited proposal and the marks. The two folders in the original kit are inspection crops in the global level-zero XYZ frame. Use a scratch copy of the matching volume in VC3D to check registration and follow the sheet outside the small stack. Neither crop is a full mesh for merging.
+3. If a section looks unsupported, follow the [partial repair walkthrough](PARTIAL.md). The orange overlay describes the starting fit. Leaving part of the patch open is a manual choice and the striped regions stay open after export.
+4. **Record a review locally** saves an optional note with a decision, reason, patch ID, slice and mark count. The note does not apply edits or upload anything. Closing the page discards unsaved changes. For a possible tear or layer jump, keep the original.
+5. **Download tifxyz** exports a local edited proposal and the marks. The two folders in the original kit are inspection crops in the global level-zero XYZ frame. Use a scratch copy of the matching volume in VC3D to check registration and follow the sheet outside the small stack. Neither crop is a full mesh for merging.
 
 ## Use it on a real job
 
@@ -57,7 +58,7 @@ For a fair field test, pick the next eligible patch before seeing a result. Comp
 | 893 | 115, 1196 | 142, 1204 | 1784–1800 | 7169.5 | 3040 |
 | 1158 | 450, 1332 | 474, 1345 | 3166–3182 | 12697.5 | 3234 |
 
-Both holes passed the [selection checks](REPAIR.md#selection-limits) on the [auto-grown segment](ATTRIBUTION.md#pherc0814-field-examples). The scan of small components also found two with discontinuous rims (96 and 641 vertices) and one without a complete valid neighborhood (869). All three were skipped. The two separate outputs changed exactly 893 or 1,158 vertices respectively. Each preserves every XYZ value outside its own gap. We have not verified a production VC3D import or established that either fill is physically correct.
+Both holes passed the [selection checks](REPAIR.md#selection-limits) on the [auto-grown segment](ATTRIBUTION.md#pherc0814-field-examples). The scan of small components also found two with discontinuous rims (96 and 641 vertices) and one without a complete valid neighborhood (869). All three were skipped. The two separate outputs changed exactly 893 or 1,158 vertices respectively. Each preserves every XYZ value outside its own gap. The [native VC3D converter test](results/native.md) checks geometry, UVs and triangulation. We have not verified the GUI workflow in a production project or established that either fill is physically correct.
 
 Use a fresh directory from a checkout with Python 3.11+, curl 7.76+ and about 350 MiB free. Full reproduction downloads the public mesh and selected CT chunks. The script checks input hashes, prints the commands for both cases and verifies every unaffected coordinate. For one example use `--gap 893`.
 
@@ -68,7 +69,7 @@ python -m benchmark.natural --gap both
 python -m benchmark.package_gaps work/natural --out work/kits
 ```
 
-To test a full merge, make an edit in **the HTML created by this run** and download the ZIP. Supply the complete generated proposal, the matching HTML and the actual path to the exported marks. Leave the downloaded example kit intact.
+For [review directly against the original gap](PARTIAL.md), use `--source`. To test a full merge from a proposal, make an edit in **the HTML created by this run** and download the ZIP. Supply the complete generated proposal, the matching HTML and the actual path to the exported marks. Leave the downloaded example kit intact.
 
 ```sh
 python -m lamina.merge --base work/natural/gap_893.tifxyz \

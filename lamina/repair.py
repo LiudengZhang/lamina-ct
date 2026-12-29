@@ -200,9 +200,10 @@ def run(args):
             raise ValueError("Omit --out and --review in inspection mode")
         prepare(args)
         return
-    if not args.volume or not args.out:
+    args.review_only = bool(args.review and not args.out and args.redo is None)
+    if not args.volume or not (args.out or args.review_only):
         raise ValueError(
-            "Supply --volume and --out for a repair or inspect with --preview"
+            "Supply --volume and --out for a repair. A missing gap also accepts --review alone with --volume."
         )
     known, solve = prepare(args)
     # The public CLI reads the original full sheet for output. The solver sees
@@ -256,7 +257,11 @@ def main(argv=None):
         help="Crop origin at selected level",
     )
     p.add_argument("--out", type=Path, help="New tifxyz directory")
-    p.add_argument("--review", type=Path, help="New offline HTML editor")
+    p.add_argument(
+        "--review",
+        type=Path,
+        help="New offline HTML editor. For empty gaps you may omit --out and merge later with --source",
+    )
     p.add_argument("--title", help="Display label in the editor")
     p.add_argument(
         "--polish",

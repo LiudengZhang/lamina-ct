@@ -60,7 +60,9 @@ function patchZip(xyz, height, width, scale, review) {
   add("proposal.tifxyz/meta.json", json({
     format: "tifxyz", type: "seg", scale: pitch, bbox: [lo, hi]
   }));
-  add("review.json", json(review));
+  // Compact large row-major lists to keep the record under the replay limit.
+  add("review.json", review.open_indices ?
+      encoder.encode(JSON.stringify(review)+"\n") : json(review));
 
   // ZIP method 0 (stored). Fixed DOS date 1980-01-01 makes exports repeatable.
   const table = new Uint32Array(256);
