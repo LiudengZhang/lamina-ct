@@ -1,0 +1,44 @@
+## natural_run
+Approved rows [60, 100) cols [586, 626). Extend up into rows [20, 60) cols [586, 626). Keep 50 approved vertices inside the square. Trace 1550 blanks.
+Approved rows [60, 100) cols [586, 626). Extend up into rows [20, 60) cols [586, 626). Keep 50 approved vertices inside the square. Trace 1550 blanks.
+Target XYZ SHA256 210e94c8cfb586640dc33033de33cd41504c3e73462a6b375c83ee6869ff449b
+Outside unchanged 292816
+{"flagged": false, "focus": [42, 43], "largest": 42, "largest_component": [2170, 2171, 2172, 2225, 2226, 2227, 2228, 2278, 2279, 2280, 2281, 2282, 2283, 2284, 2285, 2337, 2338, 2339, 2340, 2341, 2342, 2343, 2393, 2394, 2395, 2396, 2449, 2450, 2451, 2452, 2506, 2507, 2508, 2509, 2562, 2563, 2564, 2565, 2618, 2619, 2620, 2621], "reason": "none", "target": 1550, "threshold": 57.61476597785949}
+Distinct blocks 57 CT digest 97e8dfd55aa1b4422efcb157ffb67eb5ee1f33cbdd9bc41f2257d0f4ca6e2e74
+boundary.tifxyz  426 x 691  177055 vertices  351322 triangles  float32 exact=True  OK
+
+## edge_demo
+Approved rows [76, 156) cols [12, 76). Extend right into rows [76, 156) cols [76, 156).
+Approved rows [76, 156) cols [12, 76). Extend right into rows [76, 156) cols [76, 156).
+Maximum XYZ difference from saved prediction 0.0 voxels
+{"cells": 6400, "coverage": 0.9861, "p50": 1.915, "p90": 5.321, "within_1vox": 0.2781, "score": 0.7814, "wrong_sheet": 0.0672}
+demo_edge/Extension.tifxyz  232 x 232  11520 vertices  22594 triangles  float32 exact=True  OK
+demo_edge/Input.tifxyz  232 x 232  5120 vertices  9954 triangles  float32 exact=True  OK
+demo_edge/Reference.tifxyz  232 x 232  11520 vertices  22594 triangles  float32 exact=True  OK
+
+## rot
+Approved rows [52, 92) cols [12, 52). Extend right into rows [52, 92) cols [52, 92).
+0139_w056__04_extend_side_k40_s40__L1 right exact True max 0.0 mean 0.0 {'cells': 1600, 'coverage': 1.0, 'p50': 1.22, 'p90': 3.015, 'within_1vox': 0.4263, 'score': 0.9479, 'wrong_sheet': 0.0}
+Approved rows [92, 132) cols [52, 92). Extend up into rows [52, 92) cols [52, 92).
+0139_w056__04_extend_side_k40_s40__L1 up exact True max 0.0 mean 0.0 {'cells': 1600, 'coverage': 1.0, 'p50': 1.22, 'p90': 3.015, 'within_1vox': 0.4263, 'score': 0.9479, 'wrong_sheet': 0.0}
+Approved rows [52, 92) cols [92, 132). Extend left into rows [52, 92) cols [52, 92).
+0139_w056__04_extend_side_k40_s40__L1 left exact True max 0.0 mean 0.0 {'cells': 1600, 'coverage': 1.0, 'p50': 1.22, 'p90': 3.015, 'within_1vox': 0.4263, 'score': 0.9479, 'wrong_sheet': 0.0}
+Approved rows [12, 52) cols [52, 92). Extend down into rows [52, 92) cols [52, 92).
+0139_w056__04_extend_side_k40_s40__L1 down exact True max 0.0 mean 0.0 {'cells': 1600, 'coverage': 1.0, 'p50': 1.22, 'p90': 3.015, 'within_1vox': 0.4263, 'score': 0.9479, 'wrong_sheet': 0.0}
+Approved rows [76, 156) cols [12, 76). Extend right into rows [76, 156) cols [76, 156).
+0139_w059__04_extend_side_k64_s80__L2 right exact True max 0.0 mean 0.0 {'cells': 6400, 'coverage': 0.9861, 'p50': 1.915, 'p90': 5.321, 'within_1vox': 0.2781, 'score': 0.7814, 'wrong_sheet': 0.0672}
+Approved rows [156, 220) cols [76, 156). Extend up into rows [76, 156) cols [76, 156).
+0139_w059__04_extend_side_k64_s80__L2 up exact True max 0.0 mean 0.0 {'cells': 6400, 'coverage': 0.9861, 'p50': 1.915, 'p90': 5.321, 'within_1vox': 0.2781, 'score': 0.7814, 'wrong_sheet': 0.0672}
+Approved rows [76, 156) cols [156, 220). Extend left into rows [76, 156) cols [76, 156).
+0139_w059__04_extend_side_k64_s80__L2 left exact False max 0.00024414062 mean 7.6293944e-08 {'cells': 6400, 'coverage': 0.9861, 'p50': 1.915, 'p90': 5.321, 'within_1vox': 0.2781, 'score': 0.7814, 'wrong_sheet': 0.0672}
+Approved rows [12, 76) cols [76, 156). Extend down into rows [76, 156) cols [76, 156).
+0139_w059__04_extend_side_k64_s80__L2 down exact False max 0.00024414062 mean 3.8146972e-08 {'cells': 6400, 'coverage': 0.9861, 'p50': 1.915, 'p90': 5.321, 'within_1vox': 0.2781, 'score': 0.7814, 'wrong_sheet': 0.0672}
+rot/0139_w056__04_extend_side_k40_s40__L1_down.tifxyz  144 x 144  3200 vertices  6162 triangles  float32 exact=True  OK
+rot/0139_w056__04_extend_side_k40_s40__L1_left.tifxyz  144 x 144  3200 vertices  6162 triangles  float32 exact=True  OK
+rot/0139_w056__04_extend_side_k40_s40__L1_right.tifxyz  144 x 144  3200 vertices  6162 triangles  float32 exact=True  OK
+rot/0139_w056__04_extend_side_k40_s40__L1_up.tifxyz  144 x 144  3200 vertices  6162 triangles  float32 exact=True  OK
+rot/0139_w059__04_extend_side_k64_s80__L2_down.tifxyz  232 x 232  11520 vertices  22594 triangles  float32 exact=True  OK
+rot/0139_w059__04_extend_side_k64_s80__L2_left.tifxyz  232 x 232  11520 vertices  22594 triangles  float32 exact=True  OK
+rot/0139_w059__04_extend_side_k64_s80__L2_right.tifxyz  232 x 232  11520 vertices  22594 triangles  float32 exact=True  OK
+rot/0139_w059__04_extend_side_k64_s80__L2_up.tifxyz  232 x 232  11520 vertices  22594 triangles  float32 exact=True  OK
+

@@ -192,6 +192,8 @@ def prepare(args):
 
 
 def run(args):
+    if getattr(args, "signal_sites", False) and not args.review:
+        raise ValueError("--signal-sites requires --review")
     if args.list and (args.redo is not None or args.preview):
         raise ValueError("Use --list by itself with --sheet")
     if args.xyz is not None and args.redo is None:
@@ -270,6 +272,11 @@ def main(argv=None):
         "--fast",
         action="store_true",
         help="Reuse phase samples and the tangent solve for enclosed gaps",
+    )
+    p.add_argument(
+        "--signal-sites",
+        action="store_true",
+        help="Try to move weak-signal review sites to nearby CT evidence (requires --review)",
     )
     p.add_argument(
         "--review",

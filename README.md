@@ -1,15 +1,32 @@
 # Lamina · CT-guided repair of papyrus surfaces
 
-A gap in a digital surface can be a missing trace or a real tear. **Lamina lets you repair the part you can follow and leave the rest open.** It follows the sheet through a local CT volume on a CPU. The offline editor lets you check the layer, change a depth and save a new tifxyz mesh. Every coordinate outside the repair stays fixed.
+**Extend an uneven edge, repair a hole or check an existing trace.** Lamina follows a papyrus sheet through local CT on a CPU. It saves a separate tifxyz mesh and keeps every coordinate outside the repair fixed. For enclosed gaps, an offline editor lets you adjust depths or leave a possible tear open.
 
-**[Try a real gap offline](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/gap_893.zip)** · [Use your own scan](REPAIR.md) · [Compare with GrowPatch and SurfNet](results/match.md) · [Reproduce the results](benchmark/README.md)
+[Extend an edge](EXTEND.md) · [Try a real gap offline](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/gap_893.zip) · [Use your scan](REPAIR.md) · [Reproduce the results](benchmark/README.md)
+
+[![PHerc0139 on the same CT slice. An approved strip, a thin-plate extension, Lamina and the hidden surface.](results/edges.jpg)](results/edges.md)
+
+**Follow the turn in the bottom row.** Starting from the gold strip, the orange line cuts across neighboring layers. The green trace follows the bend. This was Lamina’s highest error rate in [13 small one-sided extensions](results/edges.md). Lamina passed all 13, including the 11 failures of standalone SurfNet and the one shared by GrowPatch and GrowPatch → SurfNet in their published results.
+
+Those 13 tasks cover eight centers on PHerc0139. Five centers overlap earlier tests. GrowPatch scored higher on average at the other three. [See the largest loss](results/edges.md#when-another-method-works-better) or [rebuild the example](EXTEND.md#run-a-known-case) with `python -m benchmark.edge_demo --fetch --out work/w059` after installation.
+
+<details>
+<summary>Inspect an actual untraced edge on PHerc0814</summary>
+
+![Same CT at the join and farther into the proposed extension on PHerc0814.](results/edges_native.jpg)
+
+Lamina kept the 50 existing points inside the square and proposed 1,550 more. This edge has no hidden answer. [Check where the two extensions diverge](EXTEND.md#a-real-boundary-on-pherc0814).
+
+</details>
+
+<details>
+<summary>Compare two enclosed holes on PHerc0139</summary>
 
 [![PHerc0139. A masked input, a thin-plate fill, Lamina and the held-out reference. Follow each surface on the same CT slice.](results/match.jpg)](results/match.md#follow-the-sheet-through-the-gap)
 
 **Follow the bend in the lower row.** The orange interpolation takes a shortcut through the winding. The green trace follows the curve. This is a favorable example on PHerc0139 with 6,400 deliberately hidden vertices. [See the hardest case](results/match_hard.jpg) and [two existing holes with no known answer](TRIAL.md).
 
-<details>
-<summary>See where the automatic fit struggles on the same scroll</summary>
+**Where the automatic fit struggles**
 
 ![The lowest scoring default repair on the matched panel](results/match_hard.jpg)
 
@@ -22,6 +39,8 @@ Adaptive still missed the layer-spacing cutoff at 520 of 6,400 vertices. [Inspec
 [**Download a failed repair on w058**](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/depth_w058.zip) and open `w058.html` locally. Inspect site 1 and choose **Apply simulated marks**. One depth from the hidden surface fixes 561 large errors and creates none. Toggle **Limit this mark’s reach** to see the tradeoff. [Score your own export](results/transfer.md#try-either-failure-offline).
 
 In the [second example](results/one_mark.md), the reference mark lies in a black area of the scan. The editor warns you and shows how much of the sheet would move. Limiting that mark reduces new errors from 158 to 24 but leaves more errors overall. Both examples use simulated depths. We have yet to measure how accurately people can place them.
+
+[Try two replacement sites on w057](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/visible_w057.zip). Moving the questions toward visible CT signal helped here. In [12 separately selected windows on two other scrolls](results/visible.md), it saved only four errors with two requests per hole. The option stays off by default.
 
 ## Try a repair in your browser
 

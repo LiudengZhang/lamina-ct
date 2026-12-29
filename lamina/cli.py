@@ -117,8 +117,11 @@ def _write(path, xyz, meta, mask, *, source=None, keep_ink=False):
         raise
 
 
-def run(args):
+def run(args, *, select=None):
     keep_ink = getattr(args, "keep_ink", False)
+    signal_sites = getattr(args, "signal_sites", False)
+    if signal_sites and not args.review:
+        raise ValueError("--signal-sites requires --review")
     half_step = getattr(args, "half_step", False)
     if half_step and (args.polish or args.existing):
         raise ValueError(
@@ -160,8 +163,11 @@ def run(args):
     if keep_ink:
         # Fail before tracing and before saving a review panel.
         check_ink(args.sheet / "ink.tif", xyz.shape[:2])
-    known = _read_region(args.known, xyz.shape[:2])
-    target = _read_region(args.solve, xyz.shape[:2])
+    if select is None:
+        known = _read_region(args.known, xyz.shape[:2])
+        target = _read_region(args.solve, xyz.shape[:2])
+    else:
+        known, target = select(xyz, mask)
     if not known.any() or not target.any() or (known & target).any():
         raise ValueError("Known and solve masks must be nonempty and disjoint")
     if mask is not None and np.any(mask[known] < 255):
@@ -214,6 +220,7 @@ def run(args):
                 level=args.level,
                 grid_origin=tuple(a.start for a in window),
                 title=args.title or args.sheet.name,
+                signal_sites=signal_sites,
             )
             save(args.review, data)
             print(f"Wrote {args.review} from the supplied surface")
@@ -274,6 +281,7 @@ def run(args):
                 level=args.level,
                 grid_origin=tuple(a.start for a in window),
                 title=args.title or args.sheet.name,
+                signal_sites=signal_sites,
                 previous=previous,
             )
             if native_gap:
@@ -360,6 +368,11 @@ def main(argv=None):
         "--adaptive",
         action="store_true",
         help="Estimate smoothing strength from the approved rim of a closed gap",
+    )
+    parser.add_argument(
+        "--signal-sites",
+        action="store_true",
+        help="Try to move weak-signal review sites to nearby CT evidence (requires --review)",
     )
     parser.add_argument(
         "--review",

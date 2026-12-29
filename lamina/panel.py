@@ -31,6 +31,7 @@ def package(
     grid_origin=(0, 0),
     title="Local repair",
     previous=None,
+    signal_sites=False,
 ):
     """Precompute a small curved stack. No hidden coordinates are needed."""
     domain = known | target
@@ -45,7 +46,6 @@ def package(
     whole = plan(mesh, known, target)
     q = np.where(mask[..., None], np.asarray(mesh, dtype=float)[window], -1.0)
     n = whole.normal[window]
-    sites = whole.sites - [r, c]
     factor = 2**level
     off = (factor - 1) / 2
     step = min(5, max(2, int(np.floor(np.sqrt(150000 / (h * w))))))
@@ -67,7 +67,18 @@ def package(
     # No second scan read, and no geometry from inside the original gap.
     sample_at = np.zeros_like(valid)
     sample_at[::step, ::step] = mask
-    support = from_profiles(values[sample_at[valid]], k, s)
+    profiles = values[sample_at[valid]]
+    support = from_profiles(profiles, k, s)
+    if signal_sites:
+        from .signal_sites import relocate, support_mask
+
+        peaks = np.zeros_like(known, dtype=float)
+        peaks[domain] = profiles[:, 16:21].max(axis=1)
+        eligible = support_mask(known, target, peaks)
+        whole = relocate(whole, mesh, known, target, eligible)
+        count = int(eligible[tuple(whole.sites.T)].sum())
+        title = f"{title} · {count}/{len(whole.sites)} sites above CT signal threshold"
+    sites = whole.sites - [r, c]
     pool = values[values != 0]
     lo, hi = np.percentile(pool, [0.8, 99.7]) if pool.size else (0, 255)
     texture = np.zeros((*valid.shape, 37), "u1")

@@ -1,0 +1,1055 @@
+{
+  "0139_w056__03_extend_side_k64_s40__L0": {
+    "case": {
+      "name": "0139_w056__03_extend_side_k64_s40__L0",
+      "surface": "0139_w056",
+      "set": "primary",
+      "kind": "extend",
+      "case": {
+        "kind": "extend",
+        "layout": "side",
+        "known": 64,
+        "size": 40
+      },
+      "location": 0,
+      "origin": [
+        957,
+        1066
+      ],
+      "extent": 192,
+      "spacing_vox": 13.363763048331275,
+      "pitch_um": 9.362,
+      "known_cells": 2560,
+      "target_cells": 1600,
+      "target_mm2": 3.6
+    },
+    "E": {
+      "cells": 1600,
+      "coverage": 0.7206,
+      "p50": 2.169,
+      "p90": 7.971,
+      "within_1vox": 0.1875,
+      "score": 0.5166,
+      "wrong_sheet": 0.3812,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L6"
+    },
+    "G": {
+      "cells": 1600,
+      "coverage": 1.0,
+      "p50": 0.624,
+      "p90": 2.893,
+      "within_1vox": 0.6462,
+      "score": 0.9587,
+      "wrong_sheet": 0.0,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L6"
+    },
+    "S5": {
+      "cells": 1600,
+      "coverage": 0.7331,
+      "p50": 1.878,
+      "p90": 9.209,
+      "within_1vox": 0.1975,
+      "score": 0.5184,
+      "wrong_sheet": 0.3969,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L6"
+    },
+    "GF4CmedK": {
+      "cells": 1600,
+      "coverage": 0.995,
+      "p50": 1.287,
+      "p90": 5.162,
+      "within_1vox": 0.4169,
+      "score": 0.834,
+      "wrong_sheet": 0.0656,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L6"
+    },
+    "RF": {
+      "cells": 1600,
+      "coverage": 0.9719,
+      "p50": 3.066,
+      "p90": 5.837,
+      "within_1vox": 0.1356,
+      "score": 0.665,
+      "wrong_sheet": 0.0669,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores_recto.jsonl#L18"
+    },
+    "published_seconds": {
+      "G": 25.9,
+      "S5": 13.3,
+      "GF4CmedK": 30.2,
+      "RF": 5.6
+    }
+  },
+  "0139_w056__04_extend_side_k40_s40__L0": {
+    "case": {
+      "name": "0139_w056__04_extend_side_k40_s40__L0",
+      "surface": "0139_w056",
+      "set": "primary",
+      "kind": "extend",
+      "case": {
+        "kind": "extend",
+        "layout": "side",
+        "known": 40,
+        "size": 40
+      },
+      "location": 0,
+      "origin": [
+        981,
+        1090
+      ],
+      "extent": 144,
+      "spacing_vox": 13.363763048331275,
+      "pitch_um": 9.362,
+      "known_cells": 1600,
+      "target_cells": 1600,
+      "target_mm2": 3.6
+    },
+    "E": {
+      "cells": 1600,
+      "coverage": 0.7206,
+      "p50": 2.169,
+      "p90": 7.971,
+      "within_1vox": 0.1875,
+      "score": 0.5166,
+      "wrong_sheet": 0.3812,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L7"
+    },
+    "G": {
+      "cells": 1600,
+      "coverage": 1.0,
+      "p50": 0.642,
+      "p90": 2.923,
+      "within_1vox": 0.64,
+      "score": 0.9585,
+      "wrong_sheet": 0.0,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L7"
+    },
+    "S5": {
+      "cells": 1600,
+      "coverage": 0.7288,
+      "p50": 2.026,
+      "p90": 9.008,
+      "within_1vox": 0.1681,
+      "score": 0.5041,
+      "wrong_sheet": 0.4012,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L7"
+    },
+    "GF4CmedK": {
+      "cells": 1600,
+      "coverage": 1.0,
+      "p50": 1.644,
+      "p90": 5.945,
+      "within_1vox": 0.3606,
+      "score": 0.8085,
+      "wrong_sheet": 0.0819,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L7"
+    },
+    "RF": {
+      "cells": 1600,
+      "coverage": 0.9919,
+      "p50": 2.17,
+      "p90": 4.542,
+      "within_1vox": 0.2206,
+      "score": 0.8211,
+      "wrong_sheet": 0.0125,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores_recto.jsonl#L13"
+    },
+    "published_seconds": {
+      "G": 28.6,
+      "S5": 12.1,
+      "GF4CmedK": 31.2,
+      "RF": 4.3
+    }
+  },
+  "0139_w056__04_extend_side_k40_s40__L1": {
+    "case": {
+      "name": "0139_w056__04_extend_side_k40_s40__L1",
+      "surface": "0139_w056",
+      "set": "primary",
+      "kind": "extend",
+      "case": {
+        "kind": "extend",
+        "layout": "side",
+        "known": 40,
+        "size": 40
+      },
+      "location": 1,
+      "origin": [
+        645,
+        542
+      ],
+      "extent": 144,
+      "spacing_vox": 13.363763048331275,
+      "pitch_um": 9.362,
+      "known_cells": 1600,
+      "target_cells": 1600,
+      "target_mm2": 3.6
+    },
+    "E": {
+      "cells": 1600,
+      "coverage": 0.9981,
+      "p50": 4.633,
+      "p90": 11.515,
+      "within_1vox": 0.2494,
+      "score": 0.4815,
+      "wrong_sheet": 0.3788,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L8"
+    },
+    "G": {
+      "cells": 1600,
+      "coverage": 1.0,
+      "p50": 1.433,
+      "p90": 6.499,
+      "within_1vox": 0.3519,
+      "score": 0.7958,
+      "wrong_sheet": 0.0925,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L8"
+    },
+    "S5": {
+      "cells": 1600,
+      "coverage": 1.0,
+      "p50": 1.519,
+      "p90": 3.441,
+      "within_1vox": 0.3481,
+      "score": 0.9079,
+      "wrong_sheet": 0.0075,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L8"
+    },
+    "GF4CmedK": {
+      "cells": 1600,
+      "coverage": 0.9956,
+      "p50": 1.181,
+      "p90": 5.205,
+      "within_1vox": 0.4288,
+      "score": 0.8342,
+      "wrong_sheet": 0.035,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L8"
+    },
+    "RF": {
+      "cells": 1600,
+      "coverage": 0.9206,
+      "p50": 2.954,
+      "p90": 9.139,
+      "within_1vox": 0.2281,
+      "score": 0.5223,
+      "wrong_sheet": 0.37,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores_recto.jsonl#L19"
+    },
+    "published_seconds": {
+      "G": 30.8,
+      "S5": 12.4,
+      "GF4CmedK": 36.0,
+      "RF": 4.6
+    }
+  },
+  "0139_w056__05_extend_side_k40_s80__L0": {
+    "case": {
+      "name": "0139_w056__05_extend_side_k40_s80__L0",
+      "surface": "0139_w056",
+      "set": "primary",
+      "kind": "extend",
+      "case": {
+        "kind": "extend",
+        "layout": "side",
+        "known": 40,
+        "size": 80
+      },
+      "location": 0,
+      "origin": [
+        961,
+        1070
+      ],
+      "extent": 184,
+      "spacing_vox": 13.363763048331275,
+      "pitch_um": 9.362,
+      "known_cells": 3200,
+      "target_cells": 6400,
+      "target_mm2": 14.42
+    },
+    "E": {
+      "cells": 6400,
+      "coverage": 0.6156,
+      "p50": 3.598,
+      "p90": 9.281,
+      "within_1vox": 0.1055,
+      "score": 0.3474,
+      "wrong_sheet": 0.5264,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L9"
+    },
+    "G": {
+      "cells": 6400,
+      "coverage": 0.9972,
+      "p50": 0.882,
+      "p90": 5.335,
+      "within_1vox": 0.5359,
+      "score": 0.8473,
+      "wrong_sheet": 0.0573,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L9"
+    },
+    "S5": {
+      "cells": 6400,
+      "coverage": 0.7677,
+      "p50": 2.025,
+      "p90": 6.12,
+      "within_1vox": 0.2094,
+      "score": 0.5929,
+      "wrong_sheet": 0.2984,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L9"
+    },
+    "GF4CmedK": {
+      "cells": 6400,
+      "coverage": 1.0,
+      "p50": 0.873,
+      "p90": 4.587,
+      "within_1vox": 0.5355,
+      "score": 0.8747,
+      "wrong_sheet": 0.0437,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L9"
+    },
+    "RF": {
+      "cells": 6400,
+      "coverage": 0.9733,
+      "p50": 2.228,
+      "p90": 4.859,
+      "within_1vox": 0.2158,
+      "score": 0.783,
+      "wrong_sheet": 0.0483,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores_recto.jsonl#L20"
+    },
+    "published_seconds": {
+      "G": 42.8,
+      "S5": 22.1,
+      "GF4CmedK": 47.6,
+      "RF": 11.0
+    }
+  },
+  "0139_w057__04_extend_side_k40_s40__L2": {
+    "case": {
+      "name": "0139_w057__04_extend_side_k40_s40__L2",
+      "surface": "0139_w057",
+      "set": "primary",
+      "kind": "extend",
+      "case": {
+        "kind": "extend",
+        "layout": "side",
+        "known": 40,
+        "size": 40
+      },
+      "location": 2,
+      "origin": [
+        1087,
+        225
+      ],
+      "extent": 144,
+      "spacing_vox": 11.961970238928279,
+      "pitch_um": 9.362,
+      "known_cells": 1600,
+      "target_cells": 1600,
+      "target_mm2": 3.6
+    },
+    "E": {
+      "cells": 1600,
+      "coverage": 0.6663,
+      "p50": 2.679,
+      "p90": 8.067,
+      "within_1vox": 0.1556,
+      "score": 0.4231,
+      "wrong_sheet": 0.4531,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L22"
+    },
+    "G": {
+      "cells": 1600,
+      "coverage": 0.9981,
+      "p50": 2.32,
+      "p90": 4.217,
+      "within_1vox": 0.1638,
+      "score": 0.8001,
+      "wrong_sheet": 0.0162,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L22"
+    },
+    "S5": {
+      "cells": 1600,
+      "coverage": 0.8231,
+      "p50": 1.918,
+      "p90": 7.765,
+      "within_1vox": 0.2894,
+      "score": 0.5781,
+      "wrong_sheet": 0.3175,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L22"
+    },
+    "GF4CmedK": {
+      "cells": 1600,
+      "coverage": 0.9962,
+      "p50": 1.305,
+      "p90": 3.249,
+      "within_1vox": 0.4006,
+      "score": 0.9121,
+      "wrong_sheet": 0.0075,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L22"
+    },
+    "RF": {
+      "cells": 1600,
+      "coverage": 0.9806,
+      "p50": 2.523,
+      "p90": 6.507,
+      "within_1vox": 0.175,
+      "score": 0.6588,
+      "wrong_sheet": 0.1631,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores_recto.jsonl#L14"
+    },
+    "published_seconds": {
+      "G": 28.1,
+      "S5": 12.6,
+      "GF4CmedK": 31.3,
+      "RF": 11.5
+    }
+  },
+  "0139_w057__04_extend_side_k64_s80__L2": {
+    "case": {
+      "name": "0139_w057__04_extend_side_k64_s80__L2",
+      "surface": "0139_w057",
+      "set": "primary",
+      "kind": "extend",
+      "case": {
+        "kind": "extend",
+        "layout": "side",
+        "known": 64,
+        "size": 80
+      },
+      "location": 2,
+      "origin": [
+        1043,
+        181
+      ],
+      "extent": 232,
+      "spacing_vox": 11.961970238928279,
+      "pitch_um": 9.362,
+      "known_cells": 5120,
+      "target_cells": 6400,
+      "target_mm2": 14.42
+    },
+    "E": {
+      "cells": 6400,
+      "coverage": 0.3812,
+      "p50": 3.764,
+      "p90": 11.958,
+      "within_1vox": 0.0758,
+      "score": 0.1953,
+      "wrong_sheet": 0.7459,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L23"
+    },
+    "G": {
+      "cells": 6400,
+      "coverage": 0.9973,
+      "p50": 2.011,
+      "p90": 4.829,
+      "within_1vox": 0.2798,
+      "score": 0.7801,
+      "wrong_sheet": 0.0397,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L23"
+    },
+    "S5": {
+      "cells": 6400,
+      "coverage": 0.3894,
+      "p50": 3.479,
+      "p90": 14.902,
+      "within_1vox": 0.1191,
+      "score": 0.2064,
+      "wrong_sheet": 0.7489,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L23"
+    },
+    "GF4CmedK": {
+      "cells": 6400,
+      "coverage": 0.9964,
+      "p50": 1.426,
+      "p90": 4.747,
+      "within_1vox": 0.4006,
+      "score": 0.8073,
+      "wrong_sheet": 0.0358,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L23"
+    },
+    "RF": {
+      "cells": 6400,
+      "coverage": 0.9864,
+      "p50": 1.836,
+      "p90": 5.193,
+      "within_1vox": 0.287,
+      "score": 0.7764,
+      "wrong_sheet": 0.0763,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores_recto.jsonl#L22"
+    },
+    "published_seconds": {
+      "G": 69.5,
+      "S5": 30.5,
+      "GF4CmedK": 120.7,
+      "RF": 16.4
+    }
+  },
+  "0139_w058__03_extend_side_k64_s40__L0": {
+    "case": {
+      "name": "0139_w058__03_extend_side_k64_s40__L0",
+      "surface": "0139_w058",
+      "set": "primary",
+      "kind": "extend",
+      "case": {
+        "kind": "extend",
+        "layout": "side",
+        "known": 64,
+        "size": 40
+      },
+      "location": 0,
+      "origin": [
+        825,
+        1606
+      ],
+      "extent": 192,
+      "spacing_vox": 12.41671770505891,
+      "pitch_um": 9.362,
+      "known_cells": 2560,
+      "target_cells": 1600,
+      "target_mm2": 3.6
+    },
+    "E": {
+      "cells": 1600,
+      "coverage": 0.6081,
+      "p50": 2.372,
+      "p90": 7.909,
+      "within_1vox": 0.1888,
+      "score": 0.4243,
+      "wrong_sheet": 0.49,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L43"
+    },
+    "G": {
+      "cells": 1600,
+      "coverage": 0.9962,
+      "p50": 2.992,
+      "p90": 4.978,
+      "within_1vox": 0.0581,
+      "score": 0.712,
+      "wrong_sheet": 0.0138,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L43"
+    },
+    "S5": {
+      "cells": 1600,
+      "coverage": 0.7331,
+      "p50": 1.884,
+      "p90": 5.551,
+      "within_1vox": 0.2506,
+      "score": 0.563,
+      "wrong_sheet": 0.3106,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L43"
+    },
+    "GF4CmedK": {
+      "cells": 1600,
+      "coverage": 0.9912,
+      "p50": 2.691,
+      "p90": 4.559,
+      "within_1vox": 0.1356,
+      "score": 0.7661,
+      "wrong_sheet": 0.0119,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L43"
+    },
+    "RF": {
+      "cells": 1600,
+      "coverage": 0.9637,
+      "p50": 1.85,
+      "p90": 5.498,
+      "within_1vox": 0.3113,
+      "score": 0.7463,
+      "wrong_sheet": 0.0969,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores_recto.jsonl#L15"
+    },
+    "published_seconds": {
+      "G": 27.2,
+      "S5": 13.3,
+      "GF4CmedK": 32.6,
+      "RF": 4.5
+    }
+  },
+  "0139_w058__04_extend_side_k40_s40__L0": {
+    "case": {
+      "name": "0139_w058__04_extend_side_k40_s40__L0",
+      "surface": "0139_w058",
+      "set": "primary",
+      "kind": "extend",
+      "case": {
+        "kind": "extend",
+        "layout": "side",
+        "known": 40,
+        "size": 40
+      },
+      "location": 0,
+      "origin": [
+        849,
+        1630
+      ],
+      "extent": 144,
+      "spacing_vox": 12.41671770505891,
+      "pitch_um": 9.362,
+      "known_cells": 1600,
+      "target_cells": 1600,
+      "target_mm2": 3.6
+    },
+    "E": {
+      "cells": 1600,
+      "coverage": 0.6081,
+      "p50": 2.372,
+      "p90": 7.909,
+      "within_1vox": 0.1888,
+      "score": 0.4243,
+      "wrong_sheet": 0.49,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L45"
+    },
+    "G": {
+      "cells": 1600,
+      "coverage": 0.9956,
+      "p50": 2.99,
+      "p90": 5.014,
+      "within_1vox": 0.0606,
+      "score": 0.7102,
+      "wrong_sheet": 0.0156,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L45"
+    },
+    "S5": {
+      "cells": 1600,
+      "coverage": 0.7369,
+      "p50": 1.859,
+      "p90": 5.491,
+      "within_1vox": 0.2537,
+      "score": 0.5689,
+      "wrong_sheet": 0.3,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L45"
+    },
+    "GF4CmedK": {
+      "cells": 1600,
+      "coverage": 0.9912,
+      "p50": 2.507,
+      "p90": 4.472,
+      "within_1vox": 0.1931,
+      "score": 0.7784,
+      "wrong_sheet": 0.0125,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L45"
+    },
+    "RF": {
+      "cells": 1600,
+      "coverage": 0.9513,
+      "p50": 1.771,
+      "p90": 4.467,
+      "within_1vox": 0.2694,
+      "score": 0.7869,
+      "wrong_sheet": 0.0931,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores_recto.jsonl#L23"
+    },
+    "published_seconds": {
+      "G": 22.0,
+      "S5": 12.6,
+      "GF4CmedK": 24.6,
+      "RF": 4.7
+    }
+  },
+  "0139_w058__04_extend_side_k40_s40__L2": {
+    "case": {
+      "name": "0139_w058__04_extend_side_k40_s40__L2",
+      "surface": "0139_w058",
+      "set": "primary",
+      "kind": "extend",
+      "case": {
+        "kind": "extend",
+        "layout": "side",
+        "known": 40,
+        "size": 40
+      },
+      "location": 2,
+      "origin": [
+        880,
+        320
+      ],
+      "extent": 144,
+      "spacing_vox": 12.41671770505891,
+      "pitch_um": 9.362,
+      "known_cells": 1600,
+      "target_cells": 1600,
+      "target_mm2": 3.6
+    },
+    "E": {
+      "cells": 1600,
+      "coverage": 1.0,
+      "p50": 1.929,
+      "p90": 6.427,
+      "within_1vox": 0.2844,
+      "score": 0.7387,
+      "wrong_sheet": 0.115,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L46"
+    },
+    "G": {
+      "cells": 1600,
+      "coverage": 1.0,
+      "p50": 1.1,
+      "p90": 1.96,
+      "within_1vox": 0.4519,
+      "score": 0.9764,
+      "wrong_sheet": 0.0069,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L46"
+    },
+    "S5": {
+      "cells": 1600,
+      "coverage": 1.0,
+      "p50": 1.593,
+      "p90": 5.337,
+      "within_1vox": 0.3412,
+      "score": 0.8038,
+      "wrong_sheet": 0.07,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L46"
+    },
+    "GF4CmedK": {
+      "cells": 1600,
+      "coverage": 0.9788,
+      "p50": 0.909,
+      "p90": 2.643,
+      "within_1vox": 0.5375,
+      "score": 0.9237,
+      "wrong_sheet": 0.0406,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L46"
+    },
+    "RF": {
+      "cells": 1600,
+      "coverage": 0.9537,
+      "p50": 1.986,
+      "p90": 5.829,
+      "within_1vox": 0.2587,
+      "score": 0.7189,
+      "wrong_sheet": 0.1294,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores_recto.jsonl#L16"
+    },
+    "published_seconds": {
+      "G": 23.2,
+      "S5": 12.8,
+      "GF4CmedK": 25.9,
+      "RF": 4.3
+    }
+  },
+  "0139_w059__03_extend_side_k64_s40__L1": {
+    "case": {
+      "name": "0139_w059__03_extend_side_k64_s40__L1",
+      "surface": "0139_w059",
+      "set": "primary",
+      "kind": "extend",
+      "case": {
+        "kind": "extend",
+        "layout": "side",
+        "known": 64,
+        "size": 40
+      },
+      "location": 1,
+      "origin": [
+        629,
+        1412
+      ],
+      "extent": 192,
+      "spacing_vox": 12.65629699110618,
+      "pitch_um": 9.362,
+      "known_cells": 2560,
+      "target_cells": 1600,
+      "target_mm2": 3.6
+    },
+    "E": {
+      "cells": 1600,
+      "coverage": 0.9938,
+      "p50": 10.793,
+      "p90": 19.011,
+      "within_1vox": 0.105,
+      "score": 0.2616,
+      "wrong_sheet": 0.6487,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L68"
+    },
+    "G": {
+      "cells": 1600,
+      "coverage": 0.98,
+      "p50": 1.004,
+      "p90": 2.047,
+      "within_1vox": 0.4869,
+      "score": 0.9678,
+      "wrong_sheet": 0.02,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L68"
+    },
+    "S5": {
+      "cells": 1600,
+      "coverage": 1.0,
+      "p50": 7.351,
+      "p90": 13.578,
+      "within_1vox": 0.2075,
+      "score": 0.3614,
+      "wrong_sheet": 0.5488,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L68"
+    },
+    "GF4CmedK": {
+      "cells": 1600,
+      "coverage": 0.98,
+      "p50": 0.755,
+      "p90": 1.622,
+      "within_1vox": 0.6131,
+      "score": 0.9712,
+      "wrong_sheet": 0.02,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L68"
+    },
+    "RF": {
+      "cells": 1600,
+      "coverage": 0.9469,
+      "p50": 6.845,
+      "p90": 11.575,
+      "within_1vox": 0.1656,
+      "score": 0.3627,
+      "wrong_sheet": 0.5631,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores_recto.jsonl#L17"
+    },
+    "published_seconds": {
+      "G": 28.0,
+      "S5": 13.8,
+      "GF4CmedK": 30.9,
+      "RF": 4.1
+    }
+  },
+  "0139_w059__04_extend_side_k40_s40__L0": {
+    "case": {
+      "name": "0139_w059__04_extend_side_k40_s40__L0",
+      "surface": "0139_w059",
+      "set": "primary",
+      "kind": "extend",
+      "case": {
+        "kind": "extend",
+        "layout": "side",
+        "known": 40,
+        "size": 40
+      },
+      "location": 0,
+      "origin": [
+        540,
+        773
+      ],
+      "extent": 144,
+      "spacing_vox": 12.65629699110618,
+      "pitch_um": 9.362,
+      "known_cells": 1600,
+      "target_cells": 1600,
+      "target_mm2": 3.6
+    },
+    "E": {
+      "cells": 1600,
+      "coverage": 0.5825,
+      "p50": 5.523,
+      "p90": 13.27,
+      "within_1vox": 0.1175,
+      "score": 0.2505,
+      "wrong_sheet": 0.6838,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L70"
+    },
+    "G": {
+      "cells": 1600,
+      "coverage": 0.9944,
+      "p50": 1.835,
+      "p90": 3.643,
+      "within_1vox": 0.2781,
+      "score": 0.8806,
+      "wrong_sheet": 0.0081,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L70"
+    },
+    "S5": {
+      "cells": 1600,
+      "coverage": 0.7656,
+      "p50": 4.326,
+      "p90": 10.756,
+      "within_1vox": 0.1787,
+      "score": 0.3769,
+      "wrong_sheet": 0.4812,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L70"
+    },
+    "GF4CmedK": {
+      "cells": 1600,
+      "coverage": 0.9906,
+      "p50": 1.412,
+      "p90": 4.736,
+      "within_1vox": 0.3706,
+      "score": 0.8462,
+      "wrong_sheet": 0.0656,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L70"
+    },
+    "RF": {
+      "cells": 1600,
+      "coverage": 0.995,
+      "p50": 2.406,
+      "p90": 5.188,
+      "within_1vox": 0.2137,
+      "score": 0.7486,
+      "wrong_sheet": 0.0425,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores_recto.jsonl#L26"
+    },
+    "published_seconds": {
+      "G": 14.4,
+      "S5": 13.2,
+      "GF4CmedK": 19.7,
+      "RF": 7.8
+    }
+  },
+  "0139_w059__04_extend_side_k64_s80__L1": {
+    "case": {
+      "name": "0139_w059__04_extend_side_k64_s80__L1",
+      "surface": "0139_w059",
+      "set": "primary",
+      "kind": "extend",
+      "case": {
+        "kind": "extend",
+        "layout": "side",
+        "known": 64,
+        "size": 80
+      },
+      "location": 1,
+      "origin": [
+        609,
+        1392
+      ],
+      "extent": 232,
+      "spacing_vox": 12.65629699110618,
+      "pitch_um": 9.362,
+      "known_cells": 5120,
+      "target_cells": 6400,
+      "target_mm2": 14.42
+    },
+    "E": {
+      "cells": 6400,
+      "coverage": 0.6038,
+      "p50": 4.766,
+      "p90": 21.729,
+      "within_1vox": 0.0655,
+      "score": 0.2656,
+      "wrong_sheet": 0.6511,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L71"
+    },
+    "G": {
+      "cells": 6400,
+      "coverage": 1.0,
+      "p50": 0.861,
+      "p90": 2.5,
+      "within_1vox": 0.5691,
+      "score": 0.9614,
+      "wrong_sheet": 0.0,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L71"
+    },
+    "S5": {
+      "cells": 6400,
+      "coverage": 0.7794,
+      "p50": 4.068,
+      "p90": 13.58,
+      "within_1vox": 0.0995,
+      "score": 0.3731,
+      "wrong_sheet": 0.5373,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L71"
+    },
+    "GF4CmedK": {
+      "cells": 6400,
+      "coverage": 1.0,
+      "p50": 1.201,
+      "p90": 3.041,
+      "within_1vox": 0.433,
+      "score": 0.9419,
+      "wrong_sheet": 0.0,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L71"
+    },
+    "RF": {
+      "cells": 6400,
+      "coverage": 0.9891,
+      "p50": 1.469,
+      "p90": 3.592,
+      "within_1vox": 0.3525,
+      "score": 0.8912,
+      "wrong_sheet": 0.0122,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores_recto.jsonl#L27"
+    },
+    "published_seconds": {
+      "G": 67.1,
+      "S5": 31.6,
+      "GF4CmedK": 118.2,
+      "RF": 10.4
+    }
+  },
+  "0139_w059__04_extend_side_k64_s80__L2": {
+    "case": {
+      "name": "0139_w059__04_extend_side_k64_s80__L2",
+      "surface": "0139_w059",
+      "set": "primary",
+      "kind": "extend",
+      "case": {
+        "kind": "extend",
+        "layout": "side",
+        "known": 64,
+        "size": 80
+      },
+      "location": 2,
+      "origin": [
+        966,
+        806
+      ],
+      "extent": 232,
+      "spacing_vox": 12.65629699110618,
+      "pitch_um": 9.362,
+      "known_cells": 5120,
+      "target_cells": 6400,
+      "target_mm2": 14.42
+    },
+    "E": {
+      "cells": 6400,
+      "coverage": 0.5755,
+      "p50": 3.774,
+      "p90": 12.183,
+      "within_1vox": 0.1255,
+      "score": 0.3043,
+      "wrong_sheet": 0.5958,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L72"
+    },
+    "G": {
+      "cells": 6400,
+      "coverage": 0.913,
+      "p50": 2.245,
+      "p90": 7.35,
+      "within_1vox": 0.2056,
+      "score": 0.6489,
+      "wrong_sheet": 0.2137,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L72"
+    },
+    "S5": {
+      "cells": 6400,
+      "coverage": 0.4006,
+      "p50": 1.81,
+      "p90": 6.953,
+      "within_1vox": 0.1283,
+      "score": 0.3003,
+      "wrong_sheet": 0.648,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L72"
+    },
+    "GF4CmedK": {
+      "cells": 6400,
+      "coverage": 0.9111,
+      "p50": 1.921,
+      "p90": 7.21,
+      "within_1vox": 0.2556,
+      "score": 0.6816,
+      "wrong_sheet": 0.2072,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L72"
+    },
+    "RF": {
+      "cells": 6400,
+      "coverage": 0.9336,
+      "p50": 1.807,
+      "p90": 4.967,
+      "within_1vox": 0.2655,
+      "score": 0.7633,
+      "wrong_sheet": 0.108,
+      "source": "https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores_recto.jsonl#L12"
+    },
+    "published_seconds": {
+      "G": 55.2,
+      "S5": 29.7,
+      "GF4CmedK": 64.6,
+      "RF": 11.3
+    }
+  }
+}

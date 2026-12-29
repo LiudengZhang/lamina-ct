@@ -9,6 +9,7 @@ from lamina.panel import fingerprint, render
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 EDITORS = {
+    "visible_w057.zip": "visible_w057.html",
     "depth_w057.zip": "w057.html",
     "depth_w058.zip": "w058.html",
     "gap_893.zip": "gap_893.html",

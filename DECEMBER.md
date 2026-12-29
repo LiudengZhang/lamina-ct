@@ -4,11 +4,21 @@
 
 [Open the walkthrough](GUIDE.md) · [Download the offline demo](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/PHerc0814.zip) · [See both gains and losses](results/auto.md)
 
+## Continue from one side
+
+[Run the new CPU extension command](EXTEND.md) with one approved strip and no enclosing rim. It can find an uneven boundary, preserve the existing trace inside the square and write only to a copy. On a [real PHerc0814 edge](EXTEND.md#a-real-boundary-on-pherc0814) it proposed 1,550 new coordinates and preserved all 292,816 other entries. The original scan has no ground truth there.
+
+[![Extension from one approved strip. The winding bends away from a thin plate on PHerc0139.](results/edges.jpg)](results/edges.md)
+
+We ran Lamina on [all 13 small side extensions in the published subset](results/edges.md). Its worst large-error or missing fraction was 6.72%, below the 10% failure threshold. It passed the 11 standalone SurfNet failures and the one failure shared by GrowPatch and the combined path. The other methods use published measurements. The 13 tasks share eight centers. Five centers overlap earlier hole tests. On the seven tasks at the remaining three centers, GrowPatch averaged 89.63 and Lamina 87.05. [Inspect the largest loss](results/edges.md#when-another-method-works-better).
+
 ## Repair two failed traces yourself
 
 [Open w058](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/depth_w058.zip) in a browser and select **Apply simulated marks**. One reference-derived depth corrects 561 large errors in this example. [Score the downloaded tifxyz](results/transfer.md) against the hidden surface. [On w057](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/depth_w057.zip) the same exercise exposes a problem. The scan is black where the answer would be needed.
 
 **Limit this mark’s reach** lets a reviewer test a smaller correction before saving. Across [170 deliberate ±8 voxel perturbations](results/one_mark.md), the option recovered 7 of 28 failing edits and caused 1 new failure among 142 passes. The effect depends on direction. With accurate depths a local edit sometimes leaves more errors, so it stays optional. The editor now flags black sections and counts the vertices moved by a single mark. All measurements use simulated marks. Human time savings remain unmeasured.
+
+[Try the alternative sites on w057](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/visible_w057.zip). At two simulated answers the large-error count dropped from 942 to 598 compared with skipping dark sites in the original layout. In [12 new windows on PHerc1447 and PHerc1667](results/visible.md) two requests per hole produced 23 usable answers out of 24, up from 21. Both layouts still failed on the same two holes. We kept the original order by default.
 
 On the [12 small holes from the SurfNet comparison](results/match.md), default CPU repair scored 95.61 against published means of 82.28 for GrowPatch and 96.00 for standalone SurfNet. It passed both GrowPatch failures with zero new failures. Both recovered locations overlap prior development. SurfNet passed all twelve. The optional fast path reduced total solver CPU time by 22% with identical coordinates. [Reproduce 84 native mesh conversions](results/match_native.log) or [see the separate PHerc0211 run](results/match_0211.md).
 

@@ -1,5 +1,7 @@
 # Reproduce the surface repairs
 
+For open edges, [run one CPU extension from public CT](../EXTEND.md), then [replay all 13 small side extensions](../results/edges.md#replay-or-rebuild). For enclosed holes, [compare review sites on 12 more windows](../results/visible.md#reproduce) or [test different second marks](../results/second_mark.md).
+
 Start with the [12 matched holes, published GrowPatch and SurfNet scores and offline replay](../results/match.md), then check the [12 new positions, two interactive failures and one-depth experiment](../results/transfer.md) and the [PHerc0211 development replay](../results/match_0211.md).
 
 For the optional single-mark correction, [test 87 saved gaps, alternate site layouts and twenty browser exports](../results/one_mark.md#replay-and-implementation).

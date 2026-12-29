@@ -1,0 +1,197 @@
+"""One-sided extensions never silently reuse an occupied or masked area."""
+
+import csv
+
+import numpy as np
+import pytest
+import zarr
+
+from benchmark.edge_cases import load, masks
+from benchmark.edge_score import BUNDLE, TABLE, replay, unpack
+from lamina import cli, extend
+
+
+def test_whole_replay():
+    with TABLE.open() as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 78
+    assert [{k: str(v) for k, v in row.items()} for row in replay()] == rows
+    local = [r for r in rows if r["method"] == "V1"]
+    assert sum(r["vs_S5"] == "rescued" for r in local) == 11
+    assert sum(r["vs_G"] == "rescued" for r in local) == 1
+    assert all(float(r["wrong_sheet"]) <= 0.10 for r in local)
+
+
+def test_all_published_edge_selections_in_four_directions():
+    with np.load(BUNDLE) as data:
+        for row in load().values():
+            case = row["case"]
+            p, _, k, s, _ = unpack(data, case)
+            seed = np.where(k[..., None], p, -1)
+            np.testing.assert_array_equal((k, s), masks(case))
+            for i, side in enumerate(("right", "up", "left", "down")):
+                a, b = np.rot90(k, i), np.rot90(s, i)
+                args = (
+                    np.rot90(seed, i),
+                    None,
+                    np.argwhere(b).min(axis=0),
+                    side,
+                    case["case"]["size"],
+                    case["case"]["known"],
+                )
+                known, solve = extend.select(*args)
+                np.testing.assert_array_equal(known, a)
+                np.testing.assert_array_equal(solve, b)
+
+
+def flat():
+    y, x = np.indices((64, 105), dtype="f4")
+    p = np.full((*x.shape, 3), -1, "f4")
+    k = np.zeros_like(x, dtype=bool)
+    k[8:48, 12:52] = True
+    p[k] = np.stack([x * 3 + 5, y * 3 + 5, x * 0 + 49], -1)[k]
+    return p, k
+
+
+def test_bad_selections():
+    p, k = flat()
+    flags = k.astype("u1") * 255
+
+    def check(q=p, mask=flags, at=(8, 52)):
+        return extend.select(q, mask, at, "right", 40, 40)
+
+    check()
+    for point in ((8, 52), (7, 52), (48, 53), (15, 92)):
+        bad = p.copy()
+        bad[point] = [52, 22, 30]
+        with pytest.raises(ValueError):
+            check(bad, None)
+        flag = flags.copy()
+        flag[point] = 1
+        with pytest.raises(ValueError):
+            check(mask=flag)
+    with pytest.raises(ValueError, match="fit within"):
+        check(at=(8, 12))
+    with pytest.raises(ValueError, match="fit within"):
+        check(at=(26, 52))
+    flags[12, 15] = 0
+    with pytest.raises(ValueError, match="strip"):
+        check()
+    flags[12, 15] = 255
+    p[12, 15, 2] += 50
+    with pytest.raises(ValueError, match="jump"):
+        check()
+
+
+def test_from_preview_to_output(tmp_path):
+    p, k = flat()
+    sheet = tmp_path / "sheet.tifxyz"
+    cli._write(sheet, p, {"scale": [0.3, 0.3]}, k.astype("u1") * 255)
+    common = [
+        "--sheet",
+        str(sheet),
+        "--at",
+        "8",
+        "52",
+        "--size",
+        "40",
+        "--strip",
+        "40",
+        "--direction",
+        "right",
+    ]
+    extend.main([*common, "--preview"])
+    assert list(tmp_path.iterdir()) == [sheet]
+    vol = tmp_path / "block.zarr"
+    v = zarr.open_array(
+        str(vol), mode="w", shape=(100, 170, 290), chunks=(50, 85, 145), dtype="u1"
+    )
+    v[48:51, :, :] = 150
+    out = tmp_path / "new.tifxyz"
+    command = [*common, "--volume", str(vol), "--out", str(out)]
+    extend.main(command)
+    xyz, _, mask = cli._sheet(out)
+    target = np.zeros_like(k)
+    target[8:48, 52:92] = True
+    np.testing.assert_array_equal(xyz[~target], p[~target])
+    assert (xyz[target] > 0).all()
+    assert np.array_equal(mask, (k | target).astype("u1") * 255)
+    np.testing.assert_array_equal(cli._sheet(sheet)[0], p)
+    with pytest.raises(SystemExit):
+        extend.main(command)
+
+
+def test_follow_edge_retains_the_approved_prefix_and_rejects_islands():
+    from benchmark.edge_shapes import PREFIX, masked
+
+    rows, cols = np.indices((40, 80))
+    k = cols < 40
+    points = np.stack([100 + cols * 5, 100 + rows * 5, rows * 0 + 36], axis=-1).astype(
+        "f4"
+    )
+    seed, known, target = masked(points, k, ~k, 40)
+    assert target.sum() == 1550
+    assert known.sum() == 1650
+    np.testing.assert_array_equal(known[:, 40:].sum(axis=1), PREFIX)
+    assert not list(extend.suggestions(seed, None, 40, 40))
+    for i, side in enumerate(("right", "up", "left", "down")):
+        p = np.rot90(seed, i)
+        options = list(extend.suggestions(p, None, 40, 40, follow=True))
+        assert len(options) == 1
+        r, c, direction, count = options[0]
+        assert direction == side and count == 1550
+        a, t = extend.select(p, None, (r, c), side, 40, 40, follow=True)
+        np.testing.assert_array_equal(a, np.rot90(known, i))
+        np.testing.assert_array_equal(t, np.rot90(target, i))
+    with pytest.raises(ValueError, match="must be blank"):
+        extend.select(seed, None, (0, 40), "right", 40, 40)
+    seed[10, 61] = points[10, 61]
+    assert not list(extend.suggestions(seed, None, 40, 40, True))
+    with pytest.raises(ValueError, match="island"):
+        extend.select(seed, None, (0, 40), "right", 40, 40, follow=True)
+    seed[10, 61] = [-1, -1, 7]
+    with pytest.raises(ValueError, match="ambiguous"):
+        extend.select(seed, None, (0, 40), "right", 40, 40, follow=True)
+
+
+def test_list_needs_no_scan_and_respects_mask(tmp_path, capsys):
+    p, k = flat()
+    sheet = tmp_path / "sheet.tifxyz"
+    cli._write(sheet, p, {"scale": [0.3, 0.3]}, k.astype("u1") * 255)
+    args = ["--sheet", str(sheet), "--list", "--size", "40", "--strip", "40"]
+    extend.main(args)
+    assert "--at 8 52 --direction right" in capsys.readouterr().out
+    assert list(tmp_path.iterdir()) == [sheet]
+    with pytest.raises(SystemExit):
+        extend.main([*args, "--out", str(tmp_path / "bad")])
+    assert list(tmp_path.iterdir()) == [sheet]
+    flag = k.astype("u1") * 255
+    flag[20, 60] = 1
+    assert not list(extend.suggestions(p, flag, 40, 40, True))
+    assert not list(extend.suggestions(p, None, 80, 64, True))
+
+
+def test_demo_checks_ct_before_tracing(tmp_path):
+    import json
+
+    from benchmark import edge_demo
+
+    info = json.loads(edge_demo.WINDOWS.read_text())
+    assert len(edge_demo.keys(info)) == 133
+    with pytest.raises(OSError, match="incomplete"):
+        edge_demo.prepare(info, tmp_path, False)
+    with pytest.raises(ValueError):
+        edge_demo.keys({**info, "volume": "different"})
+
+
+def test_synthetic_edge_panel_keeps_same_denominators():
+    from benchmark.edge_shapes import TABLE as shapes
+
+    with shapes.open() as f:
+        records = list(csv.DictReader(f))
+    assert len(records) == 36
+    for name in {r["case"] for r in records}:
+        for panel, target in [("square", "1600"), ("ragged", "1550")]:
+            sub = [x for x in records if x["case"] == name and x["panel"] == panel]
+            assert len(sub) == 2 and {r["target"] for r in sub} == {target}
+            assert sub[0]["known"] == sub[1]["known"]

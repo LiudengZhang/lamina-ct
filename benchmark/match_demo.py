@@ -91,8 +91,13 @@ def build(key, mesh, predictions, cache, out):
 
 
 def measure(key, patch, kits=KITS):
-    with ZipFile(kits / ("depth_" + key + ".zip")) as f:
-        panel = read_data(f.read(key + ".html"))
+    return measure_kit(kits / ("depth_" + key + ".zip"), key + ".html", patch)
+
+
+def measure_kit(archive, page, patch):
+    """Score an exported TIFF patch against its own practice panel."""
+    with ZipFile(archive) as f:
+        panel = read_data(f.read(page))
         with np.load(io.BytesIO(f.read("reference.npz"))) as z:
             p, n, k, s, q, grid = (z[x] for x in ("P", "N", "K", "S", "Q", "grid"))
             spacing = float(z["spacing"])

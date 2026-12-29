@@ -10,6 +10,12 @@ If the displayed CT is black within two voxels of the depth, inspect adjacent sl
 
 [Try the two single-mark examples and check the exported meshes](results/one_mark.md)
 
+## Choose sites with stronger CT signal
+
+When generating a review with `python -m lamina.repair` or `python -m lamina`, add `--signal-sites` alongside `--review` to try moving weak sites before you open the editor. The option compares the local CT peak with peaks on the approved rim. It can leave weak sites in place if there are too few alternatives. Check both sections even at a bright spot. A neighboring layer can also give a strong signal.
+
+[Try w057 with replacement sites](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/visible_w057.zip) and compare it with the original. Across [12 other windows](results/visible.md), 21 of 24 simulated requests received answers with the default order and 23 with the option. Both layouts left two failed cases. Under an artificial obstruction, relocating sites made the two-request result worse. The default stays unchanged. [See how a second mark can help or hurt](results/second_mark.md).
+
 ## Check the layer between marks
 
 1. Hide the traces in **XY slices**. Follow the papyrus from the fixed rim across several planes. Restore the proposal to see where it crosses the scan.

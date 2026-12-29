@@ -1,0 +1,266 @@
+"""Trace outwards from one approved boundary into unused tifxyz grid cells."""
+
+import argparse
+from pathlib import Path
+
+import numpy as np
+from scipy.ndimage import binary_dilation
+
+from . import cli
+from .channels import add_ink_option
+from .repair import classify
+
+
+def outward(grid, direction):
+    """View lines of travel as rows, with the approved strip to the left."""
+    if direction in ("up", "down"):
+        grid = grid.T
+    return grid[:, ::-1] if direction in ("left", "up") else grid
+
+
+DIRECTIONS = ("right", "left", "down", "up")
+
+
+def _counts(grid, width, axis):
+    """Rolling counts without a window-size expansion of the mesh."""
+    lines = grid if axis == 1 else grid.T
+    prefix = np.pad(lines.cumsum(axis=1, dtype=np.int32), ((0, 0), (1, 0)))
+    result = prefix[:, width:] - prefix[:, :-width]
+    return result if axis == 1 else result.T
+
+
+def _windows(valid, blank, size, strip, follow):
+    """Each line must have a fixed prefix, then uninterrupted unused grid."""
+    h, w = valid.shape
+    if w < strip + size or h < size:
+        return
+    ready = _counts(valid, strip, 1)[:, :-size] == strip
+    missing = _counts(blank[:, strip:], size, 1)
+    if follow:
+        # Reject ambiguous masks and any transition from blank back to occupied.
+        wrong = ~(valid[:, strip:] | blank[:, strip:])
+        wrong[:, 1:] |= blank[:, strip:-1] & valid[:, strip + 1 :]
+        # A transition from the last strip cell is already impossible.
+        ready &= _counts(wrong, size, 1) == 0
+        ready &= blank[:, strip + size - 1 :]
+    else:
+        ready &= missing == size
+    # Exclude neighbors beyond the far side. Side contacts are checked by select().
+    ready[:, :-1] &= blank[:, strip + size :]
+    rr, cc = np.nonzero(_counts(ready, size, 0) == size)
+    areas = _counts(missing, size, 0)[rr, cc]
+    for r, c, area in zip(rr, cc, areas, strict=True):
+        yield int(area), int(r), int(c) + strip
+
+
+def suggestions(xyz, mask, size, strip, follow=False, limit=5):
+    """Suggest disjoint squares by blank area, without inferring sheet quality."""
+    valid, missing = classify(xyz, mask)
+    options = []
+    for index, side in enumerate(DIRECTIONS):
+        v, m = outward(valid, side), outward(missing, side)
+        for area, r, c in _windows(v, m, size, strip, follow):
+            if side in ("left", "up"):
+                c = v.shape[1] - c - size
+            if side in ("down", "up"):
+                r, c = c, r
+            options.append((-area, r, c, index))
+    chosen = []
+    for neg, r, c, index in sorted(options):
+        if any(abs(r - y) < size and abs(c - x) < size for y, x in chosen):
+            continue
+        # Validate just the local selection plus one neighbor all around.
+        d = strip + 1
+        a, b = max(0, r - d), max(0, c - d)
+        region = np.s_[a : r + size + d, b : c + size + d]
+        side = DIRECTIONS[index]
+        try:
+            select(
+                xyz[region],
+                None if mask is None else mask[region],
+                (r - a, c - b),
+                side,
+                size,
+                strip,
+                follow=follow,
+                quiet=True,
+            )
+        except ValueError:
+            continue
+        chosen.append((r, c))
+        yield r, c, side, -neg
+        if len(chosen) == limit:
+            break
+
+
+def select(xyz, mask, at, direction, size, strip, *, follow=False, quiet=False):
+    """Return the only approved and writable cells. Never infer approval from proximity."""
+    if size not in (40, 80) or strip not in (40, 64):
+        raise ValueError("Use a 40 or 80 cell square and a 40 or 64 cell strip")
+    r, c = at
+    ends = {
+        "right": (r, r + size, c - strip, c),
+        "left": (r, r + size, c + size, c + size + strip),
+        "down": (r - strip, r, c, c + size),
+        "up": (r + size, r + size + strip, c, c + size),
+    }
+    if direction not in ends:
+        raise ValueError("Use a direction in the mesh grid")
+    a, b, x, y = ends[direction]
+    h, w = xyz.shape[:2]
+    if min(a, x, r, c) < 0 or max(b, r + size) > h or max(y, c + size) > w:
+        raise ValueError(
+            "Approved strip and target must both fit within the input grid"
+        )
+    valid, missing = classify(xyz, mask)
+    known = np.zeros_like(valid)
+    known[a:b, x:y] = True
+    target = np.zeros_like(valid)
+    target[r : r + size, c : c + size] = True
+    if not valid[known].all():
+        raise ValueError("The approved strip has missing or excluded vertices")
+    if follow:
+        if not (valid | missing)[target].all():
+            raise ValueError("The square contains excluded or ambiguous vertices")
+        blank = outward(missing[r : r + size, c : c + size], direction)
+        if not blank[:, -1].all() or (blank[:, :-1] & ~blank[:, 1:]).any():
+            raise ValueError(
+                "Each line must end in blanks with no island beyond the edge"
+            )
+        known |= target & valid
+        target &= missing
+    if not missing[target].all():
+        raise ValueError(
+            "Every target must be blank (-1 in XYZ and zero in an optional mask)"
+        )
+    if not missing[binary_dilation(target) & ~target & ~known].all():
+        raise ValueError(
+            "An unapproved neighbor touches the extension. Check the boundary or use explicit masks"
+        )
+    region = np.s_[min(r, a) : max(b, r + size), min(c, x) : max(y, c + size)]
+    fixed = known[region]
+    patch = np.where(fixed[..., None], xyz[region], 0).astype(float)
+    steps = np.concatenate(
+        [
+            np.linalg.norm(np.diff(patch, axis=0)[fixed[1:] & fixed[:-1]], axis=-1),
+            np.linalg.norm(
+                np.diff(patch, axis=1)[fixed[:, 1:] & fixed[:, :-1]], axis=-1
+            ),
+        ]
+    )
+    if steps.min() <= 0 or steps.max() > 4 * np.median(steps):
+        raise ValueError(
+            "The strip has duplicate neighbors or an abrupt jump. Inspect it before extending"
+        )
+    if not quiet:
+        print(
+            f"Approved rows [{a}, {b}) cols [{x}, {y}). "
+            f"Extend {direction} into rows [{r}, {r + size}) cols [{c}, {c + size}). "
+            f"Keep {size * size - int(target.sum())} approved vertices inside the square. Trace {int(target.sum())} blanks."
+        )
+    return known, target
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="python -m lamina.extend", description=__doc__)
+    ap.add_argument(
+        "--sheet", type=Path, required=True, help="Original tifxyz directory"
+    )
+    mode = ap.add_mutually_exclusive_group(required=True)
+    mode.add_argument(
+        "--list",
+        action="store_true",
+        help="List up to five target squares without CT or writes",
+    )
+    mode.add_argument(
+        "--at",
+        type=int,
+        nargs=2,
+        metavar=("ROW", "COL"),
+        help="Top left of the extension square, zero-based in every direction",
+    )
+    ap.add_argument(
+        "--direction",
+        choices=DIRECTIONS,
+        help="Direction of travel from the approved strip, in mesh indices",
+    )
+    ap.add_argument(
+        "--size",
+        type=int,
+        choices=(40, 80),
+        required=True,
+        help="Side of the extension square in grid cells",
+    )
+    ap.add_argument(
+        "--strip",
+        type=int,
+        choices=(40, 64),
+        required=True,
+        help="Depth of the strip you approve",
+    )
+    ap.add_argument(
+        "--follow-edge",
+        action="store_true",
+        help="Also approve and retain the populated prefix of each line in the square",
+    )
+    ap.add_argument(
+        "--preview",
+        action="store_true",
+        help="Check the selection without CT or writes",
+    )
+    ap.add_argument("--volume", type=Path, help="Local ZYX Zarr array")
+    ap.add_argument("--level", type=int, choices=range(5), default=0)
+    ap.add_argument(
+        "--origin", type=int, nargs=3, default=(0, 0, 0), metavar=("X", "Y", "Z")
+    )
+    ap.add_argument("--out", type=Path, help="New tifxyz directory")
+    add_ink_option(ap)
+    args = ap.parse_args(argv)
+
+    def pick(xyz, mask):
+        return select(
+            xyz,
+            mask,
+            args.at,
+            args.direction,
+            args.size,
+            args.strip,
+            follow=args.follow_edge,
+        )
+
+    try:
+        if args.list:
+            if args.direction or args.out or args.keep_ink or args.preview:
+                ap.error("Use --list without a direction, preview or output")
+            xyz, _, mask = cli._sheet(args.sheet)
+            found = 0
+            for r, c, side, n in suggestions(
+                xyz, mask, args.size, args.strip, args.follow_edge
+            ):
+                extra = " --follow-edge" if args.follow_edge else ""
+                print(
+                    f"--at {r} {c} --direction {side} --size {args.size} --strip {args.strip}{extra}   ({n} blanks)"
+                )
+                found += 1
+            if not found:
+                print("No eligible edge in the existing grid")
+            return
+        if not args.direction:
+            ap.error("Choose --direction for --at")
+        if args.preview:
+            if args.out or args.keep_ink:
+                ap.error("Omit --out and --keep-ink for a preview")
+            xyz, _, mask = cli._sheet(args.sheet)
+            pick(xyz, mask)
+            return
+        if not args.volume or not args.out:
+            ap.error("Supply --volume and --out or use --preview")
+        args.pins = args.review = None
+        args.existing = args.polish = args.adaptive = False
+        cli.run(args, select=pick)
+    except (ValueError, OSError, KeyError) as exc:
+        ap.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()

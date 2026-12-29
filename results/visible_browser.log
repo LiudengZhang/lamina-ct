@@ -1,0 +1,32 @@
+Chromium 158.0.8127.0
+original (0, 0) remaining 942 added 63
+original (-1, -1) remaining 1062 added 114
+original (-1, 1) remaining 953 added 100
+original (1, -1) remaining 949 added 33
+original (1, 1) remaining 830 added 27
+relocated (0, 0) remaining 598 added 28
+relocated (-1, -1) remaining 745 added 15
+relocated (-1, 1) remaining 673 added 22
+relocated (1, -1) remaining 566 added 31
+relocated (1, 1) remaining 459 added 34
+{'scored': 6392, 'before': 1109, 'after': 598, 'fixed': 539, 'added': 28}
+original_0.zip
+proposal.tifxyz  110 x 110  12100 vertices  23762 triangles  float32 exact=True  OK
+original_1.zip
+proposal.tifxyz  110 x 110  12100 vertices  23762 triangles  float32 exact=True  OK
+original_2.zip
+proposal.tifxyz  110 x 110  12100 vertices  23762 triangles  float32 exact=True  OK
+original_3.zip
+proposal.tifxyz  110 x 110  12100 vertices  23762 triangles  float32 exact=True  OK
+original_4.zip
+proposal.tifxyz  110 x 110  12100 vertices  23762 triangles  float32 exact=True  OK
+relocated_0.zip
+proposal.tifxyz  110 x 110  12100 vertices  23762 triangles  float32 exact=True  OK
+relocated_1.zip
+proposal.tifxyz  110 x 110  12100 vertices  23762 triangles  float32 exact=True  OK
+relocated_2.zip
+proposal.tifxyz  110 x 110  12100 vertices  23762 triangles  float32 exact=True  OK
+relocated_3.zip
+proposal.tifxyz  110 x 110  12100 vertices  23762 triangles  float32 exact=True  OK
+relocated_4.zip
+proposal.tifxyz  110 x 110  12100 vertices  23762 triangles  float32 exact=True  OK
