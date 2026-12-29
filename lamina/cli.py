@@ -108,9 +108,27 @@ def _write(path, xyz, meta, mask):
 
 
 def run(args):
-    out = args.out.resolve()
-    if out.exists() or any(
-        p.resolve() in out.parents for p in (args.sheet, args.volume)
+    if args.existing:
+        if not args.review or args.out or args.adaptive or args.pins:
+            raise ValueError(
+                "Use --existing with --review and without --out, --adaptive or --pins"
+            )
+    elif not args.out:
+        raise ValueError("A new --out directory is required")
+    out = args.out.resolve() if args.out else None
+    if args.review and (
+        args.review.exists()
+        or args.review.resolve() == out
+        or (out and out in args.review.resolve().parents)
+    ):
+        raise ValueError("--review must be a new file outside the output directory")
+    if args.review and any(
+        x.resolve() in args.review.resolve().parents for x in (args.volume, args.sheet)
+    ):
+        raise ValueError("Keep the review outside the inputs")
+    if out and (
+        out.exists()
+        or any(p.resolve() in out.parents for p in (args.sheet, args.volume))
     ):
         raise ValueError(
             "--out must be a new directory outside the input mesh and volume"
@@ -142,6 +160,8 @@ def run(args):
     offset = (factor - 1) / 2
     approved = (xyz[known].astype(float) - offset) / factor
     _check_xyz(approved, origin, volume.shape, "Approved cells")
+    if args.review and not solve.any():
+        raise ValueError("No remaining cells to review")
     if solve.any():
         # Never expose the target or any unapproved geometry to the solver.
         # Bound the working mesh even when the input is an entire winding.
@@ -150,12 +170,51 @@ def run(args):
         k, s = known[window], solve[window]
         seed = np.full((*k.shape, 3), -1.0)
         seed[k] = approved
-        prediction = trace(seed, k, s, volume, origin)
+        if args.existing:
+            from .panel import package, save
+
+            if mask is not None and np.any(mask[solve] != 255):
+                raise ValueError("Expected a complete input proposal on the target")
+            seed[s] = (xyz[solve].astype(float) - offset) / factor
+            _check_xyz(seed[s], origin, volume.shape, "Existing proposal")
+            data = package(
+                seed,
+                k,
+                s,
+                volume,
+                origin,
+                meta["scale"],
+                level=args.level,
+                grid_origin=tuple(a.start for a in window),
+                title=args.title or args.sheet.name,
+            )
+            save(args.review, data)
+            print(f"Wrote {args.review} from the supplied surface")
+            return
+        solver = trace
+        if args.adaptive or args.review:
+            from .alternative import trace as solver
+        prediction = solver(seed, k, s, volume, origin)
         _check_xyz(prediction[s], origin, volume.shape, "Predicted cells")
         xyz[solve] = prediction[s] * factor + offset
         _check_xyz(
             (xyz[solve] - offset) / factor, origin, volume.shape, "Exported cells"
         )
+        if args.review:
+            from .panel import package, save
+
+            view = package(
+                prediction,
+                k,
+                s,
+                volume,
+                origin,
+                meta["scale"],
+                level=args.level,
+                grid_origin=tuple(a.start for a in window),
+                title=args.title or args.sheet.name,
+            )
+            save(args.review, view)
     if mask is not None:
         mask[target] = 255
     _write(out, xyz, meta, mask)
@@ -199,7 +258,21 @@ def main(argv=None):
         help="Optional target anchors, CSV row,col,x,y,z (zero-based)",
     )
     parser.add_argument(
-        "--out", type=Path, required=True, help="New output tifxyz directory"
+        "--existing",
+        action="store_true",
+        help="Edit a complete third-party proposal directly, without automatic repair",
+    )
+    parser.add_argument("--title", help="Display label for the standalone editor")
+    parser.add_argument("--out", type=Path, help="New output tifxyz directory")
+    parser.add_argument(
+        "--adaptive",
+        action="store_true",
+        help="Estimate smoothing strength from the approved rim of a closed gap",
+    )
+    parser.add_argument(
+        "--review",
+        type=Path,
+        help="Generate a standalone HTML editor for one local patch (implies --adaptive)",
     )
     try:
         run(parser.parse_args(argv))

@@ -1,8 +1,44 @@
-# Lamina · CT-guided repair of papyrus surfaces
+# Lamina · Repair small gaps in papyrus surfaces
 
-Fill a small gap in a traced papyrus sheet using its approved rim and the local CT scan. Lamina writes a new **tifxyz** surface for review in VC3D. It runs on CPU and needs no trained model, M7 volume or cloud service.
+Follow a sheet through a gap in CT, check up to five depths in two crossing sections and export a new **tifxyz** surface. Lamina can start from the approved rim alone or from a complete proposal made by another solver. It runs on CPU. The interactive editor works offline.
 
-**Where it helped.** On 24 deliberately hidden squares in two public Herculaneum surfaces, Lamina recovered the published geometry more closely than Papyrus Fill in CT mode on **17 of 24** sites. Mean surface scores were **85.42 vs 81.11** out of 100. The clearest use case is an enclosed gap about 1.9 mm across. Open edges remain experimental.
+**[Download the worked example](examples/PHerc0814.zip)** · [Edit your own patch](GUIDE.md) · [Inspect all 57 trials](results/guided.md) · [Reproduce](benchmark/GUIDED.md)
+
+Unzip the example and open `Lamina_PHerc0814.html` in a desktop browser. Click **Apply simulated marks** to see the effect of five reference depths. Switch the texture back and forth, inspect site 3 and try moving that mark. **Reset** returns to the automated fill. The download includes the matching starting mesh. No installation or scan download is needed for this example.
+
+## What five depth corrections can change
+
+A trace sometimes follows a neighboring layer through the middle of a hole. Moving a few vertices independently leaves the surrounding sheet behind. Lamina moves the intervening surface along local normals while keeping the approved rim fixed. The editor updates from five precomputed response fields without rerunning the CT solver. The [timing study](results/edit_cost.md) measures computation separately from drawing and manual review.
+
+We hid 40 × 40 squares in published traces from 15 previously unused scroll identifiers. Each method was scored at the same 1,595 unqueried vertices. **Simulated** marks came from intersections with the withheld trace, rounded to half a voxel. They represent information a reviewer might provide. They cannot tell us how often a person will recognize the right sheet.
+
+| New panel | Gaps | Papyrus Fill CT | Lamina v1 | Adaptive | Adaptive + 5 simulated checks |
+|---|---:|---:|---:|---:|---:|
+| PHerc1447, about 1.38 mm | 16 | 83.42 | 84.67 | 87.63 | 92.12 |
+| PHerc0814, about 1.92 mm | 15 | 93.02 | 92.92 | 93.19 | 97.46 |
+| ATLAS, 13 identifiers | 26 | **97.90** | 95.59 | 95.65 | 97.95 |
+| **Mean over 57 gaps** | **57** | **92.55** | **91.82** | **92.75** | **96.18** |
+
+- **With feedback**, 49 gaps improved, seven regressed and one tied relative to Adaptive. Five simulated checks per gap yielded 281 usable depths in 285 requests. Pinning the same responses and rerunning v1 scored 95.64. The median difference between the two ways to apply the marks was only 0.045 points. Fixed grid sites worked about as well as the planner.
+- **Without feedback**, Adaptive beat Papyrus Fill in 27 of 57 gaps. It lost 23 of 26 ATLAS comparisons and had five flagged failures overall, compared with four for v1. It remains optional. [Scores, failure counts and controls](results/guided.md)
+- **For Papyrus Fill users**, the same editor took existing CT proposals from 92.55 to 94.94 in a follow-up simulation. The 43 gains and 14 losses use sites selected on those proposals. [Paired transfer results](results/external.md)
+- **When a mark looks suspect**, the editor suggests one depth to inspect and leaves it unchanged. In a stress test the warning identified the displaced mark in 468 of 494 simulated single-layer errors. It also fired in four of 57 unperturbed cases. [Limits of this test](results/wrong_layer.md)
+
+![Two reconstructions per scroll showing CT surface texture and matched axial slices for four methods beside the reference](results/guide.jpg)
+
+These are the largest and smallest score changes from v1 to the five-check result on each of two scrolls. The worked example is the large gain on PHerc0814. Site 09 on the same scroll scored lower than v1 after review. The three remaining five-check failures on PHerc1447 were sites 05, 08 and 14. The full table includes them all.
+
+### Nine repairs in a continuous field
+
+![Matched surface renders and axial sections on the continuous PHerc1667 development field](results/guide_quilt.jpg)
+
+PHerc1667 spans 8.64 mm across this field. Nine separate gaps cover about 33.15 mm² with shared fixed bands between them. This is a reused development example. Five simulated checks per gap require 45 requests across the field. Papyrus Fill CT, Adaptive and the five-check updates averaged 88.22, 93.31 and 98.11 over these tiles. The lower panels show the central tile at level-two z = 5026. [Field construction](benchmark/QUILT.md) · [Development scores](results/guided.md)
+
+## Initial v1 study
+
+The original solver remains the default. The following measurements use all 1,600 target vertices per gap. These two scrolls informed later development and are excluded from the 57 new cases.
+
+**Where it helped.** On 24 deliberately hidden squares in two public Herculaneum surfaces, Lamina recovered the published geometry more closely than Papyrus Fill in CT mode on **17 of 24** sites. Mean surface scores were **85.42 vs 81.11** out of 100. This initial comparison used enclosed gaps about 1.9 mm across. Open edges remain experimental.
 
 [Try it](#try-it-on-pherc0139) · [Use your own mesh](#use-your-own-mesh) · [All 24 comparisons](results/summary.md) · [Reproduce the experiments](benchmark/README.md)
 
@@ -12,7 +48,7 @@ Fill a small gap in a traced papyrus sheet using its approved rim and the local 
 
 ## Try it on PHerc0139
 
-Use Python 3.11 or newer. From a terminal with Git installed, run
+Use Python 3.11 or newer. In a source archive, start inside the project directory and skip the first two commands. To download a fresh copy from GitHub, run
 
 ```sh
 git clone https://github.com/LiudengZhang/lamina-ct.git
@@ -23,6 +59,8 @@ python -m pip install -r requirements.txt
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python demo.py --case hole_1.9mm
 ```
+
+For the interactive version add `--review` to the last command and open `demo_output/hole_1.9mm/review.html`. The default command runs v1.
 
 The demo downloads the approved mesh, masks and 150 MiB of [public CT data](ATTRIBUTION.md). It verifies the inputs, repairs 1,600 vertices and checks that all other coordinates stayed fixed. The hidden reference is never downloaded by the demo. It prints the exact command for the saved CT crop.
 
@@ -54,7 +92,7 @@ A smooth extrapolation can cut through a curved sheet. A local intensity maximum
 2. Compare the Fourier phases of adjacent profiles at three periods. Integrate the weighted offsets with a sparse curvature penalty and a fixed boundary. Repeat with progressively narrower windows.
 3. At fine scales, align profiles with a template pooled from the approved rim. A separate tangential update limits changes in mesh spacing. Long unsupported extensions use overlapping bands before joint refinement.
 
-The parameters are fixed across scrolls. There are no training data, pseudo-labels or checkpoints. The [solver digest](results/frozen.sha256) identifies the implementation used for the experiments.
+The v1 parameters are fixed across scrolls. There are no training data, pseudo-labels or checkpoints. The [solver digest](results/frozen.sha256) identifies the implementation used for the experiments.
 
 ## Evidence and limits
 

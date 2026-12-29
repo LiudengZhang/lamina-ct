@@ -115,7 +115,14 @@ def main():
         default=Path("demo_output"),
         help="Parent directory for both examples",
     )
+    parser.add_argument(
+        "--review",
+        action="store_true",
+        help="Create a self-contained CT editor for hole_1.9mm",
+    )
     args = parser.parse_args()
+    if args.review and args.case != "hole_1.9mm":
+        parser.error("Use --review with --case hole_1.9mm")
     root = args.work / args.case
     sheet, out = root / "sheet.tifxyz", root / "result.tifxyz"
     volume = root / "ct.zarr" / "0"
@@ -170,6 +177,15 @@ def main():
         "--out",
         str(out),
     ]
+    if args.review:
+        cmd.extend(
+            [
+                "--review",
+                str(root / "review.html"),
+                "--title",
+                "PHerc0139 · 1.9 mm enclosed gap · 20250728140407",
+            ]
+        )
     print(shlex.join(cmd), flush=True)
     subprocess.run(cmd, check=True)
     result = mesh(out)

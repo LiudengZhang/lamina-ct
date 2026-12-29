@@ -32,3 +32,9 @@ The Vesuvius Challenge surface segmentation team produced the M7 prediction arra
 - **Volume Cartographer (VC3D)** in [ScrollPrize/villa](https://github.com/ScrollPrize/villa) defines the community tifxyz mesh format and provides GrowPatch. GrowPatch figures in the published comparisons through the upstream benchmark.
 
 The release does not distribute full CT volumes, M7 arrays or trained model weights. Lamina has no learned checkpoint.
+
+## Interactive editor and additional trials
+
+- [PHerc1447 w062](benchmark/NEW_A.md) uses segment 20260928183145-w062 with native CT 20250521151220. [PHerc0814](benchmark/NEW_B.md) uses a registered trace on volume 20260309142202 at CT level two. The source links, sampling procedures and coordinate transforms appear in each protocol.
+- [ATLAS-15k](https://huggingface.co/datasets/Qualzz20/ATLAS-15k) by Qualzz20 supplies the additional patch geometry and metadata. Its dataset card specifies MIT for the collection. The underlying Vesuvius Challenge scans retain their own license. We subsampled vertices, extracted windows and used the corresponding public Zarr arrays. The [ATLAS builder](benchmark/atlas_panel.py) checks the source shard digests. The [replay table](results/replay.csv) identifies the selected patches.
+- The worked example includes a cropped, contrast-scaled CT stack, a predicted mesh and simulated shifts from the published PHerc0814 trace. These data, the exported geometry and rendered figures retain [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The original editor software is MIT. No personal annotations or model weights are included.
