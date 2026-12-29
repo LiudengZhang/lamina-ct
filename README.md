@@ -19,9 +19,9 @@ Adaptive still missed the layer-spacing cutoff at 520 of 6,400 vertices. [Inspec
 
 ## Try one depth correction
 
-[**Download a failed repair**](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/depth_w057.zip) and open `w057.html` offline. Try site 1, then choose **Apply simulated marks**. One depth from the hidden surface corrects 964 large errors and creates 158 others. [Score your own export or try the second failure](results/transfer.md#try-either-failure-offline).
+[**Download a failed repair on w058**](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/depth_w058.zip) and open `w058.html` locally. Inspect site 1 and choose **Apply simulated marks**. One depth from the hidden surface fixes 561 large errors and creates none. Toggle **Limit this mark’s reach** to see the tradeoff. [Score your own export](results/transfer.md#try-either-failure-offline).
 
-On [12 new positions](results/transfer.md), one simulated depth per half-step repair reduced large errors from 2,907 to 1,046 across 76,740 other vertices. The two failing cases passed and the ten passes stayed inside the threshold. We have yet to measure how accurately people can identify that depth.
+In the [second example](results/one_mark.md), the reference mark lies in a black area of the scan. The editor warns you and shows how much of the sheet would move. Limiting that mark reduces new errors from 158 to 24 but leaves more errors overall. Both examples use simulated depths. We have yet to measure how accurately people can place them.
 
 ## Try a repair in your browser
 

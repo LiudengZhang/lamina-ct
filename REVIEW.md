@@ -2,6 +2,14 @@
 
 Try the [893-vertex gap](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/gap_893.zip) or the [1,158-vertex gap](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/gap_1158.zip). Extract the ZIP and open the HTML locally. Both are holes in the published PHerc0814 mesh. Neither has a known surface inside the hole. Treat each fill as a suggestion.
 
+## Check one mark before placing the next
+
+When you pin one depth the editor shows how many other retained targets move by more than two voxels. Turn on **Limit this mark’s reach** to keep the same pin while reducing shifts farther away. Compare both sections. A wider bend may require the ordinary correction. Adding a second mark disables this option. Undo restores it. The export records the active method and requires a compatible merger.
+
+If the displayed CT is black within two voxels of the depth, inspect adjacent slices first. The preview shortcut opens another site read-only. **Back to marks** returns without changing any depths. A black interval can arise from contrast clipping or masking. An illuminated site can still be on the wrong layer.
+
+[Try the two single-mark examples and check the exported meshes](results/one_mark.md)
+
 ## Check the layer between marks
 
 1. Hide the traces in **XY slices**. Follow the papyrus from the fixed rim across several planes. Restore the proposal to see where it crosses the scan.

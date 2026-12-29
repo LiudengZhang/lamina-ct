@@ -16,7 +16,9 @@ from .panel import fingerprint
 
 def load_marks(page, edits):
     """Keep the four-item interface for callers that replay complete fields."""
-    data, sites, omitted, use_opposed, isolated = _load_marks(page, edits)
+    data, sites, omitted, use_opposed, isolated, local = _load_marks(page, edits)
+    if local:
+        raise ValueError("Use merge() to preserve a local single-mark edit")
     if isolated:
         raise ValueError("Use merge() for isolated edits to preserve piece boundaries")
     return data, sites, omitted, use_opposed
@@ -45,8 +47,11 @@ def _load_marks(page, edits):
         prefix += "isolated-v1/"
     # Also fail closed for experimental exports, including partial ones.
     strategy = review.get("strategy", "standard")
-    if strategy not in ("standard", "opposed-v1"):
+    if strategy not in ("standard", "opposed-v1", "local20-v1"):
         raise ValueError("Unknown correction strategy")
+    local = strategy == "local20-v1"
+    if local:
+        prefix += "local20-v1/"
     use_opposed = strategy == "opposed-v1"
     if use_opposed:
         if "rimOffsets" not in data:
@@ -58,7 +63,14 @@ def _load_marks(page, edits):
         type(review["open_indices"]) is not list or not review["open_indices"]
     ):
         raise ValueError("Invalid empty omission record")
-    return data, review["sites"], review.get("open_indices", []), use_opposed, isolated
+    return (
+        data,
+        review["sites"],
+        review.get("open_indices", []),
+        use_opposed,
+        isolated,
+        local,
+    )
 
 
 def replay(
@@ -72,6 +84,7 @@ def replay(
     source=False,
     use_opposed=False,
     isolated=False,
+    local=False,
 ):
     """Apply only the original marked displacements to the original targets."""
     r, c = data["offset"]
@@ -190,6 +203,12 @@ def replay(
         field = response(model, ids, moves, offsets)
     else:
         field = model.response(ids, moves)
+    if local:
+        from .local import taper
+
+        if use_opposed or len(ids) != 1:
+            raise ValueError("Local correction requires exactly one depth mark")
+        field = taper(field, model.sites[ids[0]])
     if not np.isfinite(field).all() or np.max(np.abs(field)) > 18:
         raise ValueError("Correction exceeds the preview interval")
     update = base[keep] + model.normal[keep] * field[keep, None]
@@ -212,7 +231,7 @@ def replay(
 def merge(base, page, edits, out, *, source=False, keep_ink=False):
     if out.exists() or base.resolve() in out.resolve().parents:
         raise ValueError("Use a new folder outside the input sheet")
-    data, marks, omitted, use_opposed, isolated = _load_marks(page, edits)
+    data, marks, omitted, use_opposed, isolated, local = _load_marks(page, edits)
     xyz, meta, mask = _sheet(base)
     pins, count = replay(
         xyz,
@@ -224,6 +243,7 @@ def merge(base, page, edits, out, *, source=False, keep_ink=False):
         source=source,
         use_opposed=use_opposed,
         isolated=isolated,
+        local=local,
     )
     _write(out, xyz, meta, mask, source=base, keep_ink=keep_ink)
     print(

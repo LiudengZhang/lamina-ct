@@ -1,0 +1,11 @@
+case,site,depth_vox,start_all_black,mark_all_black,scored,before,fixed,added,after
+0139_w057__fresh_02,1,9.5,True,True,6395,1110,964,158,304
+0139_w057__fresh_02,2,9.0,True,True,6395,1110,1003,286,393
+0139_w057__fresh_02,3,-3.0,False,False,6395,1110,11,188,1287
+0139_w057__fresh_02,4,5.0,False,False,6395,1110,444,20,686
+0139_w057__fresh_02,5,6.5,True,True,6395,1110,550,62,622
+0139_w058__fresh_00,1,-4.0,False,False,6395,948,561,0,387
+0139_w058__fresh_00,2,-1.5,False,False,6395,948,180,0,768
+0139_w058__fresh_00,3,-1.0,False,False,6395,948,166,0,782
+0139_w058__fresh_00,4,-9.5,False,False,6395,948,870,0,78
+0139_w058__fresh_00,5,-5.0,False,False,6395,948,425,26,549

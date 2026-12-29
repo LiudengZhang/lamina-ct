@@ -1,20 +1,20 @@
 # Can one depth correction keep the repair on the sheet?
 
-[Try winding 057](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/depth_w057.zip) · [Try winding 058](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/depth_w058.zip) · [Automatic fits](match_transfer.csv) · [Simulated marks](match_review.csv)
+[Try winding 058](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/depth_w058.zip) · [Try winding 057](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/depth_w057.zip) · [Automatic fits](match_transfer.csv) · [Simulated marks](match_review.csv)
 
-We hid 12 new squares in PHerc0139. The default fit failed on three. A half-step refinement brought one inside the geometric threshold. **One simulated depth per hole** brought both remaining failures inside it. On one of these two repairs the same edit also created 158 new large errors. The two downloads let you inspect both outcomes directly.
+We hid 12 new squares in PHerc0139. The default fit failed on three. A half-step refinement brought one inside the geometric threshold. **One simulated depth per hole** brought both remaining failures inside it. On one of these two repairs the same edit also created 158 new large errors. **The w057 answer lies in a black interval of the displayed CT.** This measures the reach of an edit. Human recovery there is unproven. [Check all ten mark positions and the new propagation control](one_mark.md).
 
 ## Try either failure offline
 
-1. Extract a ZIP. Open `w057.html` or `w058.html` locally. Use both CT sections to find where you would put the first site. Try your own correction with the slider.
+1. Extract a ZIP. Start with `w058.html` locally. Inspect site 1 in both CT sections. If the sheet is visible, try the slider. In `w057.html`, check the warning before moving any point.
 2. **Apply simulated marks** replaces your choices with one depth taken from the hidden reference. Look at the green trace against the dashed white starting surface. **Reset** removes the mark.
 3. Select **Download tifxyz**. To measure the actual XYZ channels in the exported ZIP, run the matching command from a source checkout after installing the dependencies. Supply the path to your download. These practice meshes are local crops.
 
 ```sh
 python -m pip install -r requirements.txt
-python -m benchmark.match_demo w057 --patch Lamina_patch.zip
-# For the second kit use its own download
 python -m benchmark.match_demo w058 --patch Lamina_patch.zip
+# For the second kit use its own download
+python -m benchmark.match_demo w057 --patch Lamina_patch.zip
 ```
 
 | Saved example | Starting large errors | Fixed | Added | Remaining |

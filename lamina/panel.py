@@ -124,6 +124,7 @@ def render(data):
         ("OPPOSED", "opposed"),
         ("ADVICE", "advice"),
         ("FOCUS", "focus"),
+        ("VISIBILITY", "visibility"),
         ("ISOLATED", "isolated"),
         ("INSPECTION", "inspection"),
     ):

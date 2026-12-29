@@ -103,7 +103,13 @@ def measure(key, patch, kits=KITS):
                 raise ValueError("Unexpected patch size")
             return f.read(path)
 
-        if json.loads(read("review.json"))["panel_id"] != panel["id"]:
+        review = json.loads(read("review.json"))
+        strategy = review.get("strategy", "standard")
+        prefix = "" if strategy == "standard" else strategy + "/"
+        if (
+            strategy not in ("standard", "local20-v1", "opposed-v1")
+            or review["panel_id"] != prefix + panel["id"]
+        ):
             raise ValueError("Use a complete patch from the matching practice panel")
 
         def channel(axis):

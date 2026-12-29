@@ -98,6 +98,10 @@
 <section class="card">
 <div class="bar"><h2>Depth along the normal</h2><span class="muted" id="count" aria-live="polite"></span></div>
 <div id="sites" class="row sites"></div>
+<div class="at" id="darkBox" hidden style="color:#743408;background:#fff1d7">
+<span id="darkText" role="status"></span>
+<button class="sm" id="litSite" hidden></button>
+</div>
 <div class="at" id="probeBox" role="status" hidden>
 <div id="probeText"></div>
 <div id="peakNote" hidden><label><input type="checkbox" id="rimLine" checked> Orange dashes · rim-only depth</label>
@@ -110,6 +114,11 @@
 <div class="bar"><b id="status">No mark</b><span class="code" id="depth"></span></div>
 <input id="slider" type="range" min="-16" max="16" step=".5" value="0" aria-label="Displacement in CT voxels">
 <div class="row"><span>−16</span><span class="end">0</span><span class="end">+16</span></div></div>
+<div id="oneMark" class="at" hidden>
+<label><input id="taper" type="checkbox"> <b>Limit this mark’s reach</b> · Experimental</label>
+<div class="muted" id="oneEffect" role="status" hidden></div>
+<small>Fades the shift away from this site. A second mark switches this off. A broad bend may need the full correction.</small>
+</div>
 <div class="at" id="conflict" role="status" style="display:none;color:#743408;background:#fff1d7">
 <div id="reason"></div>
 <button class="sm" id="verify">Inspect site</button>
@@ -191,9 +200,10 @@ function corrected(field) {
   }
   return out;
 }
-function provenance(moves,useOpposed=false,isolated=false){
-  const strategy=useOpposed?{strategy:'opposed-v1'}:{};
-  return {...strategy,...(isolated?{isolated:true}:{}),panel_id:(isolated?'isolated-v1/':'')+(useOpposed?'opposed-v1/':'')+data.id,source:data.title,level:data.level,origin_rc:data.offset,unit:'selected level voxels along proposal normals',sites:sites.map(([r,c],i)=>({row:r+data.offset[0],col:c+data.offset[1],shift:moves[i]})),license:'CC BY-NC 4.0 for Vesuvius Challenge data and derivatives'};
+function provenance(moves,useOpposed=false,isolated=false,taper=false){
+  const method=taper?'local20-v1':useOpposed?'opposed-v1':null;
+  const strategy=method?{strategy:method}:{};
+  return {...strategy,...(isolated?{isolated:true}:{}),panel_id:(isolated?'isolated-v1/':'')+(method?method+'/':'')+data.id,source:data.title,level:data.level,origin_rc:data.offset,unit:'selected level voxels along proposal normals',sites:sites.map(([r,c],i)=>({row:r+data.offset[0],col:c+data.offset[1],shift:moves[i]})),license:'CC BY-NC 4.0 for Vesuvius Challenge data and derivatives'};
 }
 function suspect(marks) {
   if(marks.filter(v=>v!==null).length<3)return null;
@@ -210,6 +220,7 @@ function suspect(marks) {
 /* OPPOSED */
 /* ADVICE */
 /* FOCUS */
+/* VISIBILITY */
 /* ISOLATED */
 // UI
 /* AXIAL */
@@ -265,8 +276,12 @@ $('isolated').onchange=()=>{
   snapshot($('opposed').checked,!$('isolated').checked);
   timer.add('strategy_changes');original=false;redraw();
 };
-function snapshot(local=$('opposed').checked,independent=$('isolated').checked) {
-  undo.push([selected,moves.slice(),excluded.slice(),local,independent]);
+$('taper').onchange=()=>{
+  snapshot(undefined,undefined,!$('taper').checked);
+  timer.add('strategy_changes');original=false;redraw();
+};
+function snapshot(local=$('opposed').checked,independent=$('isolated').checked,taper=$('taper').checked) {
+  undo.push([selected,moves.slice(),excluded.slice(),local,independent,taper]);
   if(undo.length>80)undo.shift();
 }
 function syncCut() {
@@ -565,11 +580,62 @@ function section(canvas,row){
   if(probeIndex!==null){locator(ctx,tx,ty);return}
   ctx.beginPath();ctx.arc(tx,ty,7,0,Math.PI*2);ctx.fillStyle='#ca2957';ctx.fill();ctx.strokeStyle='#fff';ctx.stroke();
 }
+function singleMarkEffect(){
+  const note=$('oneEffect');
+  note.hidden=true;
+  if(!updated||moves.filter(v=>v!==null).length!==1)return;
+  const id=moves.findIndex(v=>v!==null);
+  if(!visible[index(id)])return;
+  let shifted=0;
+  for(let i=0;i<total;i++){
+    if(i!==index(id)&&visible[i]===2&&Math.abs(field[i])>2)shifted++;
+  }
+  note.textContent='Site '+(id+1)+' moves '+shifted.toLocaleString()+' other target vertices by over 2 voxels. Check the surrounding sheet.';
+  note.hidden=false;
+}
+function showDarkInterval(){
+  const inspecting=mode==='inspect';
+  const point=inspecting?probeIndex:index(selected);
+  const dark=i=>{
+    const [c,r]=coord(i);
+    return darkInterval(texture,r*step*stride+c*step,field[i]);
+  };
+  const here=point!==null&&visible[point]&&dark(point);
+  const pinned=sites.map((_,j)=>j).filter(j=>moves[j]!==null&&visible[index(j)]&&dark(index(j)));
+  const show=here||pinned.length>0;
+  $('darkBox').hidden=!show;
+  const button=$('litSite');
+  button.hidden=true;button.onclick=null;
+  if(!show)return;
+  const text=[];
+  if(here)text.push('The CT preview is black within ±2 voxels of this depth. Check nearby slices or leave the point unmarked.');
+  if(pinned.length)text.push('Recheck marks in black areas at '+pinned.map(j=>'site '+(j+1)).join(', ')+'.');
+  $('darkText').textContent=text.join(' ');
+  if(!here||inspecting)return;
+  const other=nextLitSite(selected,moves,j=>visible[index(j)],j=>dark(index(j))||Math.abs(field[index(j)])>16);
+  if(other===null)return;
+  button.hidden=false;
+  button.textContent='Preview site '+(other+1)+' without editing';
+  button.onclick=()=>{
+    tab(false);inspectPoint(index(other));$('probeEnd').focus();
+  };
+}
 function redraw(){
   const local=$('opposed').checked;
   const split=$('isolated').checked?partition:null;
   const groups=partMarks(moves,split);
-  field=partField(groups,split,local);updated=corrected(field);
+  const single=moves.filter(v=>v!==null).length===1;
+  $('oneMark').hidden=!single;
+  if(!single)$('taper').checked=false;
+  field=partField(groups,split,local);
+  if($('taper').checked){
+    const [row,col]=sites[moves.findIndex(v=>v!==null)];
+    for(let i=0;i<field.length;i++){
+      const dy=Math.floor(i/w)-row,dx=i%w-col;
+      field[i]*=Math.exp(-0.5*(dy*dy+dx*dx)/(20*20));
+    }
+  }
+  updated=corrected(field);
   if(partition){
     const unmarked=partition.parts-partMarks(moves,partition).length;
     $('splitInfo').textContent=partition.parts+' regions. '+(split?
@@ -600,7 +666,7 @@ function redraw(){
   cutStatus();
   const {strong,check}=partWarning(groups);
   if(flagged!==check)$('without').checked=false;
-  flagged=check;comparison=null;showProbe();
+  flagged=check;comparison=null;showProbe();showDarkInterval();singleMarkEffect();
   $('impact').hidden=!$('without').checked;
   $('conflict').style.display=check===null?'none':'block';
   if(check!==null){
@@ -640,13 +706,13 @@ $('compare').onclick=()=>{original=!original;redraw()};
 $('next').onclick=()=>select((selected+1)%count);
 $('hold').onclick=()=>change(0);
 $('unset').onclick=()=>change(null);
-$('undo').onclick=()=>{if(!undo.length)return;timer.add('undo');const [i,v,mask,local,independent]=undo.pop();$('opposed').checked=local;$('isolated').checked=independent;moves.splice(0,count,...v);excluded.set(mask);syncCut();original=false;select(i)};
+$('undo').onclick=()=>{if(!undo.length)return;timer.add('undo');const [i,v,mask,local,independent,taper]=undo.pop();$('taper').checked=taper;$('opposed').checked=local;$('isolated').checked=independent;moves.splice(0,count,...v);excluded.set(mask);syncCut();original=false;select(i)};
 if(data.demo){
   $('demo').style.display='flex';
   $('example').textContent=' · '+data.demo.note;
   const restore=marks=>{
     timer.add('simulated_actions');endProbe();snapshot();
-    moves.splice(0,count,...marks);original=false;redraw();
+    $('taper').checked=false;moves.splice(0,count,...marks);original=false;redraw();
   };
   $('reveal').onclick=()=>restore(data.demo.moves);
   $('reset').onclick=()=>restore(Array(count).fill(null));
@@ -668,7 +734,7 @@ topCanvas.onclick=e=>{
 document.addEventListener('keydown',e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!['INPUT','SELECT'].includes(e.target.tagName)&&/^[1-5]$/.test(e.key))select(Number(e.key)-1)});
 $('save').onclick=()=>{
   if(!updated||$('save').disabled)return;
-  const bytes=patchZip(omitFromMesh(updated,omitted),h,w,data.scale,recordOmissions(provenance(moves,$('opposed').checked,Boolean(partition&&$('isolated').checked)),omitted));
+  const bytes=patchZip(omitFromMesh(updated,omitted),h,w,data.scale,recordOmissions(provenance(moves,$('opposed').checked,Boolean(partition&&$('isolated').checked),$('taper').checked),omitted));
   const url=URL.createObjectURL(new Blob([bytes],{type:'application/zip'}));
   const a=document.createElement('a');a.href=url;a.download='Lamina_patch.zip';a.click();timer.add('patch_download_requests');setTimeout(()=>URL.revokeObjectURL(url),30000)
 };
@@ -681,7 +747,8 @@ $('noteSave').onclick=()=>{
   const note={patch:data.id,decision,left_open:omitted.length,reason:$('reasonCode').value,
     marked_sites:moves.filter(n=>n!==null).length,
     level:data.level,xy_z:stack?stack.start[2]+Number($('frames').value):null};
-  if($('opposed').checked)note.strategy='opposed-v1';
+  if($('taper').checked)note.strategy='local20-v1';
+  else if($('opposed').checked)note.strategy='opposed-v1';
   if(partition&&$('isolated').checked)note.isolated=true;
   if(timer.snapshot())note.timing=timer.snapshot();
   const url=URL.createObjectURL(new Blob([JSON.stringify(note,null,2)+'\n'],{type:'application/json'}));

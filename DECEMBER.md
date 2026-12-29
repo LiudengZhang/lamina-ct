@@ -6,7 +6,9 @@
 
 ## Repair two failed traces yourself
 
-[Try w057](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/depth_w057.zip) or [w058](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/depth_w058.zip). Open the HTML, inspect the CT, then select **Apply simulated marks**. [Score your exported tifxyz](results/transfer.md) against the hidden reference. Across 12 new locations, one simulated depth per half-step repair corrected 2,021 large errors and introduced 160. Both failures crossed into the passing range. We have no estimates of human accuracy or time saved.
+[Open w058](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/depth_w058.zip) in a browser and select **Apply simulated marks**. One reference-derived depth corrects 561 large errors in this example. [Score the downloaded tifxyz](results/transfer.md) against the hidden surface. [On w057](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/depth_w057.zip) the same exercise exposes a problem. The scan is black where the answer would be needed.
+
+**Limit this mark’s reach** lets a reviewer test a smaller correction before saving. Across [170 deliberate ±8 voxel perturbations](results/one_mark.md), the option recovered 7 of 28 failing edits and caused 1 new failure among 142 passes. The effect depends on direction. With accurate depths a local edit sometimes leaves more errors, so it stays optional. The editor now flags black sections and counts the vertices moved by a single mark. All measurements use simulated marks. Human time savings remain unmeasured.
 
 On the [12 small holes from the SurfNet comparison](results/match.md), default CPU repair scored 95.61 against published means of 82.28 for GrowPatch and 96.00 for standalone SurfNet. It passed both GrowPatch failures with zero new failures. Both recovered locations overlap prior development. SurfNet passed all twelve. The optional fast path reduced total solver CPU time by 22% with identical coordinates. [Reproduce 84 native mesh conversions](results/match_native.log) or [see the separate PHerc0211 run](results/match_0211.md).
 

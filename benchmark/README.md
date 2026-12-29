@@ -2,6 +2,8 @@
 
 Start with the [12 matched holes, published GrowPatch and SurfNet scores and offline replay](../results/match.md), then check the [12 new positions, two interactive failures and one-depth experiment](../results/transfer.md) and the [PHerc0211 development replay](../results/match_0211.md).
 
+For the optional single-mark correction, [test 87 saved gaps, alternate site layouts and twenty browser exports](../results/one_mark.md#replay-and-implementation).
+
 Try [locating the largest disagreement](PRIORITY.md) before adjusting any depths. After marking, [check which point stands out](ALERT.md) and see what would happen if it were cleared.
 
 To replay five-point corrections, early stopping and single-mark errors on CPU, see [the offline review experiments](REVIEW.md).
