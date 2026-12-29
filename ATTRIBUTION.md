@@ -1,0 +1,34 @@
+# Credits and licenses
+
+## Lamina
+
+The original Lamina source code is released under the [MIT License](LICENSE). The benchmark includes two functions from RectoLocalScrollSolvers with their original MIT notice. The scans, traces and materials derived from them have separate terms below.
+
+## Vesuvius Challenge data
+
+Giorgio Angelotti, Stephen Parsons, Sean Johnson, Elian Rafael Dal Prà, Johannes Rudolph, Paul Tafforeau, Alessandro Mirone and colleagues. *Vesuvius Challenge – CT Scans of Herculaneum Papyri*. Vesuvius Challenge, 2026. See the [full dataset citation](https://scrollprize.org/data#how-to-cite), [open data repository](https://github.com/ScrollPrize/open-data) and [AWS registry](https://registry.opendata.aws/vesuvius-challenge-herculaneum-scrolls/).
+
+The CT volumes, registered surfaces and M7 predictions used here come from Vesuvius Challenge open data under [Creative Commons Attribution–NonCommercial 4.0 International](https://creativecommons.org/licenses/by-nc/4.0/) (CC BY-NC 4.0). We release the derived surface data, benchmark masks, CT images and surface renders under CC BY-NC 4.0 as well. Please retain the source attribution and license link, indicate any further changes and observe the noncommercial restriction when sharing these materials.
+
+The scripts download selected inputs on demand. The table links to scan metadata at the array level used for scoring and to the corresponding geometry sources.
+
+| Scroll | CT volume and level | Surface source |
+|---|---|---|
+| PHerc0139 | [20250728140407, L0](https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc0139/volumes/20250728140407-9.362um-1.2m-113keV-masked.zarr/0/.zarray) | [w056 and w059 examples](https://github.com/nestorvfx/RectoLocalScrollSolvers/tree/54435f432b755469c4214105037507f667dd18f9/examples) |
+| PHerc0211 | [20250821151803, L0](https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc0211/volumes/20250821151803-9.362um-1.2m-113keV-masked.zarr/0/.zarray) | [Five cases from the PHerc0211 sheet](https://github.com/nestorvfx/RectoLocalScrollSolvers/tree/54435f432b755469c4214105037507f667dd18f9/benchmark/finetune_pherc0211) |
+| PHerc0841 | [20260319124803, L2](https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc0841/volumes/20260319124803-2.403um-0.2m-77keV-masked.zarr/2/.zarray) | [w00 registered tifxyz](https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0841/segments/20260220213127-w00/mesh/20260220213127-on-20260319124803-2.403um.tifxyz/meta.json) |
+| PHerc1667 | [20251217075048, L2](https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc1667/volumes/20251217075048-2.399um-0.2m-78keV-masked.zarr/2/.zarray) | [w030 registered tifxyz](https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc1667/segments/20251220020000-w030_2025122002_flatboi/mesh/20251220020000-on-20251217075048-2.399um.tifxyz/meta.json) |
+
+The Vesuvius Challenge surface segmentation team produced the M7 prediction arrays for [PHerc0139](https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc0139/representations/predictions/surfaces/20250728140407-surface-20260413222639-surface-m7-L0-th0.2.zarr/0/.zarray) and [PHerc0211](https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc0211/representations/predictions/surfaces/20250821151803-surface-20260413222639-surface-m7-L0-th0.2.zarr/0/.zarray). The comparison uses them in the M7 and hybrid Papyrus Fill runs. Lamina uses CT and approved mesh vertices.
+
+**Changes to the source material.** We cropped scan volumes, sampled existing traces, hid selected vertices and generated new proposals for the missing coordinates. For PHerc0841 and PHerc1667 we transformed level-0 XYZ coordinates into the level-2 voxel frame. The figures sample CT along surfaces, adjust grayscale contrast, overlay section traces and display geometric errors. The [reproduction guide](benchmark/README.md) describes the masks, transforms, scores and figure generation. The results are local reconstructions for evaluation.
+
+## Upstream methods and benchmark code
+
+- **RectoLocalScrollSolvers, SurfNet and the recto local solver** by Mihajlo Nestorović (nestorvfx). We use [revision 54435f43](https://github.com/nestorvfx/RectoLocalScrollSolvers/tree/54435f432b755469c4214105037507f667dd18f9). The [upstream MIT license](https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/LICENSE) covers the software. Its [data notice](https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/benchmark/finetune_pherc0211/LICENSE.md) covers the PHerc0211 sheet and cases. The PHerc0139 example geometry also derives from Vesuvius Challenge open data.
+- **Reused functions.** [build_holdouts.py](benchmark/build_holdouts.py) retains the complete MIT notice, copyright © 2026 nestorvfx, for `place_blocks` from [surfnet/eval/cases.py](https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/surfnet/eval/cases.py) and `thin_plate_fill` from [surfnet/infer/surface.py](https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/surfnet/infer/surface.py). Preserve that notice with copies or substantial portions of these routines.
+- **Scoring and published baselines.** [harness.py](benchmark/harness.py) independently implements the forward score described in [the upstream evaluation code](https://github.com/nestorvfx/RectoLocalScrollSolvers/tree/54435f432b755469c4214105037507f667dd18f9/surfnet/eval). [reference_scores.json](benchmark/reference_scores.json) extracts published measurements and links each one to its source row. The [upstream supplement](https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/SUPPLEMENTARY.md) defines the method abbreviations.
+- **Papyrus Fill** by the Papyrus Fill contributors, copyright © 2026. [Revision 4c1baa3a](https://github.com/bullardji/papyrus-fill/tree/4c1baa3a8063ba91cecbcdbe501c4a8a2be9ed86) supplies the version 0.5.0 comparison solver under its [MIT license](https://github.com/bullardji/papyrus-fill/blob/4c1baa3a8063ba91cecbcdbe501c4a8a2be9ed86/LICENSE). [run_pf.py](benchmark/run_pf.py) imports this separately installed package and provides a local cache for public Zarr chunks.
+- **Volume Cartographer (VC3D)** in [ScrollPrize/villa](https://github.com/ScrollPrize/villa) defines the community tifxyz mesh format and provides GrowPatch. GrowPatch figures in the published comparisons through the upstream benchmark.
+
+The release does not distribute full CT volumes, M7 arrays or trained model weights. Lamina has no learned checkpoint.
