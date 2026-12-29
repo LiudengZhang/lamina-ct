@@ -4,6 +4,8 @@ Try [locating the largest disagreement](PRIORITY.md) before adjusting any depths
 
 To replay five-point corrections, early stopping and single-mark errors on CPU, see [the offline review experiments](REVIEW.md).
 
+To check whether an edit moves a separate piece across a gap, run the [178 simulated strokes](ISOLATION.md) or the [browser and full-mesh test](../PARTIAL.md#test-a-cut-with-independent-edits).
+
 For other work see [eight new locations](../results/eight.md), [partial repairs](../PARTIAL.md), [native readback](../results/native.md) and [local Zarr reads](../results/read_cost.md).
 
 To inspect existing gaps in PHerc0814 see the [two cases and rebuild commands](../TRIAL.md#locate-and-reproduce). To test the smaller outline against known coordinates see the [irregular comparison](../results/irregular.md).
@@ -125,3 +127,15 @@ A clean comparison produces no output. Investigate differences by case and metho
 **Metric.** The [CPU scorer](harness.py) projects hidden reference points onto nearby proposed triangles. A point is uncovered if no valid triangle is found or the lateral residual exceeds three voxels. Credit is one through two voxels of absolute normal error, falls linearly to zero at half the sheet spacing and is zero for uncovered points. The additional cases use a nominal spacing of 122.2 µm. CSV scores are fractions. Multiply by 100 for points and give each case equal weight within a reported group.
 
 `p50` and `p90` describe covered points in voxels. `within_1vox` counts errors strictly under one voxel over all targets. `wrong_sheet` includes uncovered points and errors at or beyond the cutoff. More than 10% triggers the failure diagnostic. This proxy cannot identify every sheet jump. Use the CT panels to inspect local geometry alongside the scores.
+
+## Refresh the offline examples
+
+After editing the browser template or scripts, run `python -m benchmark.refresh_editors` from the repository root. It fails if a bundled editor is stale. To rebuild the three offline ZIPs without downloading CT, use a new output directory. For the last check install [Playwright and Chromium](../TRIAL.md#locate-and-reproduce).
+
+```sh
+python -m benchmark.refresh_editors --out work/refreshed
+python -m benchmark.refresh_editors --kits work/refreshed
+python -m benchmark.inspection_check --kits work/refreshed
+```
+
+The rebuild checks the embedded data and reads back each archive. It preserves the other files byte for byte. Changes to the underlying data or panel schema require regenerating the affected examples from source. After testing, replace the three matching ZIPs in `examples/`, rerun the check and [verify the exports](../results/native.md).

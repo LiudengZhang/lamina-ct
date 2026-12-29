@@ -20,7 +20,9 @@ With five simulated marks and one deliberately displaced by 12 voxels, an option
 
 ## Keep a tear open
 
-The [offline editor](PARTIAL.md) now lets a reviewer exclude a doubtful area, inspect the changed trace on CT and merge only the retained geometry into a copy of the original sheet. The [official native converter](results/native.md) preserved float32 coordinates and left incomplete quads open in twelve small tests. The [weak signal prompt](results/support.md) caught two of five serious geometric failures in development. It has no authority to accept or reject a repair.
+The [offline editor](PARTIAL.md) now lets a reviewer exclude a doubtful area, inspect the changed trace on CT and merge only the retained geometry into a copy of the original sheet. The [official native converter](results/native.md) preserved float32 coordinates and left incomplete quads open in 14 small tests. The [weak signal prompt](results/support.md) caught two of five serious geometric failures in development. It has no authority to accept or reject a repair.
+
+A depth correction could still move the far side of an open strip. The reviewer can now [edit the two sides independently](PARTIAL.md#edit-separated-regions-independently). In four simulated strokes on the two PHerc0814 gaps, the number of opposite-side vertex movements over two voxels fell from 506 to zero. The marked side kept the same correction and the same vertices were retained. These are repeated edits on real proposals. The strokes and depth changes were imposed. [Replay all 178 checks](benchmark/ISOLATION.md) with `python -m benchmark.isolation` after setup.
 
 [![PHerc1447 and PHerc1667, reference geometry and competing surface fits with matching XY sections](results/eight_hard.jpg)](results/eight.md)
 

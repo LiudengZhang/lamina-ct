@@ -112,7 +112,8 @@ def fingerprint(data):
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
-def save(path, data):
+def render(data):
+    """Render the current offline editor without writing or mutating a panel."""
     data = dict(data, id=fingerprint(data))
     here = Path(__file__).resolve().parent
     source = (here / "review.html").read_text(encoding="utf8")
@@ -123,6 +124,7 @@ def save(path, data):
         ("OPPOSED", "opposed"),
         ("ADVICE", "advice"),
         ("FOCUS", "focus"),
+        ("ISOLATED", "isolated"),
         ("INSPECTION", "inspection"),
     ):
         source = source.replace(
@@ -131,7 +133,11 @@ def save(path, data):
     raw = json.dumps(data, ensure_ascii=True, separators=(",", ":")).replace(
         "<", "\\u003c"
     )
-    source = source.replace("/* CASE_DATA */", raw)
+    return source.replace("/* CASE_DATA */", raw)
+
+
+def save(path, data):
+    source = render(data)
     path = Path(path)
     path.parent.mkdir(exist_ok=True, parents=True)
     with path.open("x", encoding="utf8") as stream:

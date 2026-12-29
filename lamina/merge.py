@@ -15,6 +15,14 @@ from .panel import fingerprint
 
 
 def load_marks(page, edits):
+    """Keep the four-item interface for callers that replay complete fields."""
+    data, sites, omitted, use_opposed, isolated = _load_marks(page, edits)
+    if isolated:
+        raise ValueError("Use merge() for isolated edits to preserve piece boundaries")
+    return data, sites, omitted, use_opposed
+
+
+def _load_marks(page, edits):
     """Read data only. No scripts are executed and no archive files extracted."""
     if page.stat().st_size > 64_000_000:
         raise ValueError("Unexpected panel size")
@@ -30,6 +38,11 @@ def load_marks(page, edits):
     # reject them instead of silently filling a region the reviewer omitted.
     partial = "open_indices" in review
     prefix = "partial-v1/" if partial else ""
+    isolated = "isolated" in review
+    if isolated:
+        if review["isolated"] is not True or not partial:
+            raise ValueError("Isolation requires a partial export and a true flag")
+        prefix += "isolated-v1/"
     # Also fail closed for experimental exports, including partial ones.
     strategy = review.get("strategy", "standard")
     if strategy not in ("standard", "opposed-v1"):
@@ -45,11 +58,20 @@ def load_marks(page, edits):
         type(review["open_indices"]) is not list or not review["open_indices"]
     ):
         raise ValueError("Invalid empty omission record")
-    return data, review["sites"], review.get("open_indices", []), use_opposed
+    return data, review["sites"], review.get("open_indices", []), use_opposed, isolated
 
 
 def replay(
-    xyz, meta, mask, data, marks, *, omitted=(), source=False, use_opposed=False
+    xyz,
+    meta,
+    mask,
+    data,
+    marks,
+    *,
+    omitted=(),
+    source=False,
+    use_opposed=False,
+    isolated=False,
 ):
     """Apply only the original marked displacements to the original targets."""
     r, c = data["offset"]
@@ -97,6 +119,8 @@ def replay(
         raise ValueError(
             "The original gap now contains data. Refusing to replace existing work"
         )
+    if isolated and not omitted:
+        raise ValueError("Isolation requires a partial export")
     left = np.zeros_like(target)
     for i in omitted:
         if (
@@ -150,12 +174,19 @@ def replay(
                 raise ValueError("Invalid depth step")
             ids.append(i)
             moves.append(v)
+    offsets = None
     if use_opposed:
-        from .opposed import response
-
         offsets = array("rimOffsets", "<f8")
         if np.any(offsets[~target] != 0):
             raise ValueError("Rim offsets outside editable region")
+    if isolated:
+        from .isolated import response as isolated_response
+
+        visible = np.where(left, 0, grid)
+        field = isolated_response(model, ids, moves, visible, offsets)
+    elif use_opposed:
+        from .opposed import response
+
         field = response(model, ids, moves, offsets)
     else:
         field = model.response(ids, moves)
@@ -181,7 +212,7 @@ def replay(
 def merge(base, page, edits, out, *, source=False, keep_ink=False):
     if out.exists() or base.resolve() in out.resolve().parents:
         raise ValueError("Use a new folder outside the input sheet")
-    data, marks, omitted, use_opposed = load_marks(page, edits)
+    data, marks, omitted, use_opposed, isolated = _load_marks(page, edits)
     xyz, meta, mask = _sheet(base)
     pins, count = replay(
         xyz,
@@ -192,6 +223,7 @@ def merge(base, page, edits, out, *, source=False, keep_ink=False):
         omitted=omitted,
         source=source,
         use_opposed=use_opposed,
+        isolated=isolated,
     )
     _write(out, xyz, meta, mask, source=base, keep_ink=keep_ink)
     print(

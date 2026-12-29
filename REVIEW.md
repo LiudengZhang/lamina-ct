@@ -33,6 +33,8 @@ Follow the layer again. Keep the mark if supported, change the depth, or choose 
 
 ## Save only what you trust
 
+If the striped area divides a repair, [edit the pieces independently](PARTIAL.md#edit-separated-regions-independently) to keep each correction on its own side. Reinspect the edges before export.
+
 The [partial merge instructions](PARTIAL.md#review-first-on-your-own-data) explain how to apply the downloaded ZIP to a new copy of the full input sheet. Keep the exact HTML page that generated the ZIP. The edit record identifies the panel, omissions and experimental strategy. Older importers reject experimental records. With the current importer, earlier ordinary edits still work against their original panels.
 
 A full-size mesh with a registered ink annotation can use [--keep-ink](CHANNELS.md). Confirm that labels remain meaningful wherever the surface moved. The offline ZIP contains a geometry crop and review record only.
@@ -53,6 +55,6 @@ With Python, Playwright and its Chromium installed, run the interaction check fr
 python -m benchmark.inspection_check --capture work/inspection
 ```
 
-We exercised both kits offline at desktop and mobile widths. Probing, comparing without a mark and undo left the corresponding ZIP bytes unchanged. [The full-sheet test](PARTIAL.md#reproduce-the-browser-test) also compared the two browser exports with their merged meshes. Using two opposite marks on each partially open gap preserved every outside coordinate and matched the downloaded patch exactly. [Native readback log](results/review_native.log) covers 13 input and output meshes. The [native converter](results/native.md) verifies coordinates and triangles. The VC3D graphical workflow and scientific acceptability remain unverified.
+We exercised both kits offline at desktop and mobile widths. Probing, comparing without a mark and undo left the corresponding ZIP bytes unchanged. [The full-sheet test](PARTIAL.md#reproduce-the-browser-test) also compared the two browser exports with their merged meshes. Using two opposite marks on each partially open gap preserved every outside coordinate and matched the downloaded patch exactly. [Native readback log](results/native_complete.log) covers 14 input and output meshes. The [native converter](results/native.md) verifies coordinates and triangles. The VC3D graphical workflow and scientific acceptability remain unverified.
 
 [Data sources and attribution](ATTRIBUTION.md#pherc0814-field-examples) · [CC BY-NC 4.0 for data and screenshots](https://creativecommons.org/licenses/by-nc/4.0/) · [MIT for code](LICENSE)

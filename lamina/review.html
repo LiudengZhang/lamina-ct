@@ -87,9 +87,13 @@
 
 </div>
 <div id="cutStatus" aria-live="polite" hidden></div>
+<div class="at" id="splitBox" hidden>
+<label><input id="isolated" type="checkbox"> <b>Edit separated regions independently</b></label>
+<div id="splitInfo" role="status"></div>
+</div>
 <div id="where" class="at code"></div>
 <p id="warn" role="status"></p>
-<details><summary>What will I download?</summary><p>A ZIP containing a local proposal.tifxyz patch in the source volume's level-zero XYZ frame and a review.json file listing your choices. The input mesh stays unchanged. Inspect the patch in VC3D. To apply the marks to a copy of the full sheet, use python -m lamina.merge with this HTML, your original proposal and the downloaded ZIP. For a missing gap, --source also accepts the original unfilled sheet. Striped vertices stay open. Depth edits are computed on the full proposal before exclusions.</p></details>
+<details><summary>What will I download?</summary><p>A ZIP containing a local proposal.tifxyz patch in the source volume's level-zero XYZ frame and a review.json file listing your choices. The input mesh stays unchanged. Inspect the patch in VC3D. To apply the marks to a copy of the full sheet, use python -m lamina.merge with this HTML, your original proposal and the downloaded ZIP. For a missing gap, --source also accepts the original unfilled sheet. Striped vertices stay open. By default, a depth edit can cross an open strip. If the strip separates the repair, turn on independent edits to keep regions without marks at their starting depths.</p></details>
 </section>
 <section class="card">
 <div class="bar"><h2>Depth along the normal</h2><span class="muted" id="count" aria-live="polite"></span></div>
@@ -187,9 +191,9 @@ function corrected(field) {
   }
   return out;
 }
-function provenance(moves,useOpposed=false){
+function provenance(moves,useOpposed=false,isolated=false){
   const strategy=useOpposed?{strategy:'opposed-v1'}:{};
-  return {...strategy,panel_id:(useOpposed?'opposed-v1/':'')+data.id,source:data.title,level:data.level,origin_rc:data.offset,unit:'selected level voxels along proposal normals',sites:sites.map(([r,c],i)=>({row:r+data.offset[0],col:c+data.offset[1],shift:moves[i]})),license:'CC BY-NC 4.0 for Vesuvius Challenge data and derivatives'};
+  return {...strategy,...(isolated?{isolated:true}:{}),panel_id:(isolated?'isolated-v1/':'')+(useOpposed?'opposed-v1/':'')+data.id,source:data.title,level:data.level,origin_rc:data.offset,unit:'selected level voxels along proposal normals',sites:sites.map(([r,c],i)=>({row:r+data.offset[0],col:c+data.offset[1],shift:moves[i]})),license:'CC BY-NC 4.0 for Vesuvius Challenge data and derivatives'};
 }
 function suspect(marks) {
   if(marks.filter(v=>v!==null).length<3)return null;
@@ -206,6 +210,7 @@ function suspect(marks) {
 /* OPPOSED */
 /* ADVICE */
 /* FOCUS */
+/* ISOLATED */
 // UI
 /* AXIAL */
 /* INSPECTION */
@@ -222,7 +227,7 @@ $('fieldNote').hidden=!data.observedGap;
 const prior=stack?.prior?decode(stack.prior,Float64Array):xyz;
 const partial=data.observedGap && data.partialVersion===1;
 const excluded=new Uint8Array(total);
-let visible=grid, omitted=[], mode='pick', islandCount=0;
+let visible=grid, omitted=[], mode='pick', islandCount=0, partition=null;
 const info=data.support, weak=info?.reason==='weak';
 const targetCount=grid.filter(x=>x===2).length;
 let probeIndex=null,flagged=null,comparison=null;
@@ -256,8 +261,12 @@ $('opposed').disabled=!rimOffsets;
 $('opposed').onchange=()=>{
   snapshot(!$('opposed').checked);timer.add('strategy_changes');original=false;redraw();
 };
-function snapshot(local=$('opposed').checked) {
-  undo.push([selected,moves.slice(),excluded.slice(),local]);
+$('isolated').onchange=()=>{
+  snapshot($('opposed').checked,!$('isolated').checked);
+  timer.add('strategy_changes');original=false;redraw();
+};
+function snapshot(local=$('opposed').checked,independent=$('isolated').checked) {
+  undo.push([selected,moves.slice(),excluded.slice(),local,independent]);
   if(undo.length>80)undo.shift();
 }
 function syncCut() {
@@ -268,6 +277,10 @@ function syncCut() {
     if(!excluded[i])islandCount++;
   }
   sites.forEach((_,i)=>{if(!visible[index(i)])moves[i]=null});
+  const parts=partial&&omitted.length?cutParts(visible,w):null;
+  partition=parts&&parts.parts>1?parts:null;
+  $('splitBox').hidden=!partition;
+  if(!partition)$('isolated').checked=false;
 }
 function changeCut(indices,omit) {
   if(!partial || !indices.some(i=>grid[i]===2 && Boolean(excluded[i])!==omit))return;
@@ -554,9 +567,17 @@ function section(canvas,row){
 }
 function redraw(){
   const local=$('opposed').checked;
-  field=local?opposedResponse(moves):response(moves);updated=corrected(field);
-  const mixed=moves.some(v=>v>0)&&moves.some(v=>v<0);
-  $('opposedHint').textContent=!mixed?'Same result until marks move in both directions.':
+  const split=$('isolated').checked?partition:null;
+  const groups=partMarks(moves,split);
+  field=partField(groups,split,local);updated=corrected(field);
+  if(partition){
+    const unmarked=partition.parts-partMarks(moves,partition).length;
+    $('splitInfo').textContent=partition.parts+' regions. '+(split?
+      unmarked+' without marks stay at their starting depths. Recheck each edge.':
+      'Depth edits can still cross an open strip. Toggle to compare.');
+  }
+  const mixed=groups.some(({marks})=>marks.some(v=>v>0)&&marks.some(v=>v<0));
+  $('opposedHint').textContent=!mixed?(split?'Same result until one region has opposing marks.':'Same result until marks move in both directions.'):
     local?'Local correction active. Pins stay fixed. Check slices for new errors.':
           'Standard correction active. Toggle to compare using the same pins.';
   sites.forEach((_,i)=>{
@@ -577,7 +598,7 @@ function redraw(){
   $('save').disabled=!updated||overflow;
   $('warn').textContent=!updated?'Patch exceeds the CT crop. Reduce your shifts.':overflow?'A shift exceeds the preview range. Reduce your shifts.':data.missing>=1?data.missing+'% of sampled CT values are zero. Check for missing signal before editing.':'';
   cutStatus();
-  const strong=suspect(moves),check=strong??advice(moves);
+  const {strong,check}=partWarning(groups);
   if(flagged!==check)$('without').checked=false;
   flagged=check;comparison=null;showProbe();
   $('impact').hidden=!$('without').checked;
@@ -590,7 +611,7 @@ function redraw(){
     $('verify').onclick=()=>select(check);
     if($('without').checked){
       const copy=moves.slice();copy[check]=null;
-      const trial=local?opposedResponse(copy):response(copy);
+      const trial=partField(partMarks(copy,split),split,local);
       if(trial.some(v=>Math.abs(v)>18)||!corrected(trial)){
         $('impact').textContent='Comparison outside the preview. Marks unchanged.';
       }else{
@@ -619,7 +640,7 @@ $('compare').onclick=()=>{original=!original;redraw()};
 $('next').onclick=()=>select((selected+1)%count);
 $('hold').onclick=()=>change(0);
 $('unset').onclick=()=>change(null);
-$('undo').onclick=()=>{if(!undo.length)return;timer.add('undo');const [i,v,mask,local]=undo.pop();$('opposed').checked=local;moves.splice(0,count,...v);excluded.set(mask);syncCut();original=false;select(i)};
+$('undo').onclick=()=>{if(!undo.length)return;timer.add('undo');const [i,v,mask,local,independent]=undo.pop();$('opposed').checked=local;$('isolated').checked=independent;moves.splice(0,count,...v);excluded.set(mask);syncCut();original=false;select(i)};
 if(data.demo){
   $('demo').style.display='flex';
   $('example').textContent=' · '+data.demo.note;
@@ -647,7 +668,7 @@ topCanvas.onclick=e=>{
 document.addEventListener('keydown',e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!['INPUT','SELECT'].includes(e.target.tagName)&&/^[1-5]$/.test(e.key))select(Number(e.key)-1)});
 $('save').onclick=()=>{
   if(!updated||$('save').disabled)return;
-  const bytes=patchZip(omitFromMesh(updated,omitted),h,w,data.scale,recordOmissions(provenance(moves,$('opposed').checked),omitted));
+  const bytes=patchZip(omitFromMesh(updated,omitted),h,w,data.scale,recordOmissions(provenance(moves,$('opposed').checked,Boolean(partition&&$('isolated').checked)),omitted));
   const url=URL.createObjectURL(new Blob([bytes],{type:'application/zip'}));
   const a=document.createElement('a');a.href=url;a.download='Lamina_patch.zip';a.click();timer.add('patch_download_requests');setTimeout(()=>URL.revokeObjectURL(url),30000)
 };
@@ -661,6 +682,7 @@ $('noteSave').onclick=()=>{
     marked_sites:moves.filter(n=>n!==null).length,
     level:data.level,xy_z:stack?stack.start[2]+Number($('frames').value):null};
   if($('opposed').checked)note.strategy='opposed-v1';
+  if(partition&&$('isolated').checked)note.isolated=true;
   if(timer.snapshot())note.timing=timer.snapshot();
   const url=URL.createObjectURL(new Blob([JSON.stringify(note,null,2)+'\n'],{type:'application/json'}));
   const a=document.createElement('a');a.href=url;a.download='Lamina_review.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
