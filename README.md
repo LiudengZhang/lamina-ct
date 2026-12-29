@@ -1,2 +1,89 @@
-# lamina-ct
-CPU repair of small gaps in Herculaneum papyrus surfaces from local CT and a traced rim. Reads and writes tifxyz.
+# Lamina · CT-guided repair of papyrus surfaces
+
+Fill a small gap in a traced papyrus sheet using its approved rim and the local CT scan. Lamina writes a new **tifxyz** surface for review in VC3D. It runs on CPU and needs no trained model, M7 volume or cloud service.
+
+**Where it helped.** On 24 deliberately hidden squares in two public Herculaneum surfaces, Lamina recovered the published geometry more closely than Papyrus Fill in CT mode on **17 of 24** sites. Mean surface scores were **85.42 vs 81.11** out of 100. The clearest use case is an enclosed gap about 1.9 mm across. Open edges remain experimental.
+
+[Try it](#try-it-on-pherc0139) · [Use your own mesh](#use-your-own-mesh) · [All 24 comparisons](results/summary.md) · [Reproduce the experiments](benchmark/README.md)
+
+![Surface texture of the published trace and two reconstructions, with a matched axial section through the centre repair](results/quilt.svg)
+
+**One continuous field on PHerc1667.** Gold boxes mark nine separately hidden squares. The fixed bands between them are shared. In the centre tile's XY section, compare the pink prediction with the cyan reference and the yellow fixed rim. This separate test covers an 8.64 mm field with 33.15 mm² of hidden surface. Lamina scored 92.82 vs 88.21 on average, with seven gains and two losses. [Inspect the field and export all three meshes](benchmark/QUILT.md).
+
+## Try it on PHerc0139
+
+Use Python 3.11 or newer. From a terminal with Git installed, run
+
+```sh
+git clone https://github.com/LiudengZhang/lamina-ct.git
+cd lamina-ct
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python demo.py --case hole_1.9mm
+```
+
+The demo downloads the approved mesh, masks and 150 MiB of [public CT data](ATTRIBUTION.md). It verifies the inputs, repairs 1,600 vertices and checks that all other coordinates stayed fixed. The hidden reference is never downloaded by the demo. It prints the exact command for the saved CT crop.
+
+1. Open `demo_output/hole_1.9mm/result.tifxyz` in VC3D against PHerc0139 volume `20250728140407` at 9.362 µm. The XYZ coordinates are global.
+2. Compare the original `sheet.tifxyz` with the result in several consecutive XY sections. Start at the rim and follow the same papyrus layer through the repair. Check the surface render for interrupted fibers.
+3. If a trace crosses a neighboring layer, supply a verified pin or reduce the target. Review each proposal before integrating it into a working segmentation.
+
+For a one-sided example, run `python demo.py --case extension_1.9mm` (160 MiB). To repeat either download, use a new directory with `--work`.
+
+## Use your own mesh
+
+Choose a local region with approximately 9–10 µm isotropic CT voxels and about five CT voxels per mesh step. The strongest test used a 15-cell approved rim around a 40 × 40 target. Make two binary single-channel PNGs with the same rows and columns as the coordinate TIFFs. White means selected. Use a small, connected rim with verified coordinates in `known.png` and the missing vertices in `area.png`. The masks must be disjoint. Leave unrelated cells black in both.
+
+```sh
+python -m lamina --sheet input.tifxyz --known known.png --solve area.png \
+  --volume scan.zarr/0 --out proposal.tifxyz
+```
+
+- **Coordinates.** Input and output meshes contain `meta.json` with two scale values and `x.tif`, `y.tif`, `z.tif` in level-zero XYZ voxels. An optional uint8 `mask.tif` uses 255 for valid cells. Only approved coordinates enter the solve. The output keeps every coordinate outside the target and never overwrites an existing directory.
+- **CT.** Point to the numeric ZYX array inside a local Zarr v2 or OME-Zarr store. Use `--volume scan.zarr/2 --level 2` for a 2× mean-pooled pyramid whose level 2 has the desired pitch. This applies the voxel-centre transform `(XYZ − 1.5) / 4` and reverses it on export. For a crop, add `--origin X Y Z` in the selected level's voxels. Leave generous CT margins. Missing Zarr chunks may appear as zero signal.
+- **Pins.** Add `--pins pins.csv` for verified points inside the target. The header is `row,col,x,y,z`. Grid indices start at zero. X, Y and Z are full-resolution coordinates. A pinned vertex becomes fixed.
+- **Review.** Treat the output as a proposal. Ambiguous or masked CT can produce smooth but incorrect traces. A valid output mask indicates a coordinate was written. Check the layer assignment manually.
+
+## What changed in the solver
+
+A smooth extrapolation can cut through a curved sheet. A local intensity maximum can also belong to the next winding. [Lamina](lamina/flow.py) estimates how far the image pattern moves between neighboring mesh vertices and combines those relative measurements across the whole patch.
+
+1. Fit a minimum-bending surface to the fixed coordinates. Sample CT profiles along its normals.
+2. Compare the Fourier phases of adjacent profiles at three periods. Integrate the weighted offsets with a sparse curvature penalty and a fixed boundary. Repeat with progressively narrower windows.
+3. At fine scales, align profiles with a template pooled from the approved rim. A separate tangential update limits changes in mesh spacing. Long unsupported extensions use overlapping bands before joint refinement.
+
+The parameters are fixed across scrolls. There are no training data, pseudo-labels or checkpoints. The [solver digest](results/frozen.sha256) identifies the implementation used for the experiments.
+
+## Evidence and limits
+
+The tests hide regions of existing traces in real CT. The score measures agreement with those traces. It cannot establish newly readable text, physical tear recovery or correct topology everywhere.
+
+| Enclosed gaps | Sites | Thin plate | Papyrus Fill CT | Lamina | Lamina wins vs PF |
+|---|---:|---:|---:|---:|---:|
+| PHerc0841 w00 | 12 | 74.33 | 78.89 | 82.11 | 7 |
+| PHerc1667 w030 | 12 | 68.57 | 83.33 | 88.73 | 10 |
+| **Both sheets** | **24** | **71.45** | **81.11** | **85.42** | **17** |
+
+Each site has equal weight. The median paired gain was 2.93 points. Four Lamina proposals, seven Papyrus Fill proposals and 16 thin plates had over 10% of the target uncovered or beyond half the nominal layer spacing. We retained all flagged proposals. Excluding the two sites with zero CT samples at reference vertices reduced the mean gain to 2.76 points. [Full results and sensitivity checks](results/summary.md) · [Input selection](benchmark/HOLES.md).
+
+![Paired scores by scroll and site in fixed case order](results/paired.svg)
+
+**Where it helps and where it fails.** Below are the largest gain and loss on each scroll among windows without zero-valued CT samples at reference vertices. Compare each texture with the published mesh. The error maps zoom in on the hidden square. Bright areas show large normal errors and cyan marks missing coverage. The matched XY views use the same four sites in the same order.
+
+![Paired surface renders with normal-error maps for four sites](results/surface.svg)
+
+![The same four sites on axial CT sections](results/hole_xy.svg)
+
+**Why focus on holes?** We developed Lamina on seven PHerc0139 and PHerc0211 examples (89.82 vs 82.42). In the next ten cases on PHerc0841 and PHerc1667, mixing six extensions and four holes, the advantage disappeared (67.26 vs 67.44). The average fraction uncovered or beyond cutoff rose to 21.27% vs 17.96%. In particular, long unsupported traces can drift on PHerc0841. We chose the enclosed-gap question after seeing those results, then fixed the solver and drew 24 new non-overlapping windows on those same two windings. These windows test new areas of previously examined scrolls. The nine adjacent repairs above are a separate illustration.
+
+[Four-scroll XY comparison](results/xy.svg) · [All initial measurements](results/cases.csv) · [Independent reproduction and scoring](benchmark/README.md)
+
+**Scoring.** Following [RectoLocalScrollSolvers](https://github.com/nestorvfx/RectoLocalScrollSolvers), a hidden reference point gets full credit within two voxels of normal error, decreasing linearly to zero at half the specified spacing. Points without a nearby triangle or with over three voxels of lateral residual earn zero. We used 122.2 µm as the nominal spacing for the new cases. This is a geometric score on a 0–100 scale. It is not a percentage of correctly read letters.
+
+## Credits and feedback
+
+[MIT](LICENSE) covers the software. [Vesuvius Challenge data and derived images](ATTRIBUTION.md) retain CC BY-NC 4.0. Thanks to the Vesuvius Challenge team, the authors of RectoLocalScrollSolvers and [Papyrus Fill](https://github.com/bullardji/papyrus-fill).
+
+If a repair jumps layers, please [report the case](https://github.com/LiudengZhang/lamina-ct/issues) with the public volume ID, pyramid level, mask dimensions and an XY section. Include only data you can share.
