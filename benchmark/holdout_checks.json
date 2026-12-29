@@ -1,0 +1,242 @@
+[
+  {
+    "case": "pherc1667_w030__0_extend",
+    "zyx_dimensions": [
+      344,
+      450,
+      357
+    ],
+    "xyz_origin": [
+      2171,
+      617,
+      1785
+    ],
+    "ct_uint8_sha256": "0d1bc1a914770b4da4cb3f8c6a85241d77dc98d94e4731488338d45f25488dd4",
+    "reference_zero_ct_nodes_and_total": {
+      "K": [
+        495,
+        1600
+      ],
+      "S": [
+        0,
+        1600
+      ]
+    }
+  },
+  {
+    "case": "pherc1667_w030__1_fill",
+    "zyx_dimensions": [
+      501,
+      446,
+      443
+    ],
+    "xyz_origin": [
+      893,
+      2311,
+      4066
+    ],
+    "ct_uint8_sha256": "fcea9af4855728df09b22503e0af0c5c2a6766e28651b923f91d0f4514235f68",
+    "reference_zero_ct_nodes_and_total": {
+      "K": [
+        0,
+        4800
+      ],
+      "S": [
+        0,
+        1600
+      ]
+    }
+  },
+  {
+    "case": "pherc1667_w030__2_extend",
+    "zyx_dimensions": [
+      351,
+      247,
+      517
+    ],
+    "xyz_origin": [
+      1181,
+      2566,
+      6673
+    ],
+    "ct_uint8_sha256": "11db2fea181782c41c2b5cdc73aa45ca61f1668323f004e6a8f2231eebef0eb3",
+    "reference_zero_ct_nodes_and_total": {
+      "K": [
+        0,
+        1600
+      ],
+      "S": [
+        0,
+        1600
+      ]
+    }
+  },
+  {
+    "case": "pherc1667_w030__3_fill",
+    "zyx_dimensions": [
+      537,
+      369,
+      479
+    ],
+    "xyz_origin": [
+      1605,
+      458,
+      4714
+    ],
+    "ct_uint8_sha256": "7d897f84c039ccdfd3fb8be5f51ff9a45eb61ea409e0db48975f96c8bbd09565",
+    "reference_zero_ct_nodes_and_total": {
+      "K": [
+        1638,
+        4800
+      ],
+      "S": [
+        481,
+        1600
+      ]
+    }
+  },
+  {
+    "case": "pherc1667_w030__4_extend",
+    "zyx_dimensions": [
+      319,
+      468,
+      271
+    ],
+    "xyz_origin": [
+      2186,
+      929,
+      3374
+    ],
+    "ct_uint8_sha256": "08b0248388a3e0838d7df53a26d43a83393eea509ce1a7e3bb877136eeea2604",
+    "reference_zero_ct_nodes_and_total": {
+      "K": [
+        6,
+        1600
+      ],
+      "S": [
+        0,
+        1600
+      ]
+    }
+  },
+  {
+    "case": "pherc0841_w00__0_extend",
+    "zyx_dimensions": [
+      418,
+      399,
+      444
+    ],
+    "xyz_origin": [
+      3236,
+      4211,
+      976
+    ],
+    "ct_uint8_sha256": "619da00150e5680b6ca5e89a5874bcaf0a4fd198635a493f45cd3acad2cee861",
+    "reference_zero_ct_nodes_and_total": {
+      "K": [
+        0,
+        1600
+      ],
+      "S": [
+        0,
+        1600
+      ]
+    }
+  },
+  {
+    "case": "pherc0841_w00__1_fill",
+    "zyx_dimensions": [
+      482,
+      429,
+      461
+    ],
+    "xyz_origin": [
+      3254,
+      2795,
+      1311
+    ],
+    "ct_uint8_sha256": "89f6d8845bdaa4dd66fddd398c39f295b149ecc40ffebe27af9f3d1de6d54215",
+    "reference_zero_ct_nodes_and_total": {
+      "K": [
+        0,
+        4800
+      ],
+      "S": [
+        0,
+        1600
+      ]
+    }
+  },
+  {
+    "case": "pherc0841_w00__2_extend",
+    "zyx_dimensions": [
+      349,
+      469,
+      394
+    ],
+    "xyz_origin": [
+      3490,
+      3322,
+      2259
+    ],
+    "ct_uint8_sha256": "b5d40f6f25c331ca89fb8501e2655e21f21bce9137837235f42506820380a50e",
+    "reference_zero_ct_nodes_and_total": {
+      "K": [
+        0,
+        1600
+      ],
+      "S": [
+        0,
+        1600
+      ]
+    }
+  },
+  {
+    "case": "pherc0841_w00__3_fill",
+    "zyx_dimensions": [
+      613,
+      548,
+      409
+    ],
+    "xyz_origin": [
+      3780,
+      3400,
+      972
+    ],
+    "ct_uint8_sha256": "323f585627dff587f85ad494a9265e65ca74e76c3535c58d439ad316ceafe105",
+    "reference_zero_ct_nodes_and_total": {
+      "K": [
+        0,
+        6400
+      ],
+      "S": [
+        0,
+        3600
+      ]
+    }
+  },
+  {
+    "case": "pherc0841_w00__4_extend",
+    "zyx_dimensions": [
+      397,
+      435,
+      640
+    ],
+    "xyz_origin": [
+      3131,
+      2721,
+      505
+    ],
+    "ct_uint8_sha256": "edf6e43afbc3e455c1c2b7b348ae4d899f4ed31751745d4a20c72c61758aa14a",
+    "reference_zero_ct_nodes_and_total": {
+      "K": [
+        0,
+        2400
+      ],
+      "S": [
+        0,
+        3600
+      ]
+    }
+  }
+]
