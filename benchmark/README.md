@@ -1,5 +1,7 @@
 # Reproduce the surface repairs
 
+To inspect existing gaps in PHerc0814 see the [two cases and rebuild commands](../TRIAL.md#locate-and-reproduce). To test the smaller outline against known coordinates see the [irregular comparison](../results/irregular.md).
+
 For the automated follow-up on 22 new locations see the [new regions and reproduction commands](NEW_REGIONS.md). For the interactive editor, 57 new patches, simulated review and stress tests, see the [guided repair protocol](GUIDED.md).
 
 Run the commands below from the **repository root**. Each experiment can run independently after setup. The shortest route to a real surface you can inspect in VC3D is the [nine-repair pilot](#nine-repairs-on-one-surface).

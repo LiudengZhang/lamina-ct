@@ -1,10 +1,22 @@
 # Lamina · Repair small gaps in papyrus surfaces
 
-Follow a sheet through a gap in CT, check up to five depths in two crossing sections and export a new **tifxyz** surface. Lamina can start from the approved rim alone or from a complete proposal made by another solver. It runs on CPU. The interactive editor works offline.
+**Would you trace through this gap?** [Compare two traces on three adjacent CT slices](TRIAL.md) directly on GitHub. If neither follows the same sheet, leave the gap open.
 
-**[December update · replay 22 repairs offline](DECEMBER.md)** · [Download the worked example](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/PHerc0814.zip) · [Edit your own patch](GUIDE.md) · [Inspect all 57 trials](results/guided.md) · [Reproduce](benchmark/GUIDED.md)
+Lamina retraces a suspected layer jump or proposes a surface inside a small hole. Start from a **tifxyz** mesh and local **Zarr** CT. Check the proposal against the original surface, adjust up to five depths and export a new mesh. The solver runs on CPU and the editor works offline. Coordinates outside the selected region stay fixed.
 
-Unzip the example and open `Lamina_PHerc0814.html` in a desktop browser. Click **Apply simulated marks** to see the effect of five reference depths. Switch the texture back and forth, inspect site 3 and try moving that mark. **Reset** returns to the automated fill. The download includes the matching starting mesh. No installation or scan download is needed for this example.
+**[Try the 893-vertex gap](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/gap_893.zip)** · [Try the harder 1,158-vertex gap](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/gap_1158.zip) · [Repair your own surface](REPAIR.md) · [December results](DECEMBER.md)
+
+Extract either ZIP and open the HTML in a desktop browser. Turn **Proposal** off to see the input gap. Toggle **Rim only** to compare a geometry-only fill. Follow the same layer through all 17 XY slices, then check the fibers in **Surface**. Each kit includes matching input and candidate tifxyz crops. No install or full scan download is needed.
+
+![PHerc0814 input gaps, rim interpolation, Lamina CT surfaces and corresponding XY placements](results/natural.jpg)
+
+Both gaps already existed in this PHerc0814 mesh. Neither has a reference inside the hole. **We would leave the upper gap open** until the sheet can be followed through the dark region near z 3174. The two cases are for inspection. The fixed rim appears in gold, the geometry-only trace in pink and the CT proposal in green.
+
+[Is a trace wrong or hard to import? Share the first doubtful slice or blocker.](https://github.com/LiudengZhang/lamina-ct/issues/new?template=field-report.md) A rejection is useful. Please omit private material.
+
+**Separate test with a known surface.** Transferring the smaller outline to 22 previously used regions gave mean geometry scores of 98.47 for Lamina with Polish, 96.80 for a thin plate and 95.66 for Papyrus Fill CT. Papyrus Fill was slightly ahead on the 12 ATLAS cases. [All cases, caveats and reproduction](results/irregular.md)
+
+**Earlier editor users** should [replace the old offline example](results/column.md). Its column view could go black partway through a section. Recheck depth choices that depended on it. [Corrected worked example with five simulated marks](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/PHerc0814.zip) · [Walkthrough](GUIDE.md) · [All 57 simulations](results/guided.md)
 
 ## Automatic repair without depth marks
 

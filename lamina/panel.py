@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 from scipy import ndimage as nd
 
+from .axial import stack
 from .flow import sample
 from .guidance import plan
 
@@ -27,6 +28,7 @@ def package(
     level=0,
     grid_origin=(0, 0),
     title="Local repair",
+    previous=None,
 ):
     """Precompute a small curved stack. No hidden coordinates are needed."""
     domain = known | target
@@ -64,7 +66,13 @@ def package(
     texture = np.zeros((*valid.shape, 37), "u1")
     texture[valid] = np.clip((values - lo) * (255 / max(hi - lo, 1)), 0, 255)
     q0 = np.where(mask[..., None], q * factor + off, -1.0)
+    prior = None
+    if previous is not None:
+        prior = np.where(mask[..., None], np.asarray(previous, float)[window], -1.0)
+        if not np.isfinite(prior[mask]).all() or not np.array_equal(prior[k], q[k]):
+            raise ValueError("Input comparison requires the same approved rim")
     return {
+        "xy": stack(ct, origin, q, s, prior, factor),
         "title": str(title),
         "w": w,
         "h": h,
@@ -101,6 +109,9 @@ def save(path, data):
     source = (here / "review.html").read_text(encoding="utf8")
     source = source.replace(
         "/* PATCH_ZIP */", (here / "export.js").read_text(encoding="utf8")
+    )
+    source = source.replace(
+        "/* AXIAL */", (here / "axial.js").read_text(encoding="utf8")
     )
     raw = json.dumps(data, ensure_ascii=True, separators=(",", ":")).replace(
         "<", "\\u003c"

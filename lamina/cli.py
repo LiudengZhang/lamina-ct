@@ -203,6 +203,17 @@ def run(args):
             start[s] = start[s].astype("f4")
             prediction = refine(start, k, s, volume, origin)
         _check_xyz(prediction[s], origin, volume.shape, "Predicted cells")
+        # For an explicit redo only, keep the old proposal for display AFTER fitting.
+        previous = None
+        if args.review and getattr(args, "compare_input", False):
+            previous = seed.copy()
+            previous[s] = (xyz[solve].astype(float) - offset) / factor
+            _check_xyz(previous[s], origin, volume.shape, "Old trace")
+        native_gap = args.review and getattr(args, "compare_input", None) is False
+        if native_gap:
+            from .flow import init
+
+            previous = init(seed, k, s)
         xyz[solve] = prediction[s] * factor + offset
         _check_xyz(
             (xyz[solve] - offset) / factor, origin, volume.shape, "Exported cells"
@@ -220,7 +231,10 @@ def run(args):
                 level=args.level,
                 grid_origin=tuple(a.start for a in window),
                 title=args.title or args.sheet.name,
+                previous=previous,
             )
+            if native_gap:
+                view["observedGap"] = True
             save(args.review, view)
     if mask is not None:
         mask[target] = 255

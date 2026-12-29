@@ -4,6 +4,16 @@
 
 [Open the walkthrough](GUIDE.md) · [Download the offline demo](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/PHerc0814.zip) · [See both gains and losses](results/auto.md)
 
+## Check a disputed trace
+
+[Compare two traces without downloading anything](TRIAL.md) or [start with your own mesh](REPAIR.md). Select one existing hole or point to a suspected layer jump in level-zero XYZ. Inspect consecutive CT planes, switch between the original and the new trace, adjust depths and keep the result on a separate copy.
+
+On an auto-grown PHerc0814 mesh, two original holes met the boundary requirements and three were skipped. Both candidates preserved every coordinate outside their respective holes. Neither has a reference inside. We would leave the 1,158-vertex gap open pending a wider inspection. [Fibers and matched XY views](results/natural.jpg) · [Smaller offline kit](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/gap_893.zip) · [Harder case](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/gap_1158.zip)
+
+The [irregular outline test](results/irregular.md) used the shape of the 893-vertex gap at 22 already tested locations. With a CT registration step, Lamina scored 98.47 versus 95.66 for Papyrus Fill CT. The mean advantage fell from 2.81 to 0.71 points after excluding PHerc1447. The two real gaps did not enter these scores.
+
+An [editor fix with before and after screenshots](results/column.md) restores the full column reslice. Replace older downloaded examples and recheck any manual decisions based on that view. We have tested local export and merge in Chromium. We have no independent annotation team results yet.
+
 ## Try one correction
 
 Unzip the demo, open `Lamina_PHerc0814.html` and select **3**. Follow the same layer from the gold rim in both sections. Click **Apply simulated marks** and compare the surface using **Original texture**. At site 3 the example moves seven voxels along the negative normal. Try clearing that site and putting it back. **Download tifxyz** exports the revised patch and an edit record. The [merge command](GUIDE.md#put-a-reviewed-patch-back-into-a-complete-surface) applies the record to the full starting surface.
