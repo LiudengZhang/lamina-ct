@@ -51,3 +51,30 @@ def suspect(gram, positions, moves):
         if discrepancy > best:
             best, flag = discrepancy, int(site)
     return flag
+
+
+def advice(gram, positions, moves):
+    """Return only an additional optional review site, or None.
+
+    Keep the original warning for larger disagreements. When exactly five
+    marks are present, offer a second look if a single discrepancy exceeds
+    seven voxels and leads the runner-up by at least three. No edits change.
+    """
+    if suspect(gram, positions, moves) is not None or len(positions) != 5:
+        return None
+    g = np.asarray(gram, dtype=float)
+    ids = np.asarray(positions)
+    values = np.asarray(moves, dtype=float)
+    order = np.argsort(ids)
+    ids, values = ids[order], values[order]
+    top, peak, runner = None, 0.0, 0.0
+    for site, actual in zip(ids, values, strict=True):
+        other = ids != site
+        keep = ids[other]
+        coef = np.linalg.solve(g[np.ix_(keep, keep)], values[other])
+        discrepancy = abs(actual - g[site, keep] @ coef)
+        if discrepancy > peak:
+            top, peak, runner = int(site), discrepancy, peak
+        elif discrepancy > runner:
+            runner = discrepancy
+    return top if peak > 7 and peak - runner >= 3 else None

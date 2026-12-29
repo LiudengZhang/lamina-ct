@@ -4,6 +4,14 @@
 
 [Open the walkthrough](GUIDE.md) · [Download the offline demo](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/PHerc0814.zip) · [See both gains and losses](results/auto.md)
 
+## Two checks before export
+
+**Before editing**, [open the 893-vertex PHerc0814 example](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/gap_893.zip). Choose **Surface → Inspect largest disagreement**. Compare the CT fit against the orange rim-only depth in two sections, then locate the point on the scanner slice. This [inspection shortcut](benchmark/PRIORITY.md) can miss a layer jump. Both original holes lack ground truth.
+
+[![Scan and surface evidence for a disagreement in the starting fit](results/disagreement.png)](REVIEW.md)
+
+**After editing**, compare the surface with and without a disputed mark. We displaced one simulated mark by eight voxels in 299 trials on 30 later patches. With the extra hint the editor identified the displaced mark in 194 trials, up from 146. Wrong-site prompts rose from five to six. Clearing a suggested mark sometimes worsened the mesh, so the editor leaves that choice to the reviewer. [Reproduce the simulated warnings and both versions of the surface](benchmark/ALERT.md)
+
 ## Check the effect of one mark
 
 The [offline editor](REVIEW.md) can now probe between marks, show a second trace with one disputed mark left out, and record optional local review time. A [full-sheet export](CHANNELS.md) can preserve an existing grid-aligned ink annotation. This does not establish whether the label remains correct after moving a vertex.
@@ -13,6 +21,8 @@ With five simulated marks and one deliberately displaced by 12 voxels, an option
 ## Keep a tear open
 
 The [offline editor](PARTIAL.md) now lets a reviewer exclude a doubtful area, inspect the changed trace on CT and merge only the retained geometry into a copy of the original sheet. The [official native converter](results/native.md) preserved float32 coordinates and left incomplete quads open in twelve small tests. The [weak signal prompt](results/support.md) caught two of five serious geometric failures in development. It has no authority to accept or reject a repair.
+
+[![PHerc1447 and PHerc1667, reference geometry and competing surface fits with matching XY sections](results/eight_hard.jpg)](results/eight.md)
 
 The [eight new trials](results/eight.md) use the larger gap outline at fresh locations on two previously sampled scrolls. Blend scored 97.83, Polish 97.77 and Papyrus Fill CT 94.77. An [experimental adjustment](GATE.md) added only 0.011 points over Polish. The standard defaults remain unchanged.
 

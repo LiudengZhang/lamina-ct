@@ -116,21 +116,18 @@ def save(path, data):
     data = dict(data, id=fingerprint(data))
     here = Path(__file__).resolve().parent
     source = (here / "review.html").read_text(encoding="utf8")
-    source = source.replace(
-        "/* PATCH_ZIP */", (here / "export.js").read_text(encoding="utf8")
-    )
-    source = source.replace(
-        "/* AXIAL */", (here / "axial.js").read_text(encoding="utf8")
-    )
-    source = source.replace(
-        "/* PARTIAL */", (here / "partial.js").read_text(encoding="utf8")
-    )
-    source = source.replace(
-        "/* OPPOSED */", (here / "opposed.js").read_text(encoding="utf8")
-    )
-    source = source.replace(
-        "/* INSPECTION */", (here / "inspection.js").read_text(encoding="utf8")
-    )
+    for marker, filename in (
+        ("PATCH_ZIP", "export"),
+        ("AXIAL", "axial"),
+        ("PARTIAL", "partial"),
+        ("OPPOSED", "opposed"),
+        ("ADVICE", "advice"),
+        ("FOCUS", "focus"),
+        ("INSPECTION", "inspection"),
+    ):
+        source = source.replace(
+            f"/* {marker} */", (here / f"{filename}.js").read_text(encoding="utf8")
+        )
     raw = json.dumps(data, ensure_ascii=True, separators=(",", ":")).replace(
         "<", "\\u003c"
     )

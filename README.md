@@ -24,6 +24,14 @@ Both gaps already existed in this PHerc0814 mesh. Neither has a reference inside
 
 [Is a trace wrong or hard to import? Share the first doubtful slice or blocker.](https://github.com/LiudengZhang/lamina-ct/issues/new?template=field-report.md) A rejection is useful. Please omit private material.
 
+## Where should I look first?
+
+In the [smaller PHerc0814 example](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/gap_893.zip), choose **Surface → Inspect largest disagreement**. The CT fit and the rim-only estimate diverge around row 141, column 1205. Inspect the orange projection against the green curve on both sections. **Locate on XY** takes you to the matching slice. [How the location is chosen and what it misses](benchmark/PRIORITY.md)
+
+![Two sections through a disagreement with the rim-only fit on PHerc0814](results/disagreement.png)
+
+After five marks, a blue hint may suggest rechecking one depth. **Compare without this mark** leaves the actual surface untouched. In 299 trials on 30 previously studied gaps, we displaced one simulated mark by eight voxels. Adding the hint raised correct localization from 146 to 194 trials and wrong-site prompts from five to six. In one case clearing the suggested mark would have increased bad vertices from 15 to 97. [All comparisons and the failed example](benchmark/ALERT.md)
+
 ## How much can a single bad mark change?
 
 We displaced one of five simulated marks by 12 voxels in either direction at 30 previously studied locations. The optional **Limit spread of opposing marks** setting reduced the mean fraction of newly bad vertices from **4.89% to 4.26%**. Across 287 eligible perturbations it helped 220 times, tied 64 times and hurt 3 times. Every trial still had errors. Keep checking the CT.

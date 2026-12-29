@@ -1,5 +1,7 @@
 # Reproduce the surface repairs
 
+Try [locating the largest disagreement](PRIORITY.md) before adjusting any depths. After marking, [check which point stands out](ALERT.md) and see what would happen if it were cleared.
+
 To replay five-point corrections, early stopping and single-mark errors on CPU, see [the offline review experiments](REVIEW.md).
 
 For other work see [eight new locations](../results/eight.md), [partial repairs](../PARTIAL.md), [native readback](../results/native.md) and [local Zarr reads](../results/read_cost.md).

@@ -11,9 +11,17 @@ Try the [893-vertex gap](https://raw.githubusercontent.com/LiudengZhang/lamina-c
 
 ![Read-only sections at the weak part of the larger PHerc0814 gap](results/probe.png)
 
+## Compare the starting fit with its rim
+
+Choose **Surface → Inspect largest disagreement**. The editor opens both curved sections at the strongest local difference between the starting proposal and a smooth continuation of the approved rim. An orange dashed line shows the rim-only depth projected onto the proposal normals. Toggle the line to see the CT underneath. The projection is drawn where it diverges from the current fit within the sampled range. Check the same winding in XY. A depth projection can hide sideways differences between the two meshes.
+
+[![Starting fit and the rim-depth projection on the smaller PHerc0814 gap](results/disagreement.png)](results/disagreement.png)
+
+This shortcut always refers to the starting proposal. It neither creates a sixth editable site nor identifies a layer jump. On seven later examples with geometric errors the suggested point was within five grid cells of one in only two cases. [Localization results and limitations](benchmark/PRIORITY.md)
+
 ## Resolve a disagreement between marks
 
-A warning means that one mark differs by more than eight voxels from a smooth prediction using the other marks. A genuine fold can do that too. Select **Compare without this mark** to see a dashed pink alternative in both curved sections. Green remains the current repair. The count tells you how many other retained vertices would move by over two voxels if you cleared that mark. It measures how much the surface depends on that mark. A strong effect alone does not indicate an error.
+An amber warning means that one mark differs by more than eight voxels from a smooth prediction using the other marks. After five marks a blue **Optional check** can also appear when the largest discrepancy is above seven voxels and exceeds the next by at least three. [The replay of these prompts](benchmark/ALERT.md) includes cases where clearing the suggested mark would have made the result worse. A genuine fold can do that too. Select **Compare without this mark** to see a dashed pink alternative in both curved sections. Green remains the current repair. The count tells you how many other retained vertices would move by over two voxels if you cleared that mark. It measures how much the surface depends on that mark. A strong effect alone does not indicate an error.
 
 To reproduce the example below, open the smaller gap, set site 1 to +12 voxels and pin sites 2–5 at zero. This deliberately exaggerated shift is for illustration only. The white dashed line is the original fit. Pink coincides with it in this example.
 

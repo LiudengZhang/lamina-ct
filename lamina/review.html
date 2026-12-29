@@ -24,6 +24,10 @@
 #probeText{margin-bottom:6px;overflow-wrap:anywhere}
 .probing #a,.probing #b{cursor:default}
 #timeLabel{font-size:13px;font-variant-numeric:tabular-nums}
+#peakNote{font-size:12px;background:#fff5e7;border-radius:5px;padding:7px 10px;margin:6px 0 8px;color:#704522}
+#peakNote label{display:block;font-weight:600}
+#peak{color:#67471e;border-color:#d3af7e}
+#conflict[data-kind="hint"]{color:#164e62!important;background:#e7f4fa!important}
 #timeToggle{color:#185b55}
 #timeBlock{margin:12px 0}
 </style>
@@ -61,7 +65,7 @@
 </div>
 <div id="surfacetab">
 <div class="bar"><h2>Surface texture</h2><div class="row"><label style="font-size:13px"><input type="checkbox" id="overlay" checked> Sites</label><button class="sm" id="compare" aria-pressed="false">Original texture</button></div></div>
-<div class="row" style="margin-bottom:9px"><button id="probe" class="sm" aria-pressed="false">Inspect a point</button><small>Read-only CT sections at any vertex</small></div>
+<div class="row" style="margin-bottom:9px"><button id="probe" class="sm" aria-pressed="false">Inspect a point</button><button class="sm" id="peak" title="See where the starting proposal differs most from a smooth continuation of the rim" hidden>Inspect largest disagreement</button></div>
 <label id="weakKey" hidden><input type="checkbox" id="weakLayer" checked> Orange · weak signal in starting fit</label>
 <canvas id="topview" aria-label="Texture along the proposed mesh. Number keys select sites."></canvas>
 <div class="key"><span class="line" style="--c:#e5af3b">Approved</span><span class="line" style="--c:#089d86">Current surface</span><span class="line" style="--c:#de5277">Selected site</span><span id="openKey" hidden>Left open</span></div>
@@ -92,6 +96,8 @@
 <div id="sites" class="row sites"></div>
 <div class="at" id="probeBox" role="status" hidden>
 <div id="probeText"></div>
+<div id="peakNote" hidden><label><input type="checkbox" id="rimLine" checked> Orange dashes · rim-only depth</label>
+<div id="rimText"></div></div>
 <div class="row"><button class="sm" id="probeXY">Locate on XY</button>
 <button class="sm" id="probeEnd">Back to marks</button></div></div>
 <div class="label">ALONG THE ROW <span>+18 to −18 voxels</span></div><canvas id="a" width="970" height="200" aria-label="Curved CT section along the selected row"></canvas>
@@ -198,6 +204,8 @@ function suspect(marks) {
 }
 /* PARTIAL */
 /* OPPOSED */
+/* ADVICE */
+/* FOCUS */
 // UI
 /* AXIAL */
 /* INSPECTION */
@@ -360,6 +368,14 @@ function probeLocation(){
   return probeIndex===null||!updated||!visible[probeIndex]?null:
     voxelAt(stack,data.zoom,updated.subarray(3*probeIndex,3*probeIndex+3));
 }
+const peakFocus=focusIndex(grid,rimOffsets,w);
+$('peak').hidden=peakFocus===null;
+$('peak').onclick=()=>{
+  if(peakFocus===null)return;
+  $('without').checked=false;$('rimLine').checked=true;
+  inspectPoint(peakFocus);
+};
+$('rimLine').onchange=redraw;
 function inspectPoint(i){
   if(!grid[i])return;
   timer.add('probes');probeIndex=i;original=false;
@@ -372,6 +388,15 @@ function endProbe(){
 function showProbe(){
   const active=mode==='inspect', i=probeIndex;
   $('probeBox').hidden=!active;
+  const atPeak=active&&i!==null&&i===peakFocus&&visible[i]&&!$('without').checked;
+  $('peakNote').hidden=!atPeak;
+  if(atPeak){
+    const displacement=rimOffsets[i];
+    $('rimText').textContent='Peak neighborhood in the starting fit. At this point the rim projection is '+
+      (displacement>0?'+':'')+displacement.toFixed(1)+' voxels from the white line. '+
+      (Math.abs(displacement)>18?'It falls outside this section. ':'')+
+      'Either trace can be wrong. Follow the fibers.';
+  }
   document.body.classList.toggle('probing',active);
   $('slider').disabled=$('hold').disabled=active||!visible[index(selected)];
   if(!active)return;
@@ -401,7 +426,7 @@ $('probeEnd').onclick=()=>{endProbe();redraw()};
 $('probeXY').onclick=()=>{
   const loc=probeLocation();
   if(!loc)return;
-  $('frames').value=loc[2];tab(true);
+  $('showNew').checked=true;$('frames').value=loc[2];tab(true);
 };
 function axial(){
   if(!stack||$('xybox').hidden)return;
@@ -509,15 +534,17 @@ function section(canvas,row){
     ctx.lineWidth=6;ctx.strokeStyle='#091622af';ctx.stroke();
     ctx.lineWidth=3;ctx.strokeStyle=grid[k]===1&&grid[l]===1?'#ffdc7b':'#54f8d7';ctx.stroke();
   }
-  if(comparison){
+  const reference=comparison||(!$('peakNote').hidden&&$('rimLine').checked?rimOffsets:null);
+  if(reference){
     ctx.save();ctx.beginPath();
     for(let i=1;i<len;i++){
       const l=cut(i-1),k=cut(i);
-      if(!visible[k]||!visible[l]||Math.max(Math.abs(field[k]-comparison[k]),Math.abs(field[l]-comparison[l]))<.25)continue;
-      ctx.moveTo(x(i-1),y(comparison[l]));ctx.lineTo(x(i),y(comparison[k]));
+      if(!visible[k]||!visible[l]||Math.max(Math.abs(field[k]-reference[k]),Math.abs(field[l]-reference[l]))<.25)continue;
+      if(Math.abs(reference[l])>18||Math.abs(reference[k])>18)continue;
+      ctx.moveTo(x(i-1),y(reference[l]));ctx.lineTo(x(i),y(reference[k]));
     }
     ctx.setLineDash([6,3]);ctx.lineWidth=5;ctx.strokeStyle='#14232b';ctx.stroke();
-    ctx.lineWidth=3;ctx.strokeStyle='#ff9dec';ctx.stroke();ctx.restore();
+    ctx.lineWidth=3;ctx.strokeStyle=comparison?'#ff9dec':'#ffae48';ctx.stroke();ctx.restore();
   }
   const tx=x(row?c:r),ty=y(field[pos]);
   ctx.strokeStyle=probeIndex===null?'#ff6596':'#79efff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tx,0);ctx.lineTo(tx,H);ctx.stroke();
@@ -549,14 +576,17 @@ function redraw(){
   const overflow=field.some(v=>Math.abs(v)>18);
   $('save').disabled=!updated||overflow;
   $('warn').textContent=!updated?'Patch exceeds the CT crop. Reduce your shifts.':overflow?'A shift exceeds the preview range. Reduce your shifts.':data.missing>=1?data.missing+'% of sampled CT values are zero. Check for missing signal before editing.':'';
-  cutStatus();showProbe();
-  const check=suspect(moves);
+  cutStatus();
+  const strong=suspect(moves),check=strong??advice(moves);
   if(flagged!==check)$('without').checked=false;
-  flagged=check;comparison=null;
+  flagged=check;comparison=null;showProbe();
   $('impact').hidden=!$('without').checked;
   $('conflict').style.display=check===null?'none':'block';
   if(check!==null){
-    $('reason').textContent='Site '+(check+1)+' differs by over 8 voxels from the standard prediction using the other marks. Check for a neighboring layer. A real bend can also trigger this warning.';
+    $('conflict').dataset.kind=strong===null?'hint':'warning';
+    $('reason').textContent=strong===null?
+      'Optional check · Site '+(check+1)+' differs from its predicted depth by more than 7 voxels. This is at least 3 more than at any other site. A fold could explain it.':
+      'Site '+(check+1)+' differs by over 8 voxels from the standard prediction using the other marks. Check for a neighboring layer. A real bend can also trigger this warning.';
     $('verify').onclick=()=>select(check);
     if($('without').checked){
       const copy=moves.slice();copy[check]=null;

@@ -69,7 +69,7 @@ Start with the five Guide responses at each of the **30 later locations**. Move 
 
 At ±12, the largest newly bad cluster fell from 209 to 152 vertices. The number of trials above 10% bad fell from three to zero. **Neither method had a single trial free of bad vertices at this offset.** The mean number of newly bad vertices fell on every gap but individual trials could deteriorate. On PHerc1667 irregular 02, moving site 3 by +12 increased the newly bad count from 33 to 45, and all bad from 52 to 70. The CSV uses zero-based site IDs.
 
-The 586 perturbations reuse 30 gaps. They are correlated and deliberately extreme. The measured differences describe the propagation of a given mistake. They cannot tell us how often a person makes one. The [previous stress study](../results/wrong_layer.md) also found warnings on legitimate marks. The editor lets the reviewer inspect a second trace and leaves the decision to them.
+The 586 perturbations reuse 30 gaps. They are correlated and deliberately extreme. The measured differences describe the propagation of a given mistake. They cannot tell us how often a person makes one. The [previous stress study](../results/wrong_layer.md) also found warnings on legitimate marks. The editor lets the reviewer inspect a second trace and leaves the decision to them. These counts describe the standard warning alone. See the [separate comparison with the additional hint](ALERT.md) for the current interface.
 
 ## Reproduce
 

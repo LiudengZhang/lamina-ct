@@ -18,7 +18,7 @@ def check(browser, kits, size, work, capture):
     )
     page.set_default_timeout(9000)
     errors = []
-    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("pageerror", lambda e: errors.append(e.stack or str(e)))
     page.on(
         "request",
         lambda r: (
@@ -94,6 +94,21 @@ def check(browser, kits, size, work, capture):
     assert note["marked_sites"] == 0 and note["left_open"] == 0
     assert not errors, errors
     assert pristine == download("save")
+    # A second probe for the greatest local disagreement uses the original fit.
+    click("peak")
+    rc = [141, 1205] if size == 893 else [475, 1346]
+    assert (
+        page.evaluate("coord(probeIndex).reverse().map((v,i)=>v+data.offset[i])") == rc
+    )
+    assert page.is_visible("#peakNote") and not page.is_enabled("#slider")
+    with_rim = page.evaluate("$('a').toDataURL()")
+    click("rimLine")
+    assert with_rim != page.evaluate("$('a').toDataURL()")
+    click("rimLine")
+    if capture and size == 893:
+        page.locator(".grid").screenshot(path=str(capture / "disagreement.png"))
+    assert download("save") == pristine
+    click("probeEnd")
     # Introduce a deliberate discrepancy. Inspecting an alternative must
     # leave the mark record and exported mesh completely unchanged.
     for i, value in enumerate((12, 0, 0, 0, 0)):
@@ -118,6 +133,20 @@ def check(browser, kits, size, work, capture):
     assert page.evaluate("flagged===null&&comparison===null&&!$('without').checked")
     click("undo")
     assert pinned == download("save") and not page.is_checked("#without")
+    click("site0")
+    page.locator("#slider").evaluate(
+        "el=>{el.value=7.5;el.dispatchEvent(new Event('input'))}"
+    )
+    assert page.evaluate("suspect(moves)===null&&flagged===0")
+    assert page.locator("#conflict").get_attribute("data-kind") == "hint"
+    assert "Optional check" in page.inner_text("#reason")
+    mild = download("save")
+    click("without")
+    assert download("save") == mild
+    click("undo")
+    assert page.locator("#conflict").get_attribute("data-kind") == "warning"
+    assert pinned == download("save")
+    assert not errors, errors
     page.set_viewport_size({"width": 375, "height": 840})
     click("probe")
     inspect(page.evaluate("stack.rc"))
