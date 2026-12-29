@@ -1,0 +1,4 @@
+-r requirements.txt
+requests>=2.31
+matplotlib>=3.8
+pytest>=8
