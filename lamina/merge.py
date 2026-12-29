@@ -8,6 +8,7 @@ from zipfile import BadZipFile, ZipFile
 
 import numpy as np
 
+from .channels import add_ink_option
 from .cli import _sheet, _write
 from .guidance import Plan
 from .panel import fingerprint
@@ -29,16 +30,27 @@ def load_marks(page, edits):
     # reject them instead of silently filling a region the reviewer omitted.
     partial = "open_indices" in review
     prefix = "partial-v1/" if partial else ""
+    # Also fail closed for experimental exports, including partial ones.
+    strategy = review.get("strategy", "standard")
+    if strategy not in ("standard", "opposed-v1"):
+        raise ValueError("Unknown correction strategy")
+    use_opposed = strategy == "opposed-v1"
+    if use_opposed:
+        if "rimOffsets" not in data:
+            raise ValueError("This panel lacks rim offsets for opposed marks")
+        prefix += "opposed-v1/"
     if review["panel_id"] != prefix + data["id"]:
         raise ValueError("This ZIP belongs to another panel")
     if partial and (
         type(review["open_indices"]) is not list or not review["open_indices"]
     ):
         raise ValueError("Invalid empty omission record")
-    return data, review["sites"], review.get("open_indices", [])
+    return data, review["sites"], review.get("open_indices", []), use_opposed
 
 
-def replay(xyz, meta, mask, data, marks, *, omitted=(), source=False):
+def replay(
+    xyz, meta, mask, data, marks, *, omitted=(), source=False, use_opposed=False
+):
     """Apply only the original marked displacements to the original targets."""
     r, c = data["offset"]
     h, w = data["h"], data["w"]
@@ -138,7 +150,15 @@ def replay(xyz, meta, mask, data, marks, *, omitted=(), source=False):
                 raise ValueError("Invalid depth step")
             ids.append(i)
             moves.append(v)
-    field = model.response(ids, moves)
+    if use_opposed:
+        from .opposed import response
+
+        offsets = array("rimOffsets", "<f8")
+        if np.any(offsets[~target] != 0):
+            raise ValueError("Rim offsets outside editable region")
+        field = response(model, ids, moves, offsets)
+    else:
+        field = model.response(ids, moves)
     if not np.isfinite(field).all() or np.max(np.abs(field)) > 18:
         raise ValueError("Correction exceeds the preview interval")
     update = base[keep] + model.normal[keep] * field[keep, None]
@@ -158,13 +178,22 @@ def replay(xyz, meta, mask, data, marks, *, omitted=(), source=False):
     return len(ids), int(keep.sum())
 
 
-def merge(base, page, edits, out, *, source=False):
+def merge(base, page, edits, out, *, source=False, keep_ink=False):
     if out.exists() or base.resolve() in out.resolve().parents:
         raise ValueError("Use a new folder outside the input sheet")
-    data, marks, omitted = load_marks(page, edits)
+    data, marks, omitted, use_opposed = load_marks(page, edits)
     xyz, meta, mask = _sheet(base)
-    pins, count = replay(xyz, meta, mask, data, marks, omitted=omitted, source=source)
-    _write(out, xyz, meta, mask)
+    pins, count = replay(
+        xyz,
+        meta,
+        mask,
+        data,
+        marks,
+        omitted=omitted,
+        source=source,
+        use_opposed=use_opposed,
+    )
+    _write(out, xyz, meta, mask, source=base, keep_ink=keep_ink)
     print(
         f"Wrote {out} with {pins} marked sites, {count} proposed vertices and {len(omitted)} left open"
     )
@@ -181,6 +210,7 @@ def main(argv=None):
     )
     for option in ("panel", "edits", "out"):
         parser.add_argument("--" + option, type=Path, required=True)
+    add_ink_option(parser, "--source or --base")
     args = parser.parse_args(argv)
     try:
         merge(
@@ -189,6 +219,7 @@ def main(argv=None):
             args.edits,
             args.out,
             source=args.source is not None,
+            keep_ink=args.keep_ink,
         )
     except (OSError, KeyError, BadZipFile, ValueError, TypeError, IndexError) as exc:
         parser.error(str(exc))

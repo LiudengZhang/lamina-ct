@@ -19,6 +19,13 @@
 #cutStatus{font-size:13px;font-weight:600;color:#115a56;overflow-wrap:anywhere;margin-top:9px}
 #weakKey{font-size:12px}#weakKey input{accent-color:#c5761b}
 #openKey:before{content:"";display:inline-block;width:18px;height:10px;background:repeating-linear-gradient(-45deg,#123340,#123340 4px,#b5d9e4 5px);margin-right:6px}
+#probe[aria-pressed=true]{color:white;background:#174d59}
+#probeBox{border-left:3px solid #359bad;font-size:13px}
+#probeText{margin-bottom:6px;overflow-wrap:anywhere}
+.probing #a,.probing #b{cursor:default}
+#timeLabel{font-size:13px;font-variant-numeric:tabular-nums}
+#timeToggle{color:#185b55}
+#timeBlock{margin:12px 0}
 </style>
 <header><b>Lamina</b><span>Local CT editor</span><span class="end">Offline</span></header>
 <main>
@@ -54,6 +61,7 @@
 </div>
 <div id="surfacetab">
 <div class="bar"><h2>Surface texture</h2><div class="row"><label style="font-size:13px"><input type="checkbox" id="overlay" checked> Sites</label><button class="sm" id="compare" aria-pressed="false">Original texture</button></div></div>
+<div class="row" style="margin-bottom:9px"><button id="probe" class="sm" aria-pressed="false">Inspect a point</button><small>Read-only CT sections at any vertex</small></div>
 <label id="weakKey" hidden><input type="checkbox" id="weakLayer" checked> Orange · weak signal in starting fit</label>
 <canvas id="topview" aria-label="Texture along the proposed mesh. Number keys select sites."></canvas>
 <div class="key"><span class="line" style="--c:#e5af3b">Approved</span><span class="line" style="--c:#089d86">Current surface</span><span class="line" style="--c:#de5277">Selected site</span><span id="openKey" hidden>Left open</span></div>
@@ -82,6 +90,10 @@
 <section class="card">
 <div class="bar"><h2>Depth along the normal</h2><span class="muted" id="count" aria-live="polite"></span></div>
 <div id="sites" class="row sites"></div>
+<div class="at" id="probeBox" role="status" hidden>
+<div id="probeText"></div>
+<div class="row"><button class="sm" id="probeXY">Locate on XY</button>
+<button class="sm" id="probeEnd">Back to marks</button></div></div>
 <div class="label">ALONG THE ROW <span>+18 to −18 voxels</span></div><canvas id="a" width="970" height="200" aria-label="Curved CT section along the selected row"></canvas>
 <div class="label">ALONG THE COLUMN <span>+18 to −18 voxels</span></div><canvas id="b" width="970" height="200" aria-label="Curved CT section along the selected column"></canvas>
 <div class="readout">
@@ -89,14 +101,25 @@
 <input id="slider" type="range" min="-16" max="16" step=".5" value="0" aria-label="Displacement in CT voxels">
 <div class="row"><span>−16</span><span class="end">0</span><span class="end">+16</span></div></div>
 <div class="at" id="conflict" role="status" style="display:none;color:#743408;background:#fff1d7">
-<span id="reason"></span> <button class="sm" id="verify">Inspect site</button>
+<div id="reason"></div>
+<button class="sm" id="verify">Inspect site</button>
+<label><input type="checkbox" id="without"> Compare without this mark</label>
+<div id="impact" hidden></div>
 </div>
 <div class="row control"><button id="hold">Pin at 0</button><button id="unset">Clear site</button><button id="undo">Undo</button><button id="next" class="end primary">Next site →</button></div>
-<p><small>The dashed line is the starting proposal before depth edits. Marks update the green curve immediately. A zero mark fixes the original depth. Clearing a site allows nearby corrections to move it again.</small></p>
+<div id="contrastMode" class="at" hidden>
+<label><input type="checkbox" id="opposed"> Limit spread of opposing marks · Experimental</label>
+<div id="opposedHint" class="muted" aria-live="polite"></div>
+</div>
+<p><small>The dashed white line is the starting proposal before depth edits. Marks update the green curve immediately. A zero mark fixes the original depth. Clearing a site allows nearby corrections to move it again.</small></p>
 </section>
 </div>
 <details class="card" id="assessment">
 <summary>Record a review locally</summary>
+<div class="row" id="timeBlock">
+<button id="timeToggle" class="sm">Start timer</button><b id="timeLabel">Optional · editor only</b>
+<small>Counts elapsed time and actions while running. Hiding this tab pauses the timer. Resume manually.</small>
+</div>
 <p>Did the proposal follow the same sheet? Record your assessment before merging. This note stays on your device and has no effect on the mesh.</p>
 <div class="row">
 <label>Decision <select id="decision">
@@ -118,7 +141,7 @@
 </select></label>
 <button class="sm end" id="noteSave" disabled>Download review note</button>
 </div>
-<p><small>The note includes the decision, reason, marked and open counts, slice and a patch ID. It excludes the CT, full surface and file paths. Nothing is submitted.</small></p>
+<p><small>The note includes the decision, reason, marked and open counts, slice and a patch ID. If you start the timer, it adds a snapshot of the timer and action counts. Pause before leaving this page for other work. It excludes the CT, full surface and file paths. Nothing is submitted.</small></p>
 </details>
 <div class="foot">Preview uses CT samples at the original surface normals. The row and column views are curved reslices, vertically enlarged. XY shows scanner slices. Use keys 1–5 to select a site and the slider's arrow keys for half-voxel steps. No network requests or uploads.<br>Vesuvius Challenge scans and derived textures · G. Angelotti et al., CT Scans of Herculaneum Papyri (2026) · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Inspect all proposed changes for layer jumps.</div>
 </main>
@@ -158,8 +181,9 @@ function corrected(field) {
   }
   return out;
 }
-function provenance(moves){
-  return {panel_id:data.id,source:data.title,level:data.level,origin_rc:data.offset,unit:'selected level voxels along proposal normals',sites:sites.map(([r,c],i)=>({row:r+data.offset[0],col:c+data.offset[1],shift:moves[i]})),license:'CC BY-NC 4.0 for Vesuvius Challenge data and derivatives'};
+function provenance(moves,useOpposed=false){
+  const strategy=useOpposed?{strategy:'opposed-v1'}:{};
+  return {...strategy,panel_id:(useOpposed?'opposed-v1/':'')+data.id,source:data.title,level:data.level,origin_rc:data.offset,unit:'selected level voxels along proposal normals',sites:sites.map(([r,c],i)=>({row:r+data.offset[0],col:c+data.offset[1],shift:moves[i]})),license:'CC BY-NC 4.0 for Vesuvius Challenge data and derivatives'};
 }
 function suspect(marks) {
   if(marks.filter(v=>v!==null).length<3)return null;
@@ -173,8 +197,10 @@ function suspect(marks) {
   return flag;
 }
 /* PARTIAL */
+/* OPPOSED */
 // UI
 /* AXIAL */
+/* INSPECTION */
 function sectionPixel(row,r,c,i,stride,step){
   // i already counts dense CT pixels. Only the fixed chart coordinate needs scaling.
   return row?r*step*stride+i:i*stride+c*step;
@@ -191,10 +217,39 @@ const excluded=new Uint8Array(total);
 let visible=grid, omitted=[], mode='pick', islandCount=0;
 const info=data.support, weak=info?.reason==='weak';
 const targetCount=grid.filter(x=>x===2).length;
+let probeIndex=null,flagged=null,comparison=null;
+$('without').onchange=()=>{
+  if($('without').checked&&flagged!==null){timer.add('comparisons');select(flagged)}
+  else redraw();
+};
+const timer=reviewClock(()=>performance.now());
+function updateTime(){
+  const t=timer.snapshot();
+  if(!t)return;
+  const seconds=Math.floor(t.elapsed_ms/1000);
+  $('timeLabel').textContent=Math.floor(seconds/60)+'m '+String(seconds%60).padStart(2,'0')+'s · '+(t.running?'running':'paused');
+  $('timeToggle').textContent=t.running?'Pause timer':'Resume timer';
+}
+let clockHandle;
+function pauseClock(){
+  timer.pause();clearInterval(clockHandle);updateTime();
+}
+$('timeToggle').onclick=()=>{
+  if(timer.running()){pauseClock();return}
+  timer.start();updateTime();clockHandle=setInterval(updateTime,500);
+  if(stack&&!$('xybox').hidden)timer.add('plane',Number($('frames').value));
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseClock()});
+window.addEventListener('pagehide',pauseClock);
 const paintModes=document.querySelectorAll('[data-mode]');
 
-function snapshot() {
-  undo.push([selected,moves.slice(),excluded.slice()]);
+$('contrastMode').hidden=!rimOffsets;
+$('opposed').disabled=!rimOffsets;
+$('opposed').onchange=()=>{
+  snapshot(!$('opposed').checked);timer.add('strategy_changes');original=false;redraw();
+};
+function snapshot(local=$('opposed').checked) {
+  undo.push([selected,moves.slice(),excluded.slice(),local]);
   if(undo.length>80)undo.shift();
 }
 function syncCut() {
@@ -208,15 +263,16 @@ function syncCut() {
 }
 function changeCut(indices,omit) {
   if(!partial || !indices.some(i=>grid[i]===2 && Boolean(excluded[i])!==omit))return;
-  snapshot();
+  snapshot();timer.add('region_actions');endProbe();
   for(const i of indices)if(grid[i]===2)excluded[i]=Number(omit);
   original=false;syncCut();redraw();
 }
 function paintMode(value) {
   mode=value;
+  $('probe').setAttribute('aria-pressed',String(mode==='inspect'));
   for(const b of paintModes)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
-  topCanvas.style.touchAction=mode==='pick'?'manipulation':'none';
-  $('paintHint').textContent=mode==='pick'?'Select a site or paint a part of the original gap to leave open.':
+  topCanvas.style.touchAction=mode==='cut'||mode==='restore'?'none':'manipulation';
+  $('paintHint').textContent=mode==='inspect'?'Click a vertex to inspect its CT sections without moving a mark.':mode==='pick'?'Select a site or paint a part of the original gap to leave open.':
     'Tap or drag inside the rim. Stripes stay open. Removing a site clears its mark. Undo restores it.';
 }
 function renderSupport() {
@@ -227,7 +283,10 @@ function renderSupport() {
     'Weak CT signal across '+info.largest+' of '+info.target+' vertices in one connected area of the starting fit. Check for a tear or a misplaced trace.';
   $('signalText').textContent=advice;
   $('inspectWeak').hidden=!weak;
-  $('inspectWeak').onclick=()=>{$('weakLayer').checked=true;tab(false)};
+  $('inspectWeak').onclick=()=>{
+    $('weakLayer').checked=true;tab(false);
+    if(info.focus)inspectPoint(info.focus[0]*w+info.focus[1]);
+  };
   $('weakKey').hidden=!weak;
   $('weakLayer').onchange=view;
 }
@@ -263,7 +322,7 @@ function brushSetup() {
   $('cutTools').hidden=false;
   $('cutStatus').hidden=false;
   $('openKey').hidden=false;
-  for(const b of paintModes)b.onclick=()=>paintMode(b.dataset.mode);
+  for(const b of paintModes)b.onclick=()=>{endProbe();paintMode(b.dataset.mode);redraw()};
   paintMode('pick');
   $('cutWeak').hidden=!weak;
   $('cutWeak').onclick=()=>changeCut(info.largest_component,true);
@@ -283,12 +342,12 @@ function brushSetup() {
     const changed=[];
     for(let i=0;i<total;i++)if(pending[i]!==excluded[i])changed.push(i);
     if(!changed.length)return;
-    if(!active.changed){snapshot();active.changed=true}
+    if(!active.changed){snapshot();timer.add('brush_strokes');active.changed=true}
     for(const i of changed)excluded[i]=pending[i];
     original=false;syncCut();redraw();
   };
   topCanvas.onpointerdown=e=>{
-    if(mode==='pick'||active||e.button!==0)return;
+    if((mode!=='cut'&&mode!=='restore')||active||e.button!==0)return;
     active={id:e.pointerId,changed:false};
     pending=excluded.slice();prev=null;
     topCanvas.setPointerCapture(e.pointerId);stroke(e);
@@ -297,6 +356,53 @@ function brushSetup() {
   topCanvas.onlostpointercapture=e=>{if(e.pointerId===active?.id){active=null;prev=null;pending=null}};
 }
 
+function probeLocation(){
+  return probeIndex===null||!updated||!visible[probeIndex]?null:
+    voxelAt(stack,data.zoom,updated.subarray(3*probeIndex,3*probeIndex+3));
+}
+function inspectPoint(i){
+  if(!grid[i])return;
+  timer.add('probes');probeIndex=i;original=false;
+  paintMode('inspect');redraw();
+}
+function endProbe(){
+  probeIndex=null;
+  if(mode==='inspect')paintMode('pick');
+}
+function showProbe(){
+  const active=mode==='inspect', i=probeIndex;
+  $('probeBox').hidden=!active;
+  document.body.classList.toggle('probing',active);
+  $('slider').disabled=$('hold').disabled=active||!visible[index(selected)];
+  if(!active)return;
+  $('unset').disabled=true;
+  const loc=probeLocation();
+  $('probeXY').disabled=!loc;
+  if(i===null){
+    $('probeText').textContent='Choose a vertex on Surface to inspect the two sections. Edits are disabled.';
+    return;
+  }
+  const [c,r]=coord(i);
+  const label='Row '+(data.offset[0]+r)+' / col '+(data.offset[1]+c);
+  const details=label+' · '+(!visible[i]?'Left open. No point to locate.':
+    !updated?'Preview outside the CT crop.':loc?'Nearest XY slice at z '+(stack.start[2]+loc[2])+' (L'+data.level+').':
+    'Outside the embedded XY stack. Check both curved sections or the full scan.');
+  $('probeText').textContent=details;
+  $('where').textContent=label+(updated&&visible[i]?' · L0 XYZ '+Array.from(updated.subarray(i*3,i*3+3),v=>v.toFixed(1)).join(', '):'');
+  $('status').textContent='Inspect only';
+  $('depth').textContent=visible[i]?field[i].toFixed(2)+' vox':'Left open';
+  $('slider').value=clamp(field[i],-16,16);
+}
+$('probe').onclick=()=>{
+  if(mode==='inspect')endProbe();else {paintMode('inspect');original=false}
+  redraw();
+};
+$('probeEnd').onclick=()=>{endProbe();redraw()};
+$('probeXY').onclick=()=>{
+  const loc=probeLocation();
+  if(!loc)return;
+  $('frames').value=loc[2];tab(true);
+};
 function axial(){
   if(!stack||$('xybox').hidden)return;
   const channels=[];
@@ -308,6 +414,12 @@ function axial(){
   $('xyinfo').textContent='L0  z '+(z*data.zoom+(data.zoom-1)/2)+'  ·  '+(j+1)+' / '+stack.size[2]+' slices';
   $('prevZ').disabled=j===0;$('nextZ').disabled=j===stack.size[2]-1;
   paintPlane($('xycanvas'),stack,voxels,j,channels,grid,w,h,data.zoom,$('showRim').checked);
+  timer.add('plane',j);
+  const loc=probeLocation();
+  if(loc&&loc[2]===j&&$('showNew').checked){
+    locator($('xycanvas').getContext('2d'),(loc[0]+.5)*4,(loc[1]+.5)*4);
+    $('xyinfo').textContent+=' · Cyan ring at probe XY on nearest slice';
+  }
   $('xyinfo').textContent+=omitted.length?' · Open vertices hidden on green trace':'';
 }
 function tab(xy){
@@ -358,7 +470,12 @@ function view(){
   const ctx=topCanvas.getContext('2d'), dx=original?blank:field;
   grey(ctx,stride,rows,(i,j)=>sample(j*stride+i,interp(i/step,j/step,dx)));
   shade(ctx);
-  if(!$('overlay').checked)return;
+  function probeRing(){
+    if(probeIndex===null)return;
+    const [c,r]=coord(probeIndex);
+    locator(ctx,c*step*2+1,r*step*2+1);
+  }
+  if(!$('overlay').checked){probeRing();return}
   ctx.strokeStyle='#ffd675';ctx.lineWidth=2;
   for(let i=0;i<total;i++)if(grid[i]===2){
     const [c,r]=coord(i);
@@ -375,10 +492,12 @@ function view(){
     ctx.strokeStyle='white';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,rad,0,2*Math.PI);ctx.fill();ctx.stroke();
     ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+rad*1.3+'px system-ui';ctx.fillText(String(i+1),x,y);
   });
+  probeRing();
 }
 function section(canvas,row){
   const ctx=canvas.getContext('2d'), W=canvas.width,H=canvas.height;
-  const [r,c]=sites[selected],n=row?stride:rows,len=row?w:h;
+  const pos=probeIndex??index(selected);
+  const [c,r]=coord(pos),n=row?stride:rows,len=row?w:h;
   const y=d=>(18-d)*H/36, x=(i)=>i*W/(len-1);
   const cut=i=>row?r*w+i:i*w+c;
   grey(ctx,n,73,(i,j)=>sample(sectionPixel(row,r,c,i,stride,step),18-j/2),true);
@@ -390,13 +509,29 @@ function section(canvas,row){
     ctx.lineWidth=6;ctx.strokeStyle='#091622af';ctx.stroke();
     ctx.lineWidth=3;ctx.strokeStyle=grid[k]===1&&grid[l]===1?'#ffdc7b':'#54f8d7';ctx.stroke();
   }
-  const tx=x(row?c:r),ty=y(field[index(selected)]);
-  ctx.strokeStyle='#ff6596';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tx,0);ctx.lineTo(tx,H);ctx.stroke();
-  if(!visible[index(selected)])return;
+  if(comparison){
+    ctx.save();ctx.beginPath();
+    for(let i=1;i<len;i++){
+      const l=cut(i-1),k=cut(i);
+      if(!visible[k]||!visible[l]||Math.max(Math.abs(field[k]-comparison[k]),Math.abs(field[l]-comparison[l]))<.25)continue;
+      ctx.moveTo(x(i-1),y(comparison[l]));ctx.lineTo(x(i),y(comparison[k]));
+    }
+    ctx.setLineDash([6,3]);ctx.lineWidth=5;ctx.strokeStyle='#14232b';ctx.stroke();
+    ctx.lineWidth=3;ctx.strokeStyle='#ff9dec';ctx.stroke();ctx.restore();
+  }
+  const tx=x(row?c:r),ty=y(field[pos]);
+  ctx.strokeStyle=probeIndex===null?'#ff6596':'#79efff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tx,0);ctx.lineTo(tx,H);ctx.stroke();
+  if(!visible[pos])return;
+  if(probeIndex!==null){locator(ctx,tx,ty);return}
   ctx.beginPath();ctx.arc(tx,ty,7,0,Math.PI*2);ctx.fillStyle='#ca2957';ctx.fill();ctx.strokeStyle='#fff';ctx.stroke();
 }
 function redraw(){
-  field=response(moves);updated=corrected(field);
+  const local=$('opposed').checked;
+  field=local?opposedResponse(moves):response(moves);updated=corrected(field);
+  const mixed=moves.some(v=>v>0)&&moves.some(v=>v<0);
+  $('opposedHint').textContent=!mixed?'Same result until marks move in both directions.':
+    local?'Local correction active. Pins stay fixed. Check slices for new errors.':
+          'Standard correction active. Toggle to compare using the same pins.';
   sites.forEach((_,i)=>{
     const s=$('site'+i);
     s.className=(selected===i?'current ':'')+(moves[i]!==null?'set':'');
@@ -414,19 +549,36 @@ function redraw(){
   const overflow=field.some(v=>Math.abs(v)>18);
   $('save').disabled=!updated||overflow;
   $('warn').textContent=!updated?'Patch exceeds the CT crop. Reduce your shifts.':overflow?'A shift exceeds the preview range. Reduce your shifts.':data.missing>=1?data.missing+'% of sampled CT values are zero. Check for missing signal before editing.':'';
-  cutStatus();
+  cutStatus();showProbe();
   const check=suspect(moves);
+  if(flagged!==check)$('without').checked=false;
+  flagged=check;comparison=null;
+  $('impact').hidden=!$('without').checked;
   $('conflict').style.display=check===null?'none':'block';
   if(check!==null){
-    $('reason').textContent='Site '+(check+1)+' differs by over 8 voxels from the other marks’ prediction. Check for a neighboring layer. A real bend can also trigger this warning.';
+    $('reason').textContent='Site '+(check+1)+' differs by over 8 voxels from the standard prediction using the other marks. Check for a neighboring layer. A real bend can also trigger this warning.';
     $('verify').onclick=()=>select(check);
+    if($('without').checked){
+      const copy=moves.slice();copy[check]=null;
+      const trial=local?opposedResponse(copy):response(copy);
+      if(trial.some(v=>Math.abs(v)>18)||!corrected(trial)){
+        $('impact').textContent='Comparison outside the preview. Marks unchanged.';
+      }else{
+        comparison=trial;
+        let count=0;
+        for(let k=0;k<total;k++)if(visible[k]===2&&k!==index(check)&&Math.abs(trial[k]-field[k])>2)count++;
+        $('impact').textContent='Dashed pink shows the two sections without site '+(check+1)+
+          '. '+count+' other retained vertices would move by more than 2 voxels. Green is still the export.';
+      }
+    }
   }
   $('compare').textContent=original?'Edited texture':(stack?.prior?'Before marks':'Original texture');
   $('compare').setAttribute('aria-pressed',String(original));if($('xybox').hidden)view();else axial();section($('a'),true);section($('b'),false);
 }
-function select(i){selected=i;redraw()}
+function select(i){endProbe();selected=i;redraw()}
 function change(v){
-  if(!visible[index(selected)]||v===moves[selected])return;
+  if(mode==='inspect'||!visible[index(selected)]||v===moves[selected])return;
+  timer.add('depth_changes');timer.add('site',selected);
   snapshot();moves[selected]=v;original=false;redraw();
 }
 sites.forEach((p,i)=>{const el=document.createElement('button');el.id='site'+i;el.textContent=String(i+1);el.onclick=()=>select(i);$('sites').appendChild(el)});
@@ -437,31 +589,37 @@ $('compare').onclick=()=>{original=!original;redraw()};
 $('next').onclick=()=>select((selected+1)%count);
 $('hold').onclick=()=>change(0);
 $('unset').onclick=()=>change(null);
-$('undo').onclick=()=>{if(!undo.length)return;const [i,v,mask]=undo.pop();moves.splice(0,count,...v);excluded.set(mask);syncCut();original=false;select(i)};
+$('undo').onclick=()=>{if(!undo.length)return;timer.add('undo');const [i,v,mask,local]=undo.pop();$('opposed').checked=local;moves.splice(0,count,...v);excluded.set(mask);syncCut();original=false;select(i)};
 if(data.demo){
   $('demo').style.display='flex';
   $('example').textContent=' · '+data.demo.note;
   const restore=marks=>{
-    snapshot();
+    timer.add('simulated_actions');endProbe();snapshot();
     moves.splice(0,count,...marks);original=false;redraw();
   };
   $('reveal').onclick=()=>restore(data.demo.moves);
   $('reset').onclick=()=>restore(Array(count).fill(null));
 }
 topCanvas.onclick=e=>{
-  if(mode!=='pick')return;
+  if(mode!=='pick'&&mode!=='inspect')return;
   const pt=gridPoint(e.clientX,e.clientY,topCanvas.getBoundingClientRect(),stride,rows,step);
   if(!pt)return;
+  if(mode==='inspect'){
+    const [r,c]=pt.map(Math.round);
+    if(r>=0&&r<h&&c>=0&&c<w&&grid[r*w+c])inspectPoint(r*w+c);
+    else $('probeText').textContent='Outside the sampled grid. The previous position is unchanged.';
+    return;
+  }
   const dst=sites.map(([r,c],i)=>visible[index(i)]?Math.hypot(pt[1]-c,pt[0]-r):Infinity);
   if(!Number.isFinite(Math.min(...dst)))return;
   select(dst.indexOf(Math.min(...dst)));
 };
-document.addEventListener('keydown',e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-5]$/.test(e.key))select(Number(e.key)-1)});
+document.addEventListener('keydown',e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!['INPUT','SELECT'].includes(e.target.tagName)&&/^[1-5]$/.test(e.key))select(Number(e.key)-1)});
 $('save').onclick=()=>{
   if(!updated||$('save').disabled)return;
-  const bytes=patchZip(omitFromMesh(updated,omitted),h,w,data.scale,recordOmissions(provenance(moves),omitted));
+  const bytes=patchZip(omitFromMesh(updated,omitted),h,w,data.scale,recordOmissions(provenance(moves,$('opposed').checked),omitted));
   const url=URL.createObjectURL(new Blob([bytes],{type:'application/zip'}));
-  const a=document.createElement('a');a.href=url;a.download='Lamina_patch.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+  const a=document.createElement('a');a.href=url;a.download='Lamina_patch.zip';a.click();timer.add('patch_download_requests');setTimeout(()=>URL.revokeObjectURL(url),30000)
 };
 renderSupport();brushSetup();redraw();
 if(stack?.prior||data.observedGap)tab(true);
@@ -472,6 +630,8 @@ $('noteSave').onclick=()=>{
   const note={patch:data.id,decision,left_open:omitted.length,reason:$('reasonCode').value,
     marked_sites:moves.filter(n=>n!==null).length,
     level:data.level,xy_z:stack?stack.start[2]+Number($('frames').value):null};
+  if($('opposed').checked)note.strategy='opposed-v1';
+  if(timer.snapshot())note.timing=timer.snapshot();
   const url=URL.createObjectURL(new Blob([JSON.stringify(note,null,2)+'\n'],{type:'application/json'}));
   const a=document.createElement('a');a.href=url;a.download='Lamina_review.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
 };

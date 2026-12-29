@@ -4,6 +4,12 @@
 
 [Open the walkthrough](GUIDE.md) · [Download the offline demo](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/PHerc0814.zip) · [See both gains and losses](results/auto.md)
 
+## Check the effect of one mark
+
+The [offline editor](REVIEW.md) can now probe between marks, show a second trace with one disputed mark left out, and record optional local review time. A [full-sheet export](CHANNELS.md) can preserve an existing grid-aligned ink annotation. This does not establish whether the label remains correct after moving a vertex.
+
+With five simulated marks and one deliberately displaced by 12 voxels, an optional correction reduced the fraction of newly bad vertices from 4.89% to 4.26% on average across 30 gaps. All 287 eligible trials retained some errors. [Recompute all cases and inspect the exceptions](benchmark/REVIEW.md). Human time savings are unmeasured.
+
 ## Keep a tear open
 
 The [offline editor](PARTIAL.md) now lets a reviewer exclude a doubtful area, inspect the changed trace on CT and merge only the retained geometry into a copy of the original sheet. The [official native converter](results/native.md) preserved float32 coordinates and left incomplete quads open in twelve small tests. The [weak signal prompt](results/support.md) caught two of five serious geometric failures in development. It has no authority to accept or reject a repair.

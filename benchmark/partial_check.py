@@ -133,6 +133,32 @@ def check(browser, root, work, size):
         np.testing.assert_array_equal(cli._sheet(dest)[0], original)
     click("undo")
     assert remaining() == left
+    # Keep the omissions. Compare both strategies on the same two marks.
+    ids = page.evaluate("sites.map((_,i)=>i).filter(i=>visible[index(i)]===2)")
+    for i, value in zip(ids[:2], [-4, 5], strict=True):
+        click(f"site{i}")
+        page.locator("#slider").evaluate(
+            "(el,v)=>{el.value=v;el.dispatchEvent(new Event('input'))}", value
+        )
+    standard = page.evaluate("Array.from(field)")
+    click("opposed")
+    assert "Local correction active" in page.inner_text("#opposedHint")
+    assert (
+        np.max(np.abs(np.array(standard) - page.evaluate("Array.from(field)"))) > 0.01
+    )
+    mixed = work / f"mixed_{size}.zip"
+    note, patch = exported(page, mixed)
+    assert note["panel_id"].startswith("partial-v1/opposed-v1/")
+    assert note["open_indices"] == review["open_indices"]
+    with TemporaryDirectory() as tmp:
+        dest = Path(tmp) / "opposed.tifxyz"
+        merge.merge(src, html, mixed, dest, source=True)
+        xyz = cli._sheet(dest)[0]
+        np.testing.assert_array_equal(xyz[~target], original[~target])
+        np.testing.assert_array_equal(xyz[r : r + h, c : c + w], patch)
+    click("undo")
+    assert not page.is_checked("#opposed")
+    assert page.evaluate("Array.from(field)") == standard
     click("clearCuts")
     assert remaining() == 0 and not errors, errors
     page.set_viewport_size({"width": 390, "height": 844})

@@ -14,6 +14,7 @@ import zarr
 from PIL import Image
 from scipy import ndimage
 
+from .channels import add_ink_option, check_ink, export_channels
 from .flow import trace
 from .window import Window
 
@@ -83,7 +84,7 @@ def _check_xyz(points, origin, shape, label):
         )
 
 
-def _write(path, xyz, meta, mask):
+def _write(path, xyz, meta, mask, *, source=None, keep_ink=False):
     # Match native tifxyz readers when computing the bounds of the saved mesh.
     # Selection of trusted solver inputs remains a separate, stricter check.
     valid = (
@@ -107,6 +108,7 @@ def _write(path, xyz, meta, mask):
             tifffile.imwrite(path / f"{axis}.tif", xyz[..., i], metadata=None)
         if mask is not None:
             tifffile.imwrite(path / "mask.tif", mask, metadata=None)
+        export_channels(source, path, xyz.shape[:2], meta, keep_ink)
         (path / "meta.json").write_text(
             json.dumps(meta, indent=2, allow_nan=False) + "\n"
         )
@@ -116,6 +118,11 @@ def _write(path, xyz, meta, mask):
 
 
 def run(args):
+    keep_ink = getattr(args, "keep_ink", False)
+    if keep_ink and not args.out:
+        raise ValueError(
+            "--keep-ink requires --out. For review only, use it at merge time."
+        )
     if args.existing:
         if not args.review or args.out or args.adaptive or args.polish or args.pins:
             raise ValueError(
@@ -142,6 +149,9 @@ def run(args):
             "--out must be a new directory outside the input mesh and volume"
         )
     xyz, meta, mask = _sheet(args.sheet)
+    if keep_ink:
+        # Fail before tracing and before saving a review panel.
+        check_ink(args.sheet / "ink.tif", xyz.shape[:2])
     known = _read_region(args.known, xyz.shape[:2])
     target = _read_region(args.solve, xyz.shape[:2])
     if not known.any() or not target.any() or (known & target).any():
@@ -259,7 +269,7 @@ def run(args):
                 return
     if mask is not None:
         mask[target] = 255
-    _write(out, xyz, meta, mask)
+    _write(out, xyz, meta, mask, source=args.sheet, keep_ink=keep_ink)
     print(
         f"Wrote {out} ({int(solve.sum())} traced, {int((target & known).sum())} pinned)"
     )
@@ -306,6 +316,7 @@ def main(argv=None):
     )
     parser.add_argument("--title", help="Display label for the standalone editor")
     parser.add_argument("--out", type=Path, help="New output tifxyz directory")
+    add_ink_option(parser)
     parser.add_argument(
         "--polish",
         action="store_true",

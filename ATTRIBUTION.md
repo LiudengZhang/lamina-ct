@@ -41,6 +41,8 @@ The release does not distribute full CT volumes, M7 arrays or trained model weig
 
 - The [paired repair data](examples/paired.zip) contain 22 cropped and masked reference surfaces, normals and two sets of predictions in tifxyz format. These derivatives retain CC BY-NC 4.0. The archive includes credits, source paths and the ATLAS collection license. [Region manifest](benchmark/region_manifest.json)
 
+The [57-case archive](examples/review57.npz) contains cropped XYZ proposals and withheld target coordinates from the two scans and ATLAS collection credited above. It includes a chart manifest, source paths, transformation notes, data credits and the ATLAS MIT notice. Derived geometry retains CC BY-NC 4.0. The [simulated reviews](benchmark/REVIEW.md) also use the 22 paired and eight irregular cases described here. No human annotations were collected for these simulations.
+
 ## PHerc0814 field examples
 
 G. Angelotti et al., *Vesuvius Challenge – CT Scans of Herculaneum Papyri*, 2026. [Dataset and citation](https://scrollprize.org/data#how-to-cite) · [Auto-grown mesh metadata](https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0814/segments/20250929040153-auto_grown_20250929040153260/mesh/20250929040153-on-20260309142202-2.399um.tifxyz/meta.json) · [Registered level-two CT](https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc0814/volumes/20260309142202-2.399um-0.2m-78keV-masked.zarr/2/.zarray)

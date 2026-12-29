@@ -1,6 +1,8 @@
 # Reproduce the surface repairs
 
-For the latest work see [eight new locations](../results/eight.md), [partial repairs](../PARTIAL.md), [native readback](../results/native.md) and [local Zarr reads](../results/read_cost.md).
+To replay five-point corrections, early stopping and single-mark errors on CPU, see [the offline review experiments](REVIEW.md).
+
+For other work see [eight new locations](../results/eight.md), [partial repairs](../PARTIAL.md), [native readback](../results/native.md) and [local Zarr reads](../results/read_cost.md).
 
 To inspect existing gaps in PHerc0814 see the [two cases and rebuild commands](../TRIAL.md#locate-and-reproduce). To test the smaller outline against known coordinates see the [irregular comparison](../results/irregular.md).
 

@@ -1,6 +1,6 @@
 # Lamina · Repair small gaps in papyrus surfaces
 
-**Repair a sheet without bridging a suspected tear.** [Try the offline editor](PARTIAL.md) or [compare traces on three adjacent CT slices](TRIAL.md) directly on GitHub.
+**Check a disputed layer, correct the surface and leave a suspected tear open.** [Try the offline editor](REVIEW.md) or [compare three adjacent CT slices](TRIAL.md) directly on GitHub.
 
 Lamina retraces a suspected layer jump or proposes a surface inside a small hole. Start from a **tifxyz** mesh and local **Zarr** CT. Check the proposal against the original surface, adjust up to five depths and export a new mesh. The solver runs on CPU and the editor works offline. Coordinates outside the selected region stay fixed.
 
@@ -10,7 +10,9 @@ Extract either ZIP and open the HTML in a desktop browser. Turn **Proposal** off
 
 ![PHerc0814 input gaps, rim interpolation, Lamina CT surfaces and corresponding XY placements](results/natural.jpg)
 
-In **Surface**, choose **Leave open** and paint over a doubtful area. Stripes mark excluded vertices. Recheck the green trace on **XY slices**. The [walkthrough](PARTIAL.md) shows how to export the remaining geometry and merge it into a copy of the original unfilled sheet.
+In **Surface**, choose [**Inspect a point**](REVIEW.md) to see two CT sections anywhere on the grid. If a mark disagrees with its neighbors, **Compare without this mark** shows how the sheet would change before you edit it. A [registered ink annotation](CHANNELS.md) can travel with the full-size mesh.
+
+Choose **Leave open** and paint over a doubtful area. Stripes mark excluded vertices. Recheck the green trace on **XY slices**. The [walkthrough](PARTIAL.md) shows how to export the remaining geometry and merge it into a copy of the original unfilled sheet.
 
 | Weak CT signal in the starting fit | Explicitly left open | The edited trace in XY |
 |---|---|---|
@@ -21,6 +23,20 @@ The [signal hint](results/support.md) marks where to look. It missed three of fi
 Both gaps already existed in this PHerc0814 mesh. Neither has a reference inside the hole. **We would leave the upper gap open** until the sheet can be followed through the dark region near z 3174. The two cases are for inspection. The fixed rim appears in gold, the geometry-only trace in pink and the CT proposal in green.
 
 [Is a trace wrong or hard to import? Share the first doubtful slice or blocker.](https://github.com/LiudengZhang/lamina-ct/issues/new?template=field-report.md) A rejection is useful. Please omit private material.
+
+## How much can a single bad mark change?
+
+We displaced one of five simulated marks by 12 voxels in either direction at 30 previously studied locations. The optional **Limit spread of opposing marks** setting reduced the mean fraction of newly bad vertices from **4.89% to 4.26%**. Across 287 eligible perturbations it helped 220 times, tied 64 times and hurt 3 times. Every trial still had errors. Keep checking the CT.
+
+| Question | Result from simulated marks |
+|---|---|
+| Do five depth checks help? | 57 of 87 gaps met the geometric threshold everywhere before corrections and 75 did afterward. The five sites are excluded from scoring. |
+| Can we ask for fewer marks? | A simulated stop rule used 359 instead of 435 requests. With one voxel of noise, one previously clear gap crossed the error threshold. The rule stays out of the editor. |
+| Can I trust the new setting by default? | Two gaps on PHerc1447 explain 200 of 209 fewer newly bad vertices in development. On the later 30 clean cases neither method had any bad vertices. The setting stays optional. |
+
+The error threshold includes missed matches and normal errors of at least 61.1 µm. These are comparisons with published surfaces. We have no measured human time savings. [Protocol, failures and per-case data](benchmark/REVIEW.md) · [Editor walkthrough](REVIEW.md)
+
+With [runtime dependencies](requirements.txt) installed, run `python -m benchmark.replay_review --stress` to recompute the 87 reviews and 586 perturbations offline from bundled meshes. No CT download or GPU is needed.
 
 ## Eight fresh locations on two scrolls
 

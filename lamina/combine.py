@@ -8,6 +8,7 @@ from scipy.ndimage import find_objects, label
 
 from lamina.blend import blend
 
+from .channels import add_ink_option
 from .cli import _read_region, _sheet, _write
 from .gate import gate
 
@@ -55,12 +56,20 @@ def run(args):
     if not np.isfinite(update).all() or (update[:, 2] <= 0).any():
         raise ValueError("Invalid combined coordinates")
     a[s] = update
-    _write(out, a, ameta, amask)
+    _write(
+        out,
+        a,
+        ameta,
+        amask,
+        source=inputs[0],
+        keep_ink=getattr(args, "keep_ink", False),
+    )
     print(f"Wrote {out} with {int(s.sum())} combined vertices")
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
+    add_ink_option(parser, "--adaptive only")
     for name, text in (
         ("adaptive", "Adaptive proposal, complete tifxyz"),
         ("known", "Binary approved collar PNG"),

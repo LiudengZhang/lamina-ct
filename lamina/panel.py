@@ -11,6 +11,7 @@ from scipy import ndimage as nd
 from .axial import stack
 from .flow import sample
 from .guidance import plan
+from .opposed import rim_offsets
 from .support import from_profiles
 
 
@@ -94,6 +95,7 @@ def package(
         "scale": list(scale),
         "zoom": factor,
         "kernel": b64(whole.columns[window], "<f8"),
+        "rimOffsets": b64(rim_offsets(whole, mesh, known, target)[window], "<f8"),
         "texture": b64(texture, "u1"),
         "low": (np.asarray(origin) * factor + off).tolist(),
         "high": (
@@ -122,6 +124,12 @@ def save(path, data):
     )
     source = source.replace(
         "/* PARTIAL */", (here / "partial.js").read_text(encoding="utf8")
+    )
+    source = source.replace(
+        "/* OPPOSED */", (here / "opposed.js").read_text(encoding="utf8")
+    )
+    source = source.replace(
+        "/* INSPECTION */", (here / "inspection.js").read_text(encoding="utf8")
     )
     raw = json.dumps(data, ensure_ascii=True, separators=(",", ":")).replace(
         "<", "\\u003c"

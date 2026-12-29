@@ -34,9 +34,9 @@ For 893, A uses only boundary geometry and B is the Adaptive CT fit. For 1158, A
 ## Try an edit without installing anything
 
 1. Extract one ZIP and open the HTML locally in a desktop browser. In **XY slices**, hide **Proposal** and **Rim only**. Toggle **Fixed** off to see the CT alone. Move through the stack, then show each proposal separately. The XY view stays near the largest disagreement between fits when you select a site. It covers only a small part of the volume.
-2. Switch to **Surface** and inspect both crossing sections. Select a site from 1 to 5 and move its depth with the slider arrows in half-voxel increments. Check the other section, the fiber texture and the XY view again. **Undo** reverses a change.
+2. Switch to **Surface** and use [Inspect a point](REVIEW.md) to check both sections. Use **Locate on XY** where available. Select a site from 1 to 5 and move its depth with the slider arrows in half-voxel increments. Check the other section, the fiber texture and the XY view again. **Undo** reverses a change.
 3. If a section looks unsupported, follow the [partial repair walkthrough](PARTIAL.md). The orange overlay describes the starting fit. Leaving part of the patch open is a manual choice and the striped regions stay open after export.
-4. **Record a review locally** saves an optional note with a decision, reason, patch ID, slice and mark count. The note does not apply edits or upload anything. Closing the page discards unsaved changes. For a possible tear or layer jump, keep the original.
+4. **Record a review locally** saves an optional note with a decision, reason, patch ID, slice and mark count. The [optional timer](REVIEW.md#measure-review-cost-locally) records editor time only. The note does not apply edits or upload anything. Closing the page discards unsaved changes. For a possible tear or layer jump, keep the original.
 5. **Download tifxyz** exports a local edited proposal and the marks. The two folders in the original kit are inspection crops in the global level-zero XYZ frame. Use a scratch copy of the matching volume in VC3D to check registration and follow the sheet outside the small stack. Neither crop is a full mesh for merging.
 
 ## Use it on a real job

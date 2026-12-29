@@ -1,0 +1,610 @@
+case,panel,method,requests,depths_vox,scored,score,missing,bad,corrected,added,largest_bad,largest_added
+pherc1447_w062__hole40_00,freshA,Adaptive,0,,1595,98.13913,0,0,0,0,0,0
+pherc1447_w062__hole40_00,freshA,Guide1,1,-2,1595,98.46849,0,0,0,0,0,0
+pherc1447_w062__hole40_00,freshA,Guide3,3,-2 -2 0,1595,98.49787,0,0,0,0,0,0
+pherc1447_w062__hole40_00,freshA,Guide5,5,-2 -2 0 -4.5 2,1595,97.85452,0,0,0,0,0,0
+pherc1447_w062__hole40_00,freshA,Jitter1,1,-3,1595,97.86076,0,0,0,0,0,0
+pherc1447_w062__hole40_00,freshA,Jitter3,3,-3 -3 1,1595,98.05237,0,0,0,0,0,0
+pherc1447_w062__hole40_00,freshA,Jitter5,5,-3 -3 1 -5.5 1,1595,95.9527,0,0,0,0,0,0
+pherc1447_w062__hole40_01,freshA,Adaptive,0,,1595,98.73955,0,0,0,0,0,0
+pherc1447_w062__hole40_01,freshA,Guide1,1,-1.5,1595,99.31769,0,0,0,0,0,0
+pherc1447_w062__hole40_01,freshA,Guide3,3,-1.5 -1 -1.5,1595,99.46219,0,0,0,0,0,0
+pherc1447_w062__hole40_01,freshA,Guide5,5,-1.5 -1 -1.5 0.5 -0.5,1595,99.50558,0,0,0,0,0,0
+pherc1447_w062__hole40_01,freshA,Jitter1,1,-2.5,1595,99.41432,0,0,0,0,0,0
+pherc1447_w062__hole40_01,freshA,Jitter3,3,-2.5 0 -2.5,1595,99.36549,0,0,0,0,0,0
+pherc1447_w062__hole40_01,freshA,Jitter5,5,-2.5 0 -2.5 -0.5 0.5,1595,99.40198,0,0,0,0,0,0
+pherc1447_w062__hole40_02,freshA,Adaptive,0,,1595,97.03851,0,0,0,0,0,0
+pherc1447_w062__hole40_02,freshA,Guide1,1,3.5,1595,100.0,0,0,0,0,0,0
+pherc1447_w062__hole40_02,freshA,Guide3,3,3.5 1.5 2,1595,100.0,0,0,0,0,0,0
+pherc1447_w062__hole40_02,freshA,Guide5,5,3.5 1.5 2 1.5 3.5,1595,100.0,0,0,0,0,0,0
+pherc1447_w062__hole40_02,freshA,Jitter1,1,2.5,1595,99.99171,0,0,0,0,0,0
+pherc1447_w062__hole40_02,freshA,Jitter3,3,2.5 0.5 3,1595,100.0,0,0,0,0,0,0
+pherc1447_w062__hole40_02,freshA,Jitter5,5,2.5 0.5 3 2.5 4.5,1595,100.0,0,0,0,0,0,0
+pherc1447_w062__hole40_03,freshA,Adaptive,0,,1595,90.30619,16,72,0,0,72,0
+pherc1447_w062__hole40_03,freshA,Guide1,1,1.5,1595,88.51308,17,80,0,8,80,3
+pherc1447_w062__hole40_03,freshA,Guide3,3,1.5 -8.5 -2,1595,97.39942,0,0,72,0,0,0
+pherc1447_w062__hole40_03,freshA,Guide5,5,1.5 -8.5 -2 -0 0,1595,97.5954,0,0,72,0,0,0
+pherc1447_w062__hole40_03,freshA,Jitter1,1,2.5,1595,86.72688,22,90,0,18,90,11
+pherc1447_w062__hole40_03,freshA,Jitter3,3,2.5 -7.5 -3,1595,96.84348,0,0,72,0,0,0
+pherc1447_w062__hole40_03,freshA,Jitter5,5,2.5 -7.5 -3 -1 -1,1595,97.15694,0,0,72,0,0,0
+pherc1447_w062__hole40_04,freshA,Adaptive,0,,1595,96.98435,0,0,0,0,0,0
+pherc1447_w062__hole40_04,freshA,Guide1,1,2.5,1595,97.2699,0,0,0,0,0,0
+pherc1447_w062__hole40_04,freshA,Guide3,3,2.5 -0 3.5,1595,98.7011,0,0,0,0,0,0
+pherc1447_w062__hole40_04,freshA,Guide5,5,2.5 -0 3.5 0 -1.5,1595,99.44003,0,0,0,0,0,0
+pherc1447_w062__hole40_04,freshA,Jitter1,1,1.5,1595,97.62903,0,0,0,0,0,0
+pherc1447_w062__hole40_04,freshA,Jitter3,3,1.5 1 2.5,1595,98.69151,0,0,0,0,0,0
+pherc1447_w062__hole40_04,freshA,Jitter5,5,1.5 1 2.5 1 -2.5,1595,99.38001,0,0,0,0,0,0
+pherc1447_w062__hole40_05,freshA,Adaptive,0,,1595,59.89658,354,408,0,0,280,0
+pherc1447_w062__hole40_05,freshA,Guide1,1,-8.5,1595,61.58485,352,399,112,103,212,68
+pherc1447_w062__hole40_05,freshA,Guide3,3,-8.5 8 NA,1595,61.61974,313,373,149,114,209,77
+pherc1447_w062__hole40_05,freshA,Guide5,5,-8.5 8 NA -10 -7.5,1595,62.28294,345,429,159,180,198,106
+pherc1447_w062__hole40_05,freshA,Jitter1,1,-9.5,1595,61.20111,358,415,120,127,205,75
+pherc1447_w062__hole40_05,freshA,Jitter3,3,-9.5 7 NA,1595,61.34687,307,375,149,116,204,65
+pherc1447_w062__hole40_05,freshA,Jitter5,5,-9.5 7 NA -11 -6.5,1595,61.66709,324,417,168,177,186,109
+pherc1447_w062__hole40_06,freshA,Adaptive,0,,1595,91.38075,0,0,0,0,0,0
+pherc1447_w062__hole40_06,freshA,Guide1,1,6.5,1595,94.09824,0,0,0,0,0,0
+pherc1447_w062__hole40_06,freshA,Guide3,3,6.5 0.5 4,1595,95.31161,0,0,0,0,0,0
+pherc1447_w062__hole40_06,freshA,Guide5,5,6.5 0.5 4 -1 1.5,1595,98.5919,0,0,0,0,0,0
+pherc1447_w062__hole40_06,freshA,Jitter1,1,7.5,1595,92.31706,0,0,0,0,0,0
+pherc1447_w062__hole40_06,freshA,Jitter3,3,7.5 -0.5 3,1595,92.42305,0,0,0,0,0,0
+pherc1447_w062__hole40_06,freshA,Jitter5,5,7.5 -0.5 3 -2 0.5,1595,97.51083,0,0,0,0,0,0
+pherc1447_w062__hole40_07,freshA,Adaptive,0,,1595,82.74254,146,161,0,0,161,0
+pherc1447_w062__hole40_07,freshA,Guide1,1,-0.5,1595,82.50966,143,158,3,0,158,0
+pherc1447_w062__hole40_07,freshA,Guide3,3,-0.5 -1 3,1595,85.73506,132,145,16,0,143,0
+pherc1447_w062__hole40_07,freshA,Guide5,5,-0.5 -1 3 3 -15.5,1595,94.46764,0,1,160,0,1,0
+pherc1447_w062__hole40_07,freshA,Jitter1,1,0.5,1595,82.86654,149,164,0,3,164,1
+pherc1447_w062__hole40_07,freshA,Jitter3,3,0.5 -2 4,1595,86.54538,128,140,21,0,140,0
+pherc1447_w062__hole40_07,freshA,Jitter5,5,0.5 -2 4 4 -16,1595,94.7521,0,0,161,0,0,0
+pherc1447_w062__hole40_08,freshA,Adaptive,0,,1595,49.27482,699,716,0,0,716,0
+pherc1447_w062__hole40_08,freshA,Guide1,1,NA,1595,49.27482,699,716,0,0,716,0
+pherc1447_w062__hole40_08,freshA,Guide3,3,NA NA NA,1595,49.27482,699,716,0,0,716,0
+pherc1447_w062__hole40_08,freshA,Guide5,5,NA NA NA -6.5 -5,1595,57.46071,584,603,113,0,603,0
+pherc1447_w062__hole40_08,freshA,Jitter1,1,NA,1595,49.27482,699,716,0,0,716,0
+pherc1447_w062__hole40_08,freshA,Jitter3,3,NA NA NA,1595,49.27482,699,716,0,0,716,0
+pherc1447_w062__hole40_08,freshA,Jitter5,5,NA NA NA -5.5 -6,1595,57.30454,580,602,114,0,602,0
+pherc1447_w062__hole40_09,freshA,Adaptive,0,,1595,98.28093,0,0,0,0,0,0
+pherc1447_w062__hole40_09,freshA,Guide1,1,0,1595,98.28093,0,0,0,0,0,0
+pherc1447_w062__hole40_09,freshA,Guide3,3,0 3 -1,1595,98.67582,0,0,0,0,0,0
+pherc1447_w062__hole40_09,freshA,Guide5,5,0 3 -1 3 1.5,1595,99.0918,0,0,0,0,0,0
+pherc1447_w062__hole40_09,freshA,Jitter1,1,-1,1595,96.93298,0,0,0,0,0,0
+pherc1447_w062__hole40_09,freshA,Jitter3,3,-1 4 0,1595,97.90883,0,0,0,0,0,0
+pherc1447_w062__hole40_09,freshA,Jitter5,5,-1 4 0 2 2.5,1595,99.11526,0,0,0,0,0,0
+pherc1447_w062__hole40_10,freshA,Adaptive,0,,1595,99.81584,0,0,0,0,0,0
+pherc1447_w062__hole40_10,freshA,Guide1,1,2.5,1595,100.0,0,0,0,0,0,0
+pherc1447_w062__hole40_10,freshA,Guide3,3,2.5 0 0,1595,100.0,0,0,0,0,0,0
+pherc1447_w062__hole40_10,freshA,Guide5,5,2.5 0 0 1 1.5,1595,100.0,0,0,0,0,0,0
+pherc1447_w062__hole40_10,freshA,Jitter1,1,3.5,1595,99.99687,0,0,0,0,0,0
+pherc1447_w062__hole40_10,freshA,Jitter3,3,3.5 -1 -1,1595,100.0,0,0,0,0,0,0
+pherc1447_w062__hole40_10,freshA,Jitter5,5,3.5 -1 -1 2 2.5,1595,99.95533,0,0,0,0,0,0
+pherc1447_w062__hole40_11,freshA,Adaptive,0,,1595,100.0,0,0,0,0,0,0
+pherc1447_w062__hole40_11,freshA,Guide1,1,0.5,1595,100.0,0,0,0,0,0,0
+pherc1447_w062__hole40_11,freshA,Guide3,3,0.5 0.5 -0,1595,100.0,0,0,0,0,0,0
+pherc1447_w062__hole40_11,freshA,Guide5,5,0.5 0.5 -0 1.5 -1,1595,100.0,0,0,0,0,0,0
+pherc1447_w062__hole40_11,freshA,Jitter1,1,-0.5,1595,99.99445,0,0,0,0,0,0
+pherc1447_w062__hole40_11,freshA,Jitter3,3,-0.5 -0.5 -1,1595,99.99728,0,0,0,0,0,0
+pherc1447_w062__hole40_11,freshA,Jitter5,5,-0.5 -0.5 -1 0.5 -2,1595,100.0,0,0,0,0,0,0
+pherc1447_w062__hole40_12,freshA,Adaptive,0,,1595,73.26985,1,230,0,0,230,0
+pherc1447_w062__hole40_12,freshA,Guide1,1,10,1595,93.43382,0,0,230,0,0,0
+pherc1447_w062__hole40_12,freshA,Guide3,3,10 7 11,1595,98.8284,0,0,230,0,0,0
+pherc1447_w062__hole40_12,freshA,Guide5,5,10 7 11 2.5 6,1595,99.42162,0,0,230,0,0,0
+pherc1447_w062__hole40_12,freshA,Jitter1,1,11,1595,93.75301,0,0,230,0,0,0
+pherc1447_w062__hole40_12,freshA,Jitter3,3,11 6 12,1595,98.79683,0,0,230,0,0,0
+pherc1447_w062__hole40_12,freshA,Jitter5,5,11 6 12 3.5 7,1595,99.3155,0,0,230,0,0,0
+pherc1447_w062__hole40_13,freshA,Adaptive,0,,1595,95.88739,0,0,0,0,0,0
+pherc1447_w062__hole40_13,freshA,Guide1,1,0,1595,95.88739,0,0,0,0,0,0
+pherc1447_w062__hole40_13,freshA,Guide3,3,0 -4 1,1595,97.80445,0,0,0,0,0,0
+pherc1447_w062__hole40_13,freshA,Guide5,5,0 -4 1 0.5 -1.5,1595,98.14324,0,0,0,0,0,0
+pherc1447_w062__hole40_13,freshA,Jitter1,1,1,1595,95.06222,0,0,0,0,0,0
+pherc1447_w062__hole40_13,freshA,Jitter3,3,1 -3 2,1595,97.0666,0,0,0,0,0,0
+pherc1447_w062__hole40_13,freshA,Jitter5,5,1 -3 2 -0.5 -2.5,1595,98.01368,0,0,0,0,0,0
+pherc1447_w062__hole40_14,freshA,Adaptive,0,,1595,70.33354,259,320,0,0,304,0
+pherc1447_w062__hole40_14,freshA,Guide1,1,-2.5,1595,70.4854,287,338,11,29,332,7
+pherc1447_w062__hole40_14,freshA,Guide3,3,-2.5 11.5 -10,1595,70.94617,264,299,127,106,274,76
+pherc1447_w062__hole40_14,freshA,Guide5,5,-2.5 11.5 -10 -7.5 -4,1595,70.06526,264,296,128,104,279,75
+pherc1447_w062__hole40_14,freshA,Jitter1,1,-3.5,1595,70.10059,303,352,13,45,348,18
+pherc1447_w062__hole40_14,freshA,Jitter3,3,-3.5 12.5 -9,1595,71.27063,251,297,133,110,270,77
+pherc1447_w062__hole40_14,freshA,Jitter5,5,-3.5 12.5 -9 -8.5 -3,1595,69.8604,254,297,133,110,268,70
+pherc1447_w062__hole40_15,freshA,Adaptive,0,,1595,99.98901,0,0,0,0,0,0
+pherc1447_w062__hole40_15,freshA,Guide1,1,2,1595,100.0,0,0,0,0,0,0
+pherc1447_w062__hole40_15,freshA,Guide3,3,2 2 0,1595,99.91018,0,0,0,0,0,0
+pherc1447_w062__hole40_15,freshA,Guide5,5,2 2 0 -0.5 1,1595,100.0,0,0,0,0,0,0
+pherc1447_w062__hole40_15,freshA,Jitter1,1,3,1595,99.88423,0,0,0,0,0,0
+pherc1447_w062__hole40_15,freshA,Jitter3,3,3 1 1,1595,99.86956,0,0,0,0,0,0
+pherc1447_w062__hole40_15,freshA,Jitter5,5,3 1 1 -1.5 0,1595,99.99967,0,0,0,0,0,0
+pherc0814_46527__hole40_00,freshB,Adaptive,0,,1595,99.94733,0,0,0,0,0,0
+pherc0814_46527__hole40_00,freshB,Guide1,1,-0,1595,99.94733,0,0,0,0,0,0
+pherc0814_46527__hole40_00,freshB,Guide3,3,-0 -1 -0,1595,99.96197,0,0,0,0,0,0
+pherc0814_46527__hole40_00,freshB,Guide5,5,-0 -1 -0 -0 1,1595,99.80604,0,0,0,0,0,0
+pherc0814_46527__hole40_00,freshB,Jitter1,1,1,1595,99.78287,0,0,0,0,0,0
+pherc0814_46527__hole40_00,freshB,Jitter3,3,1 -2 1,1595,99.67562,0,0,0,0,0,0
+pherc0814_46527__hole40_00,freshB,Jitter5,5,1 -2 1 1 2,1595,98.74141,0,0,0,0,0,0
+pherc0814_46527__hole40_01,freshB,Adaptive,0,,1595,94.48386,0,0,0,0,0,0
+pherc0814_46527__hole40_01,freshB,Guide1,1,0.5,1595,94.82262,0,0,0,0,0,0
+pherc0814_46527__hole40_01,freshB,Guide3,3,0.5 0 -2.5,1595,96.90783,0,0,0,0,0,0
+pherc0814_46527__hole40_01,freshB,Guide5,5,0.5 0 -2.5 -0.5 3.5,1595,98.08674,0,0,0,0,0,0
+pherc0814_46527__hole40_01,freshB,Jitter1,1,1.5,1595,95.1662,0,0,0,0,0,0
+pherc0814_46527__hole40_01,freshB,Jitter3,3,1.5 1 -3.5,1595,98.00667,0,0,0,0,0,0
+pherc0814_46527__hole40_01,freshB,Jitter5,5,1.5 1 -3.5 0.5 4.5,1595,98.15355,0,0,0,0,0,0
+pherc0814_46527__hole40_02,freshB,Adaptive,0,,1595,98.57244,0,0,0,0,0,0
+pherc0814_46527__hole40_02,freshB,Guide1,1,3.5,1595,99.65859,0,0,0,0,0,0
+pherc0814_46527__hole40_02,freshB,Guide3,3,3.5 2.5 0.5,1595,99.76612,0,0,0,0,0,0
+pherc0814_46527__hole40_02,freshB,Guide5,5,3.5 2.5 0.5 2 1.5,1595,99.76191,0,0,0,0,0,0
+pherc0814_46527__hole40_02,freshB,Jitter1,1,4.5,1595,99.27529,0,0,0,0,0,0
+pherc0814_46527__hole40_02,freshB,Jitter3,3,4.5 3.5 -0.5,1595,99.4329,0,0,0,0,0,0
+pherc0814_46527__hole40_02,freshB,Jitter5,5,4.5 3.5 -0.5 1 2.5,1595,99.65873,0,0,0,0,0,0
+pherc0814_46527__hole40_03,freshB,Adaptive,0,,1595,91.3811,12,48,0,0,48,0
+pherc0814_46527__hole40_03,freshB,Guide1,1,-0,1595,91.3811,12,48,0,0,48,0
+pherc0814_46527__hole40_03,freshB,Guide3,3,-0 -5 -0,1595,93.67237,0,9,39,0,9,0
+pherc0814_46527__hole40_03,freshB,Guide5,5,-0 -5 -0 0 0.5,1595,93.33272,0,11,37,0,11,0
+pherc0814_46527__hole40_03,freshB,Jitter1,1,-1,1595,91.68043,11,42,6,0,42,0
+pherc0814_46527__hole40_03,freshB,Jitter3,3,-1 -6 1,1595,94.13228,0,7,41,0,7,0
+pherc0814_46527__hole40_03,freshB,Jitter5,5,-1 -6 1 -1 -0.5,1595,94.16842,0,8,40,0,8,0
+pherc0814_46527__hole40_04,freshB,Adaptive,0,,1595,97.73272,0,0,0,0,0,0
+pherc0814_46527__hole40_04,freshB,Guide1,1,-0.5,1595,97.53297,0,0,0,0,0,0
+pherc0814_46527__hole40_04,freshB,Guide3,3,-0.5 5 1,1595,97.87515,0,0,0,0,0,0
+pherc0814_46527__hole40_04,freshB,Guide5,5,-0.5 5 1 -1 -0.5,1595,98.19496,0,0,0,0,0,0
+pherc0814_46527__hole40_04,freshB,Jitter1,1,-1.5,1595,96.9678,0,4,0,4,4,4
+pherc0814_46527__hole40_04,freshB,Jitter3,3,-1.5 4 2,1595,98.5137,0,0,0,0,0,0
+pherc0814_46527__hole40_04,freshB,Jitter5,5,-1.5 4 2 -2 0.5,1595,98.72897,0,0,0,0,0,0
+pherc0814_46527__hole40_05,freshB,Adaptive,0,,1595,99.79158,0,0,0,0,0,0
+pherc0814_46527__hole40_05,freshB,Guide1,1,-0.5,1595,99.652,0,0,0,0,0,0
+pherc0814_46527__hole40_05,freshB,Guide3,3,-0.5 0.5 -1,1595,99.8138,0,0,0,0,0,0
+pherc0814_46527__hole40_05,freshB,Guide5,5,-0.5 0.5 -1 0.5 -0.5,1595,99.88,0,0,0,0,0,0
+pherc0814_46527__hole40_05,freshB,Jitter1,1,-1.5,1595,99.17815,0,0,0,0,0,0
+pherc0814_46527__hole40_05,freshB,Jitter3,3,-1.5 -0.5 -2,1595,99.03707,0,0,0,0,0,0
+pherc0814_46527__hole40_05,freshB,Jitter5,5,-1.5 -0.5 -2 1.5 0.5,1595,99.52735,0,0,0,0,0,0
+pherc0814_46527__hole40_06,freshB,Adaptive,0,,1595,99.02266,0,0,0,0,0,0
+pherc0814_46527__hole40_06,freshB,Guide1,1,-2,1595,99.88233,0,0,0,0,0,0
+pherc0814_46527__hole40_06,freshB,Guide3,3,-2 1 -1.5,1595,99.64082,0,0,0,0,0,0
+pherc0814_46527__hole40_06,freshB,Guide5,5,-2 1 -1.5 -1 -1,1595,99.63769,0,0,0,0,0,0
+pherc0814_46527__hole40_06,freshB,Jitter1,1,-1,1595,99.73477,0,0,0,0,0,0
+pherc0814_46527__hole40_06,freshB,Jitter3,3,-1 0 -2.5,1595,99.76209,0,0,0,0,0,0
+pherc0814_46527__hole40_06,freshB,Jitter5,5,-1 0 -2.5 -2 0,1595,99.74386,0,0,0,0,0,0
+pherc0814_46527__hole40_07,freshB,Adaptive,0,,1595,89.46559,0,19,0,0,11,0
+pherc0814_46527__hole40_07,freshB,Guide1,1,2.5,1595,92.2036,0,2,17,0,1,0
+pherc0814_46527__hole40_07,freshB,Guide3,3,2.5 -1 0.5,1595,92.98726,0,4,15,0,3,0
+pherc0814_46527__hole40_07,freshB,Guide5,5,2.5 -1 0.5 0.5 5.5,1595,96.44333,0,6,13,0,6,0
+pherc0814_46527__hole40_07,freshB,Jitter1,1,1.5,1595,91.5827,0,9,10,0,5,0
+pherc0814_46527__hole40_07,freshB,Jitter3,3,1.5 -2 1.5,1595,91.08003,0,7,12,0,6,0
+pherc0814_46527__hole40_07,freshB,Jitter5,5,1.5 -2 1.5 1.5 6.5,1595,96.37532,0,1,18,0,1,0
+pherc0814_46527__hole40_08,freshB,Adaptive,0,,1595,83.52238,0,22,0,0,12,0
+pherc0814_46527__hole40_08,freshB,Guide1,1,2,1595,87.20188,0,0,22,0,0,0
+pherc0814_46527__hole40_08,freshB,Guide3,3,2 6 6,1595,94.6027,0,0,22,0,0,0
+pherc0814_46527__hole40_08,freshB,Guide5,5,2 6 6 -0.5 -2,1595,95.43053,0,0,22,0,0,0
+pherc0814_46527__hole40_08,freshB,Jitter1,1,3,1595,88.13079,0,0,22,0,0,0
+pherc0814_46527__hole40_08,freshB,Jitter3,3,3 5 7,1595,94.06484,0,0,22,0,0,0
+pherc0814_46527__hole40_08,freshB,Jitter5,5,3 5 7 -1.5 -1,1595,95.89266,0,0,22,0,0,0
+pherc0814_46527__hole40_09,freshB,Adaptive,0,,1595,90.7092,0,3,0,0,3,0
+pherc0814_46527__hole40_09,freshB,Guide1,1,-2.5,1595,89.36306,0,0,3,0,0,0
+pherc0814_46527__hole40_09,freshB,Guide3,3,-2.5 -3.5 3,1595,88.85679,0,0,3,0,0,0
+pherc0814_46527__hole40_09,freshB,Guide5,5,-2.5 -3.5 3 -0 2.5,1595,93.25828,0,0,3,0,0,0
+pherc0814_46527__hole40_09,freshB,Jitter1,1,-1.5,1595,90.29785,0,0,3,0,0,0
+pherc0814_46527__hole40_09,freshB,Jitter3,3,-1.5 -2.5 4,1595,88.97011,0,9,2,8,9,8
+pherc0814_46527__hole40_09,freshB,Jitter5,5,-1.5 -2.5 4 -1 1.5,1595,90.84548,0,8,2,7,8,7
+pherc0814_46527__hole40_10,freshB,Adaptive,0,,1595,97.48612,0,0,0,0,0,0
+pherc0814_46527__hole40_10,freshB,Guide1,1,-0.5,1595,97.75482,0,0,0,0,0,0
+pherc0814_46527__hole40_10,freshB,Guide3,3,-0.5 -0.5 0.5,1595,97.71604,0,0,0,0,0,0
+pherc0814_46527__hole40_10,freshB,Guide5,5,-0.5 -0.5 0.5 -2.5 -1,1595,99.28636,0,0,0,0,0,0
+pherc0814_46527__hole40_10,freshB,Jitter1,1,-1.5,1595,98.17755,0,0,0,0,0,0
+pherc0814_46527__hole40_10,freshB,Jitter3,3,-1.5 0.5 -0.5,1595,98.34839,0,0,0,0,0,0
+pherc0814_46527__hole40_10,freshB,Jitter5,5,-1.5 0.5 -0.5 -1.5 -2,1595,98.79201,0,0,0,0,0,0
+pherc0814_46527__hole40_11,freshB,Adaptive,0,,1595,98.38416,0,0,0,0,0,0
+pherc0814_46527__hole40_11,freshB,Guide1,1,2,1595,98.27993,0,0,0,0,0,0
+pherc0814_46527__hole40_11,freshB,Guide3,3,2 -1.5 1.5,1595,98.16351,0,0,0,0,0,0
+pherc0814_46527__hole40_11,freshB,Guide5,5,2 -1.5 1.5 0 -0.5,1595,98.53185,0,0,0,0,0,0
+pherc0814_46527__hole40_11,freshB,Jitter1,1,1,1595,98.57862,0,0,0,0,0,0
+pherc0814_46527__hole40_11,freshB,Jitter3,3,1 -0.5 2.5,1595,97.99062,0,0,0,0,0,0
+pherc0814_46527__hole40_11,freshB,Jitter5,5,1 -0.5 2.5 1 0.5,1595,97.96944,0,0,0,0,0,0
+pherc0814_46527__hole40_12,freshB,Adaptive,0,,1595,83.51176,0,70,0,0,70,0
+pherc0814_46527__hole40_12,freshB,Guide1,1,-2.5,1595,82.81878,0,37,35,2,35,2
+pherc0814_46527__hole40_12,freshB,Guide3,3,-2.5 -3.5 -7,1595,91.9547,0,0,70,0,0,0
+pherc0814_46527__hole40_12,freshB,Guide5,5,-2.5 -3.5 -7 3 1,1595,98.06337,0,0,70,0,0,0
+pherc0814_46527__hole40_12,freshB,Jitter1,1,-1.5,1595,83.47672,0,50,20,0,50,0
+pherc0814_46527__hole40_12,freshB,Jitter3,3,-1.5 -2.5 -6,1595,92.76624,0,0,70,0,0,0
+pherc0814_46527__hole40_12,freshB,Jitter5,5,-1.5 -2.5 -6 2 2,1595,96.95437,0,0,70,0,0,0
+pherc0814_46527__hole40_13,freshB,Adaptive,0,,1595,89.17573,0,1,0,0,1,0
+pherc0814_46527__hole40_13,freshB,Guide1,1,-3,1595,94.88624,0,0,1,0,0,0
+pherc0814_46527__hole40_13,freshB,Guide3,3,-3 -6.5 3,1595,99.20758,0,0,1,0,0,0
+pherc0814_46527__hole40_13,freshB,Guide5,5,-3 -6.5 3 -4 -2,1595,99.99924,0,0,1,0,0,0
+pherc0814_46527__hole40_13,freshB,Jitter1,1,-2,1595,93.61077,0,0,1,0,0,0
+pherc0814_46527__hole40_13,freshB,Jitter3,3,-2 -7.5 2,1595,99.05982,0,0,1,0,0,0
+pherc0814_46527__hole40_13,freshB,Jitter5,5,-2 -7.5 2 -3 -1,1595,99.90853,0,0,1,0,0,0
+pherc0814_46527__hole40_14,freshB,Adaptive,0,,1595,84.60095,0,14,0,0,8,0
+pherc0814_46527__hole40_14,freshB,Guide1,1,-4,1595,91.92134,0,9,8,3,9,3
+pherc0814_46527__hole40_14,freshB,Guide3,3,-4 -3.5 -4.5,1595,91.76858,0,20,8,14,20,12
+pherc0814_46527__hole40_14,freshB,Guide5,5,-4 -3.5 -4.5 -2.5 -5,1595,92.15514,0,18,8,12,18,10
+pherc0814_46527__hole40_14,freshB,Jitter1,1,-3,1595,91.17918,0,9,8,3,9,3
+pherc0814_46527__hole40_14,freshB,Jitter3,3,-3 -4.5 -3.5,1595,90.65017,0,27,8,21,27,16
+pherc0814_46527__hole40_14,freshB,Jitter5,5,-3 -4.5 -3.5 -1.5 -6,1595,91.3186,0,26,8,20,26,18
+atlas_PHerc0175A_0,atlas,Adaptive,0,,1595,99.35794,0,0,0,0,0,0
+atlas_PHerc0175A_0,atlas,Guide1,1,-2,1595,99.19621,0,0,0,0,0,0
+atlas_PHerc0175A_0,atlas,Guide3,3,-2 -2 -1.5,1595,99.22062,0,0,0,0,0,0
+atlas_PHerc0175A_0,atlas,Guide5,5,-2 -2 -1.5 -1.5 4,1595,98.8843,0,0,0,0,0,0
+atlas_PHerc0175A_0,atlas,Jitter1,1,-3,1595,98.95366,1,1,0,1,1,1
+atlas_PHerc0175A_0,atlas,Jitter3,3,-3 -3 -2.5,1595,98.96427,0,0,0,0,0,0
+atlas_PHerc0175A_0,atlas,Jitter5,5,-3 -3 -2.5 -0.5 3,1595,99.31351,0,0,0,0,0,0
+atlas_PHerc0175A_1,atlas,Adaptive,0,,1595,99.76768,0,0,0,0,0,0
+atlas_PHerc0175A_1,atlas,Guide1,1,0,1595,99.76768,0,0,0,0,0,0
+atlas_PHerc0175A_1,atlas,Guide3,3,0 -1 -1,1595,99.75959,0,0,0,0,0,0
+atlas_PHerc0175A_1,atlas,Guide5,5,0 -1 -1 -0 1,1595,99.63748,0,0,0,0,0,0
+atlas_PHerc0175A_1,atlas,Jitter1,1,1,1595,99.7442,0,0,0,0,0,0
+atlas_PHerc0175A_1,atlas,Jitter3,3,1 0 -2,1595,99.73977,0,0,0,0,0,0
+atlas_PHerc0175A_1,atlas,Jitter5,5,1 0 -2 -1 2,1595,99.4379,0,0,0,0,0,0
+atlas_PHerc0175B_0,atlas,Adaptive,0,,1595,95.16491,0,0,0,0,0,0
+atlas_PHerc0175B_0,atlas,Guide1,1,4,1595,97.26877,0,0,0,0,0,0
+atlas_PHerc0175B_0,atlas,Guide3,3,4 -0 0.5,1595,98.14105,0,0,0,0,0,0
+atlas_PHerc0175B_0,atlas,Guide5,5,4 -0 0.5 3.5 1.5,1595,98.42346,0,0,0,0,0,0
+atlas_PHerc0175B_0,atlas,Jitter1,1,5,1595,96.13374,0,0,0,0,0,0
+atlas_PHerc0175B_0,atlas,Jitter3,3,5 -1 1.5,1595,97.82344,0,0,0,0,0,0
+atlas_PHerc0175B_0,atlas,Jitter5,5,5 -1 1.5 2.5 0.5,1595,98.61008,0,0,0,0,0,0
+atlas_PHerc0175B_1,atlas,Adaptive,0,,1595,99.27199,0,0,0,0,0,0
+atlas_PHerc0175B_1,atlas,Guide1,1,0.5,1595,99.02817,0,0,0,0,0,0
+atlas_PHerc0175B_1,atlas,Guide3,3,0.5 -1.5 -1.5,1595,99.37511,1,1,0,1,1,1
+atlas_PHerc0175B_1,atlas,Guide5,5,0.5 -1.5 -1.5 -1 -0,1595,99.35889,1,1,0,1,1,1
+atlas_PHerc0175B_1,atlas,Jitter1,1,1.5,1595,98.16353,0,0,0,0,0,0
+atlas_PHerc0175B_1,atlas,Jitter3,3,1.5 -0.5 -2.5,1595,99.3141,0,0,0,0,0,0
+atlas_PHerc0175B_1,atlas,Jitter5,5,1.5 -0.5 -2.5 0 1,1595,99.25667,0,0,0,0,0,0
+atlas_PHerc0191_0,atlas,Adaptive,0,,1595,96.52612,0,0,0,0,0,0
+atlas_PHerc0191_0,atlas,Guide1,1,-1.5,1595,97.68123,0,0,0,0,0,0
+atlas_PHerc0191_0,atlas,Guide3,3,-1.5 -0.5 -0,1595,97.93913,0,0,0,0,0,0
+atlas_PHerc0191_0,atlas,Guide5,5,-1.5 -0.5 -0 0.5 -3.5,1595,98.29125,0,0,0,0,0,0
+atlas_PHerc0191_0,atlas,Jitter1,1,-0.5,1595,97.02166,0,0,0,0,0,0
+atlas_PHerc0191_0,atlas,Jitter3,3,-0.5 -1.5 1,1595,97.61882,0,0,0,0,0,0
+atlas_PHerc0191_0,atlas,Jitter5,5,-0.5 -1.5 1 1.5 -4.5,1595,97.56603,0,0,0,0,0,0
+atlas_PHerc0191_1,atlas,Adaptive,0,,1595,99.55415,0,0,0,0,0,0
+atlas_PHerc0191_1,atlas,Guide1,1,-1.5,1595,99.43144,0,0,0,0,0,0
+atlas_PHerc0191_1,atlas,Guide3,3,-1.5 -0 1,1595,99.45918,0,0,0,0,0,0
+atlas_PHerc0191_1,atlas,Guide5,5,-1.5 -0 1 1.5 0,1595,99.55167,0,0,0,0,0,0
+atlas_PHerc0191_1,atlas,Jitter1,1,-2.5,1595,98.35011,0,0,0,0,0,0
+atlas_PHerc0191_1,atlas,Jitter3,3,-2.5 -1 0,1595,98.66238,0,0,0,0,0,0
+atlas_PHerc0191_1,atlas,Jitter5,5,-2.5 -1 0 2.5 -1,1595,99.08298,0,0,0,0,0,0
+atlas_PHerc0257_0,atlas,Adaptive,0,,1595,90.03293,11,19,0,0,12,0
+atlas_PHerc0257_0,atlas,Guide1,1,0.5,1595,90.1649,12,21,0,2,12,1
+atlas_PHerc0257_0,atlas,Guide3,3,0.5 2.5 1.5,1595,92.07604,12,21,4,6,9,5
+atlas_PHerc0257_0,atlas,Guide5,5,0.5 2.5 1.5 -3 0.5,1595,92.83644,15,24,4,9,9,9
+atlas_PHerc0257_0,atlas,Jitter1,1,-0.5,1595,89.68441,13,21,0,2,14,1
+atlas_PHerc0257_0,atlas,Jitter3,3,-0.5 1.5 2.5,1595,92.92044,9,17,8,6,5,5
+atlas_PHerc0257_0,atlas,Jitter5,5,-0.5 1.5 2.5 -4 -0.5,1595,92.78435,10,19,8,8,8,8
+atlas_PHerc0257_1,atlas,Adaptive,0,,1595,92.94652,0,5,0,0,5,0
+atlas_PHerc0257_1,atlas,Guide1,1,-0,1595,92.94652,0,5,0,0,5,0
+atlas_PHerc0257_1,atlas,Guide3,3,-0 -3 -1.5,1595,96.71895,0,0,5,0,0,0
+atlas_PHerc0257_1,atlas,Guide5,5,-0 -3 -1.5 -0.5 -0.5,1595,96.63107,0,0,5,0,0,0
+atlas_PHerc0257_1,atlas,Jitter1,1,1,1595,90.99196,1,10,0,5,8,1
+atlas_PHerc0257_1,atlas,Jitter3,3,1 -2 -0.5,1595,95.32575,0,0,5,0,0,0
+atlas_PHerc0257_1,atlas,Jitter5,5,1 -2 -0.5 -1.5 -1.5,1595,94.92804,0,0,5,0,0,0
+atlas_PHerc0268_0,atlas,Adaptive,0,,1595,98.54758,0,0,0,0,0,0
+atlas_PHerc0268_0,atlas,Guide1,1,-2.5,1595,99.46982,0,0,0,0,0,0
+atlas_PHerc0268_0,atlas,Guide3,3,-2.5 -1.5 -1.5,1595,99.48851,0,0,0,0,0,0
+atlas_PHerc0268_0,atlas,Guide5,5,-2.5 -1.5 -1.5 -2 -1,1595,99.48577,0,0,0,0,0,0
+atlas_PHerc0268_0,atlas,Jitter1,1,-3.5,1595,99.43672,0,0,0,0,0,0
+atlas_PHerc0268_0,atlas,Jitter3,3,-3.5 -0.5 -2.5,1595,99.49619,0,0,0,0,0,0
+atlas_PHerc0268_0,atlas,Jitter5,5,-3.5 -0.5 -2.5 -1 0,1595,99.56636,0,0,0,0,0,0
+atlas_PHerc0268_1,atlas,Adaptive,0,,1595,99.49727,0,0,0,0,0,0
+atlas_PHerc0268_1,atlas,Guide1,1,-0.5,1595,99.38624,0,0,0,0,0,0
+atlas_PHerc0268_1,atlas,Guide3,3,-0.5 0.5 1,1595,99.52149,0,0,0,0,0,0
+atlas_PHerc0268_1,atlas,Guide5,5,-0.5 0.5 1 1 -0.5,1595,99.79617,0,0,0,0,0,0
+atlas_PHerc0268_1,atlas,Jitter1,1,0.5,1595,99.58289,0,0,0,0,0,0
+atlas_PHerc0268_1,atlas,Jitter3,3,0.5 1.5 2,1595,99.59109,0,0,0,0,0,0
+atlas_PHerc0268_1,atlas,Jitter5,5,0.5 1.5 2 2 0.5,1595,99.87547,0,0,0,0,0,0
+atlas_PHerc0306B_0,atlas,Adaptive,0,,1595,98.73836,0,0,0,0,0,0
+atlas_PHerc0306B_0,atlas,Guide1,1,-1,1595,98.49262,0,0,0,0,0,0
+atlas_PHerc0306B_0,atlas,Guide3,3,-1 -1 0,1595,98.80715,0,0,0,0,0,0
+atlas_PHerc0306B_0,atlas,Guide5,5,-1 -1 0 1.5 -1.5,1595,98.84427,0,0,0,0,0,0
+atlas_PHerc0306B_0,atlas,Jitter1,1,0,1595,98.73836,0,0,0,0,0,0
+atlas_PHerc0306B_0,atlas,Jitter3,3,0 -2 -1,1595,97.99196,0,0,0,0,0,0
+atlas_PHerc0306B_0,atlas,Jitter5,5,0 -2 -1 2.5 -0.5,1595,97.98983,0,0,0,0,0,0
+atlas_PHerc0306B_1,atlas,Adaptive,0,,1595,98.83895,0,0,0,0,0,0
+atlas_PHerc0306B_1,atlas,Guide1,1,-1.5,1595,99.18946,0,0,0,0,0,0
+atlas_PHerc0306B_1,atlas,Guide3,3,-1.5 -0.5 -1.5,1595,99.22802,0,0,0,0,0,0
+atlas_PHerc0306B_1,atlas,Guide5,5,-1.5 -0.5 -1.5 -0.5 0.5,1595,99.28213,0,0,0,0,0,0
+atlas_PHerc0306B_1,atlas,Jitter1,1,-2.5,1595,99.30062,0,0,0,0,0,0
+atlas_PHerc0306B_1,atlas,Jitter3,3,-2.5 -1.5 -0.5,1595,99.25648,0,0,0,0,0,0
+atlas_PHerc0306B_1,atlas,Jitter5,5,-2.5 -1.5 -0.5 -1.5 1.5,1595,99.30442,0,0,0,0,0,0
+atlas_PHerc0343_0,atlas,Adaptive,0,,1595,93.24025,1,14,0,0,13,0
+atlas_PHerc0343_0,atlas,Guide1,1,0.5,1595,93.70868,1,11,3,0,10,0
+atlas_PHerc0343_0,atlas,Guide3,3,0.5 1 3,1595,96.08626,0,0,14,0,0,0
+atlas_PHerc0343_0,atlas,Guide5,5,0.5 1 3 0.5 0.5,1595,96.20885,0,0,14,0,0,0
+atlas_PHerc0343_0,atlas,Jitter1,1,1.5,1595,94.42233,0,7,7,0,7,0
+atlas_PHerc0343_0,atlas,Jitter3,3,1.5 2 4,1595,96.37647,0,0,14,0,0,0
+atlas_PHerc0343_0,atlas,Jitter5,5,1.5 2 4 1.5 1.5,1595,96.38076,0,0,14,0,0,0
+atlas_PHerc0343_1,atlas,Adaptive,0,,1595,89.73676,10,25,0,0,18,0
+atlas_PHerc0343_1,atlas,Guide1,1,-6,1595,95.85008,0,0,25,0,0,0
+atlas_PHerc0343_1,atlas,Guide3,3,-6 -1 -6.5,1595,94.00708,1,1,24,0,1,0
+atlas_PHerc0343_1,atlas,Guide5,5,-6 -1 -6.5 1 -5.5,1595,98.16284,0,0,25,0,0,0
+atlas_PHerc0343_1,atlas,Jitter1,1,-5,1595,96.26545,0,0,25,0,0,0
+atlas_PHerc0343_1,atlas,Jitter3,3,-5 0 -5.5,1595,94.5845,2,2,23,0,2,0
+atlas_PHerc0343_1,atlas,Jitter5,5,-5 0 -5.5 2 -6.5,1595,98.84302,0,0,25,0,0,0
+atlas_PHerc0358_0,atlas,Adaptive,0,,1595,97.72391,0,0,0,0,0,0
+atlas_PHerc0358_0,atlas,Guide1,1,-0.5,1595,97.43193,0,0,0,0,0,0
+atlas_PHerc0358_0,atlas,Guide3,3,-0.5 0.5 -0.5,1595,97.7048,0,0,0,0,0,0
+atlas_PHerc0358_0,atlas,Guide5,5,-0.5 0.5 -0.5 5 0.5,1595,99.40021,0,0,0,0,0,0
+atlas_PHerc0358_0,atlas,Jitter1,1,0.5,1595,97.99329,0,0,0,0,0,0
+atlas_PHerc0358_0,atlas,Jitter3,3,0.5 -0.5 -1.5,1595,97.9807,0,0,0,0,0,0
+atlas_PHerc0358_0,atlas,Jitter5,5,0.5 -0.5 -1.5 6 -0.5,1595,98.62417,0,0,0,0,0,0
+atlas_PHerc0358_1,atlas,Adaptive,0,,1595,99.6016,0,0,0,0,0,0
+atlas_PHerc0358_1,atlas,Guide1,1,-0.5,1595,99.65119,0,0,0,0,0,0
+atlas_PHerc0358_1,atlas,Guide3,3,-0.5 -1 -1.5,1595,99.64251,0,0,0,0,0,0
+atlas_PHerc0358_1,atlas,Guide5,5,-0.5 -1 -1.5 -0 0.5,1595,99.67935,0,0,0,0,0,0
+atlas_PHerc0358_1,atlas,Jitter1,1,0.5,1595,99.53934,0,0,0,0,0,0
+atlas_PHerc0358_1,atlas,Jitter3,3,0.5 -2 -2.5,1595,99.37346,0,0,0,0,0,0
+atlas_PHerc0358_1,atlas,Jitter5,5,0.5 -2 -2.5 1 1.5,1595,99.42197,0,0,0,0,0,0
+atlas_PHerc0483A_0,atlas,Adaptive,0,,1595,93.47863,23,38,0,0,20,0
+atlas_PHerc0483A_0,atlas,Guide1,1,2,1595,94.48733,21,36,3,1,21,1
+atlas_PHerc0483A_0,atlas,Guide3,3,2 1.5 6.5,1595,94.76499,15,23,17,2,22,1
+atlas_PHerc0483A_0,atlas,Guide5,5,2 1.5 6.5 0.5 -0,1595,95.11399,15,23,17,2,22,1
+atlas_PHerc0483A_0,atlas,Jitter1,1,1,1595,94.23139,22,37,2,1,21,1
+atlas_PHerc0483A_0,atlas,Jitter3,3,1 0.5 7.5,1595,94.46902,14,22,17,1,21,1
+atlas_PHerc0483A_0,atlas,Jitter5,5,1 0.5 7.5 -0.5 1,1595,94.34707,14,22,17,1,21,1
+atlas_PHerc0483A_1,atlas,Adaptive,0,,1595,96.58554,0,0,0,0,0,0
+atlas_PHerc0483A_1,atlas,Guide1,1,4.5,1595,94.71536,1,1,0,1,1,1
+atlas_PHerc0483A_1,atlas,Guide3,3,4.5 1 1.5,1595,94.832,1,1,0,1,1,1
+atlas_PHerc0483A_1,atlas,Guide5,5,4.5 1 1.5 -1 -2,1595,99.05351,0,0,0,0,0,0
+atlas_PHerc0483A_1,atlas,Jitter1,1,3.5,1595,96.14975,1,1,0,1,1,1
+atlas_PHerc0483A_1,atlas,Jitter3,3,3.5 2 2.5,1595,96.11539,1,1,0,1,1,1
+atlas_PHerc0483A_1,atlas,Jitter5,5,3.5 2 2.5 0 -1,1595,98.7791,0,0,0,0,0,0
+atlas_PHerc0483B_0,atlas,Adaptive,0,,1595,96.91708,0,0,0,0,0,0
+atlas_PHerc0483B_0,atlas,Guide1,1,0,1595,96.91708,0,0,0,0,0,0
+atlas_PHerc0483B_0,atlas,Guide3,3,0 4.5 -1.5,1595,99.04933,0,0,0,0,0,0
+atlas_PHerc0483B_0,atlas,Guide5,5,0 4.5 -1.5 3 -2.5,1595,99.15564,0,0,0,0,0,0
+atlas_PHerc0483B_0,atlas,Jitter1,1,-1,1595,95.99269,0,0,0,0,0,0
+atlas_PHerc0483B_0,atlas,Jitter3,3,-1 5.5 -2.5,1595,98.31727,0,0,0,0,0,0
+atlas_PHerc0483B_0,atlas,Jitter5,5,-1 5.5 -2.5 2 -1.5,1595,99.0482,0,0,0,0,0,0
+atlas_PHerc0483B_1,atlas,Adaptive,0,,1595,89.52398,0,10,0,0,10,0
+atlas_PHerc0483B_1,atlas,Guide1,1,-6.5,1595,96.61114,0,0,10,0,0,0
+atlas_PHerc0483B_1,atlas,Guide3,3,-6.5 -3 -1,1595,97.71955,0,0,10,0,0,0
+atlas_PHerc0483B_1,atlas,Guide5,5,-6.5 -3 -1 -0.5 -3.5,1595,98.09157,0,0,10,0,0,0
+atlas_PHerc0483B_1,atlas,Jitter1,1,-7.5,1595,95.72726,0,0,10,0,0,0
+atlas_PHerc0483B_1,atlas,Jitter3,3,-7.5 -4 0,1595,97.36391,0,0,10,0,0,0
+atlas_PHerc0483B_1,atlas,Jitter5,5,-7.5 -4 0 0.5 -2.5,1595,97.98779,0,0,10,0,0,0
+atlas_PHerc0490A_0,atlas,Adaptive,0,,1595,95.92013,1,1,0,0,1,0
+atlas_PHerc0490A_0,atlas,Guide1,1,-2.5,1595,96.22411,2,2,0,1,1,1
+atlas_PHerc0490A_0,atlas,Guide3,3,-2.5 -2 1,1595,95.4782,2,2,0,1,1,1
+atlas_PHerc0490A_0,atlas,Guide5,5,-2.5 -2 1 -4 1.5,1595,96.97475,5,5,0,4,1,1
+atlas_PHerc0490A_0,atlas,Jitter1,1,-3.5,1595,95.41712,3,3,0,2,1,1
+atlas_PHerc0490A_0,atlas,Jitter3,3,-3.5 -1 0,1595,95.90656,3,3,0,2,1,1
+atlas_PHerc0490A_0,atlas,Jitter5,5,-3.5 -1 0 -5 0.5,1595,96.84212,6,6,0,5,2,1
+atlas_PHerc0490A_1,atlas,Adaptive,0,,1595,97.22604,0,0,0,0,0,0
+atlas_PHerc0490A_1,atlas,Guide1,1,-2,1595,98.04535,0,0,0,0,0,0
+atlas_PHerc0490A_1,atlas,Guide3,3,-2 -1 -2.5,1595,98.40364,0,0,0,0,0,0
+atlas_PHerc0490A_1,atlas,Guide5,5,-2 -1 -2.5 -1.5 -0.5,1595,98.54632,0,0,0,0,0,0
+atlas_PHerc0490A_1,atlas,Jitter1,1,-1,1595,97.7667,0,0,0,0,0,0
+atlas_PHerc0490A_1,atlas,Jitter3,3,-1 0 -3.5,1595,98.47404,0,0,0,0,0,0
+atlas_PHerc0490A_1,atlas,Jitter5,5,-1 0 -3.5 -0.5 -1.5,1595,98.50344,0,0,0,0,0,0
+atlas_PHerc0490B_0,atlas,Adaptive,0,,1595,83.69413,0,26,0,0,25,0
+atlas_PHerc0490B_0,atlas,Guide1,1,2.5,1595,85.95519,2,8,25,7,7,5
+atlas_PHerc0490B_0,atlas,Guide3,3,2.5 6 -2,1595,86.28648,0,0,26,0,0,0
+atlas_PHerc0490B_0,atlas,Guide5,5,2.5 6 -2 8 5.5,1595,92.69116,0,0,26,0,0,0
+atlas_PHerc0490B_0,atlas,Jitter1,1,3.5,1595,86.38185,2,17,25,16,17,15
+atlas_PHerc0490B_0,atlas,Jitter3,3,3.5 5 -3,1595,88.46438,0,0,26,0,0,0
+atlas_PHerc0490B_0,atlas,Jitter5,5,3.5 5 -3 9 6.5,1595,93.66187,0,0,26,0,0,0
+atlas_PHerc0490B_1,atlas,Adaptive,0,,1595,99.4648,0,0,0,0,0,0
+atlas_PHerc0490B_1,atlas,Guide1,1,-0,1595,99.4648,0,0,0,0,0,0
+atlas_PHerc0490B_1,atlas,Guide3,3,-0 -0.5 0.5,1595,99.57185,0,0,0,0,0,0
+atlas_PHerc0490B_1,atlas,Guide5,5,-0 -0.5 0.5 1 -1,1595,99.71309,0,0,0,0,0,0
+atlas_PHerc0490B_1,atlas,Jitter1,1,-1,1595,99.61796,0,0,0,0,0,0
+atlas_PHerc0490B_1,atlas,Jitter3,3,-1 -1.5 -0.5,1595,99.72765,0,0,0,0,0,0
+atlas_PHerc0490B_1,atlas,Jitter5,5,-1 -1.5 -0.5 2 0,1595,99.47219,0,0,0,0,0,0
+atlas_PHerc0800_0,atlas,Adaptive,0,,1595,97.54877,0,2,0,0,2,0
+atlas_PHerc0800_0,atlas,Guide1,1,-1.5,1595,96.95792,0,4,0,2,4,1
+atlas_PHerc0800_0,atlas,Guide3,3,-1.5 1.5 0.5,1595,97.43752,0,2,0,0,2,0
+atlas_PHerc0800_0,atlas,Guide5,5,-1.5 1.5 0.5 -0.5 0.5,1595,97.47261,0,2,0,0,2,0
+atlas_PHerc0800_0,atlas,Jitter1,1,-2.5,1595,96.03961,1,5,0,3,4,1
+atlas_PHerc0800_0,atlas,Jitter3,3,-2.5 0.5 1.5,1595,97.79162,0,0,2,0,0,0
+atlas_PHerc0800_0,atlas,Jitter5,5,-2.5 0.5 1.5 0.5 -0.5,1595,97.83797,0,0,2,0,0,0
+atlas_PHerc0800_1,atlas,Adaptive,0,,1595,87.98963,4,75,0,0,75,0
+atlas_PHerc0800_1,atlas,Guide1,1,0.5,1595,87.47314,5,81,0,6,81,1
+atlas_PHerc0800_1,atlas,Guide3,3,0.5 -0.5 -6,1595,95.61014,0,0,75,0,0,0
+atlas_PHerc0800_1,atlas,Guide5,5,0.5 -0.5 -6 -0 0,1595,95.44013,0,0,75,0,0,0
+atlas_PHerc0800_1,atlas,Jitter1,1,1.5,1595,86.12969,6,89,0,14,89,4
+atlas_PHerc0800_1,atlas,Jitter3,3,1.5 0.5 -5,1595,94.17869,0,0,75,0,0,0
+atlas_PHerc0800_1,atlas,Jitter5,5,1.5 0.5 -5 -1 1,1595,93.84358,0,0,75,0,0,0
+atlas_PHerc0175A_2,prospective,Adaptive,0,,1595,99.93727,0,0,0,0,0,0
+atlas_PHerc0175A_2,prospective,Guide1,1,1,1595,99.93514,0,0,0,0,0,0
+atlas_PHerc0175A_2,prospective,Guide3,3,1 1.5 0,1595,99.77029,0,0,0,0,0,0
+atlas_PHerc0175A_2,prospective,Guide5,5,1 1.5 0 0 -0,1595,99.75521,0,0,0,0,0,0
+atlas_PHerc0175A_2,prospective,Jitter1,1,2,1595,99.88305,0,0,0,0,0,0
+atlas_PHerc0175A_2,prospective,Jitter3,3,2 2.5 -1,1595,99.39729,0,0,0,0,0,0
+atlas_PHerc0175A_2,prospective,Jitter5,5,2 2.5 -1 1 1,1595,99.40404,0,0,0,0,0,0
+atlas_PHerc0175B_2,prospective,Adaptive,0,,1595,96.1535,2,2,0,0,2,0
+atlas_PHerc0175B_2,prospective,Guide1,1,0,1595,96.1535,2,2,0,0,2,0
+atlas_PHerc0175B_2,prospective,Guide3,3,0 1 3,1595,97.58601,0,0,2,0,0,0
+atlas_PHerc0175B_2,prospective,Guide5,5,0 1 3 -0.5 1,1595,97.39201,0,0,2,0,0,0
+atlas_PHerc0175B_2,prospective,Jitter1,1,-1,1595,95.12404,2,2,0,0,2,0
+atlas_PHerc0175B_2,prospective,Jitter3,3,-1 0 2,1595,96.81078,0,0,2,0,0,0
+atlas_PHerc0175B_2,prospective,Jitter5,5,-1 0 2 0.5 2,1595,96.04238,1,1,1,0,1,0
+atlas_PHerc0191_2,prospective,Adaptive,0,,1595,99.03911,0,0,0,0,0,0
+atlas_PHerc0191_2,prospective,Guide1,1,1.5,1595,98.71862,0,0,0,0,0,0
+atlas_PHerc0191_2,prospective,Guide3,3,1.5 -0 1,1595,99.00192,0,0,0,0,0,0
+atlas_PHerc0191_2,prospective,Guide5,5,1.5 -0 1 0.5 -1,1595,98.92286,0,0,0,0,0,0
+atlas_PHerc0191_2,prospective,Jitter1,1,0.5,1595,98.99586,0,0,0,0,0,0
+atlas_PHerc0191_2,prospective,Jitter3,3,0.5 1 0,1595,98.72266,0,0,0,0,0,0
+atlas_PHerc0191_2,prospective,Jitter5,5,0.5 1 0 1.5 0,1595,98.22978,0,0,0,0,0,0
+atlas_PHerc0257_2,prospective,Adaptive,0,,1595,98.28012,0,0,0,0,0,0
+atlas_PHerc0257_2,prospective,Guide1,1,4.5,1595,98.14477,0,0,0,0,0,0
+atlas_PHerc0257_2,prospective,Guide3,3,4.5 0.5 1.5,1595,99.28525,0,0,0,0,0,0
+atlas_PHerc0257_2,prospective,Guide5,5,4.5 0.5 1.5 1.5 0,1595,99.51157,0,0,0,0,0,0
+atlas_PHerc0257_2,prospective,Jitter1,1,3.5,1595,99.29124,0,0,0,0,0,0
+atlas_PHerc0257_2,prospective,Jitter3,3,3.5 -0.5 2.5,1595,99.37768,0,0,0,0,0,0
+atlas_PHerc0257_2,prospective,Jitter5,5,3.5 -0.5 2.5 2.5 1,1595,99.11862,0,0,0,0,0,0
+atlas_PHerc0306B_2,prospective,Adaptive,0,,1595,99.43585,0,0,0,0,0,0
+atlas_PHerc0306B_2,prospective,Guide1,1,0.5,1595,99.59275,0,0,0,0,0,0
+atlas_PHerc0306B_2,prospective,Guide3,3,0.5 -0 0,1595,99.59091,0,0,0,0,0,0
+atlas_PHerc0306B_2,prospective,Guide5,5,0.5 -0 0 1.5 2,1595,99.88479,0,0,0,0,0,0
+atlas_PHerc0306B_2,prospective,Jitter1,1,1.5,1595,99.77953,0,0,0,0,0,0
+atlas_PHerc0306B_2,prospective,Jitter3,3,1.5 -1 1,1595,99.73946,0,0,0,0,0,0
+atlas_PHerc0306B_2,prospective,Jitter5,5,1.5 -1 1 0.5 3,1595,99.80849,0,0,0,0,0,0
+atlas_PHerc0343_2,prospective,Adaptive,0,,1595,95.75309,0,0,0,0,0,0
+atlas_PHerc0343_2,prospective,Guide1,1,0,1595,95.75309,0,0,0,0,0,0
+atlas_PHerc0343_2,prospective,Guide3,3,0 -2 -1,1595,96.97459,0,0,0,0,0,0
+atlas_PHerc0343_2,prospective,Guide5,5,0 -2 -1 1.5 -3,1595,98.69524,0,0,0,0,0,0
+atlas_PHerc0343_2,prospective,Jitter1,1,1,1595,94.98523,0,0,0,0,0,0
+atlas_PHerc0343_2,prospective,Jitter3,3,1 -3 -2,1595,97.11923,0,0,0,0,0,0
+atlas_PHerc0343_2,prospective,Jitter5,5,1 -3 -2 2.5 -4,1595,98.96729,0,0,0,0,0,0
+atlas_PHerc0358_2,prospective,Adaptive,0,,1595,99.87051,0,0,0,0,0,0
+atlas_PHerc0358_2,prospective,Guide1,1,1,1595,99.80578,0,0,0,0,0,0
+atlas_PHerc0358_2,prospective,Guide3,3,1 0.5 -0.5,1595,99.90018,0,0,0,0,0,0
+atlas_PHerc0358_2,prospective,Guide5,5,1 0.5 -0.5 0 -0.5,1595,99.89452,0,0,0,0,0,0
+atlas_PHerc0358_2,prospective,Jitter1,1,0,1595,99.87051,0,0,0,0,0,0
+atlas_PHerc0358_2,prospective,Jitter3,3,0 1.5 0.5,1595,99.58002,0,0,0,0,0,0
+atlas_PHerc0358_2,prospective,Jitter5,5,0 1.5 0.5 1 -1.5,1595,99.59928,0,0,0,0,0,0
+atlas_PHerc0483A_2,prospective,Adaptive,0,,1595,97.82284,0,0,0,0,0,0
+atlas_PHerc0483A_2,prospective,Guide1,1,1.5,1595,98.67274,0,0,0,0,0,0
+atlas_PHerc0483A_2,prospective,Guide3,3,1.5 2.5 2,1595,99.12356,0,0,0,0,0,0
+atlas_PHerc0483A_2,prospective,Guide5,5,1.5 2.5 2 0.5 -0.5,1595,99.41908,0,0,0,0,0,0
+atlas_PHerc0483A_2,prospective,Jitter1,1,0.5,1595,98.21146,0,0,0,0,0,0
+atlas_PHerc0483A_2,prospective,Jitter3,3,0.5 3.5 1,1595,99.11371,0,0,0,0,0,0
+atlas_PHerc0483A_2,prospective,Jitter5,5,0.5 3.5 1 -0.5 0.5,1595,99.00293,0,0,0,0,0,0
+atlas_PHerc0483B_2,prospective,Adaptive,0,,1595,99.76669,0,0,0,0,0,0
+atlas_PHerc0483B_2,prospective,Guide1,1,-1,1595,99.38897,0,0,0,0,0,0
+atlas_PHerc0483B_2,prospective,Guide3,3,-1 0 1,1595,99.91949,0,0,0,0,0,0
+atlas_PHerc0483B_2,prospective,Guide5,5,-1 0 1 1 0,1595,99.95568,0,0,0,0,0,0
+atlas_PHerc0483B_2,prospective,Jitter1,1,0,1595,99.76669,0,0,0,0,0,0
+atlas_PHerc0483B_2,prospective,Jitter3,3,0 1 2,1595,99.98519,0,0,0,0,0,0
+atlas_PHerc0483B_2,prospective,Jitter5,5,0 1 2 0 -1,1595,99.96627,0,0,0,0,0,0
+atlas_PHerc0490A_2,prospective,Adaptive,0,,1595,90.07824,13,29,0,0,25,0
+atlas_PHerc0490A_2,prospective,Guide1,1,-3,1595,93.83695,4,6,23,0,5,0
+atlas_PHerc0490A_2,prospective,Guide3,3,-3 -5.5 0.5,1595,93.83908,13,27,3,1,24,1
+atlas_PHerc0490A_2,prospective,Guide5,5,-3 -5.5 0.5 -0.5 -4.5,1595,97.02528,0,0,29,0,0,0
+atlas_PHerc0490A_2,prospective,Jitter1,1,-4,1595,94.19332,2,2,27,0,1,0
+atlas_PHerc0490A_2,prospective,Jitter3,3,-4 -4.5 -0.5,1595,94.47053,5,15,14,0,13,0
+atlas_PHerc0490A_2,prospective,Jitter5,5,-4 -4.5 -0.5 0.5 -3.5,1595,96.69039,0,0,29,0,0,0
+atlas_PHerc0490B_2,prospective,Adaptive,0,,1595,98.58963,0,0,0,0,0,0
+atlas_PHerc0490B_2,prospective,Guide1,1,0.5,1595,98.80973,0,0,0,0,0,0
+atlas_PHerc0490B_2,prospective,Guide3,3,0.5 2.5 2,1595,99.34467,0,0,0,0,0,0
+atlas_PHerc0490B_2,prospective,Guide5,5,0.5 2.5 2 -1 0,1595,99.38095,0,0,0,0,0,0
+atlas_PHerc0490B_2,prospective,Jitter1,1,-0.5,1595,98.2761,0,0,0,0,0,0
+atlas_PHerc0490B_2,prospective,Jitter3,3,-0.5 1.5 3,1595,99.51587,0,0,0,0,0,0
+atlas_PHerc0490B_2,prospective,Jitter5,5,-0.5 1.5 3 0 -1,1595,99.54638,0,0,0,0,0,0
+atlas_PHerc0800_2,prospective,Adaptive,0,,1595,98.21828,0,0,0,0,0,0
+atlas_PHerc0800_2,prospective,Guide1,1,2,1595,99.04674,0,0,0,0,0,0
+atlas_PHerc0800_2,prospective,Guide3,3,2 -0 1.5,1595,99.13526,0,0,0,0,0,0
+atlas_PHerc0800_2,prospective,Guide5,5,2 -0 1.5 -0.5 0.5,1595,98.89658,0,0,0,0,0,0
+atlas_PHerc0800_2,prospective,Jitter1,1,1,1595,98.73169,0,0,0,0,0,0
+atlas_PHerc0800_2,prospective,Jitter3,3,1 1 0.5,1595,98.67808,0,0,0,0,0,0
+atlas_PHerc0800_2,prospective,Jitter5,5,1 1 0.5 0.5 1.5,1595,98.79769,0,0,0,0,0,0
+pherc0814_46527__next_00,prospective,Adaptive,0,,1595,97.97833,0,0,0,0,0,0
+pherc0814_46527__next_00,prospective,Guide1,1,-1.5,1595,96.64651,0,0,0,0,0,0
+pherc0814_46527__next_00,prospective,Guide3,3,-1.5 1 0.5,1595,97.26534,0,0,0,0,0,0
+pherc0814_46527__next_00,prospective,Guide5,5,-1.5 1 0.5 3.5 0.5,1595,98.65228,0,0,0,0,0,0
+pherc0814_46527__next_00,prospective,Jitter1,1,-2.5,1595,94.95379,0,0,0,0,0,0
+pherc0814_46527__next_00,prospective,Jitter3,3,-2.5 0 -0.5,1595,95.74064,0,0,0,0,0,0
+pherc0814_46527__next_00,prospective,Jitter5,5,-2.5 0 -0.5 4.5 -0.5,1595,97.811,0,0,0,0,0,0
+pherc0814_46527__next_01,prospective,Adaptive,0,,1595,94.10467,0,17,0,0,17,0
+pherc0814_46527__next_01,prospective,Guide1,1,0,1595,94.10467,0,17,0,0,17,0
+pherc0814_46527__next_01,prospective,Guide3,3,0 2 4.5,1595,99.14517,0,0,17,0,0,0
+pherc0814_46527__next_01,prospective,Guide5,5,0 2 4.5 -0.5 -0.5,1595,99.17771,0,0,17,0,0,0
+pherc0814_46527__next_01,prospective,Jitter1,1,-1,1595,92.82314,0,26,0,9,26,6
+pherc0814_46527__next_01,prospective,Jitter3,3,-1 1 3.5,1595,98.21646,0,0,17,0,0,0
+pherc0814_46527__next_01,prospective,Jitter5,5,-1 1 3.5 -1.5 -1.5,1595,98.13362,0,0,17,0,0,0
+pherc0814_46527__next_02,prospective,Adaptive,0,,1595,99.11157,0,0,0,0,0,0
+pherc0814_46527__next_02,prospective,Guide1,1,1.5,1595,98.52481,0,0,0,0,0,0
+pherc0814_46527__next_02,prospective,Guide3,3,1.5 -0.5 -1,1595,99.23189,0,0,0,0,0,0
+pherc0814_46527__next_02,prospective,Guide5,5,1.5 -0.5 -1 -0 -1,1595,99.66991,0,0,0,0,0,0
+pherc0814_46527__next_02,prospective,Jitter1,1,0.5,1595,98.97035,0,0,0,0,0,0
+pherc0814_46527__next_02,prospective,Jitter3,3,0.5 -1.5 -2,1595,99.62026,0,0,0,0,0,0
+pherc0814_46527__next_02,prospective,Jitter5,5,0.5 -1.5 -2 1 0,1595,99.63863,0,0,0,0,0,0
+pherc0814_46527__next_03,prospective,Adaptive,0,,1595,89.47551,0,5,0,0,5,0
+pherc0814_46527__next_03,prospective,Guide1,1,-2,1595,93.10894,0,0,5,0,0,0
+pherc0814_46527__next_03,prospective,Guide3,3,-2 -1.5 -1.5,1595,93.82315,0,0,5,0,0,0
+pherc0814_46527__next_03,prospective,Guide5,5,-2 -1.5 -1.5 -2 -2,1595,93.63124,0,0,5,0,0,0
+pherc0814_46527__next_03,prospective,Jitter1,1,-3,1595,93.77081,0,0,5,0,0,0
+pherc0814_46527__next_03,prospective,Jitter3,3,-3 -0.5 -0.5,1595,91.54993,0,9,0,4,9,1
+pherc0814_46527__next_03,prospective,Jitter5,5,-3 -0.5 -0.5 -3 -1,1595,91.56235,0,8,0,3,8,1
+pherc0814_46527__next_04,prospective,Adaptive,0,,1595,95.70725,0,6,0,0,6,0
+pherc0814_46527__next_04,prospective,Guide1,1,1,1595,95.39433,0,10,0,4,10,2
+pherc0814_46527__next_04,prospective,Guide3,3,1 -2.5 0,1595,95.26737,0,11,0,5,11,3
+pherc0814_46527__next_04,prospective,Guide5,5,1 -2.5 0 -5 -0,1595,96.19978,0,0,6,0,0,0
+pherc0814_46527__next_04,prospective,Jitter1,1,2,1595,94.57407,0,13,0,7,13,3
+pherc0814_46527__next_04,prospective,Jitter3,3,2 -1.5 -1,1595,94.83491,0,13,0,7,13,3
+pherc0814_46527__next_04,prospective,Jitter5,5,2 -1.5 -1 -6 -1,1595,95.45282,0,0,6,0,0,0
+pherc1447_w062__next_00,prospective,Adaptive,0,,1595,92.70508,0,0,0,0,0,0
+pherc1447_w062__next_00,prospective,Guide1,1,-1,1595,92.56447,0,0,0,0,0,0
+pherc1447_w062__next_00,prospective,Guide3,3,-1 5 -3.5,1595,99.47834,0,0,0,0,0,0
+pherc1447_w062__next_00,prospective,Guide5,5,-1 5 -3.5 1 1,1595,99.20821,0,0,0,0,0,0
+pherc1447_w062__next_00,prospective,Jitter1,1,0,1595,92.70508,0,0,0,0,0,0
+pherc1447_w062__next_00,prospective,Jitter3,3,0 4 -2.5,1595,99.27279,0,0,0,0,0,0
+pherc1447_w062__next_00,prospective,Jitter5,5,0 4 -2.5 0 0,1595,99.29165,0,0,0,0,0,0
+pherc1447_w062__next_01,prospective,Adaptive,0,,1595,93.64404,0,0,0,0,0,0
+pherc1447_w062__next_01,prospective,Guide1,1,4.5,1595,92.63077,0,0,0,0,0,0
+pherc1447_w062__next_01,prospective,Guide3,3,4.5 4.5 -0.5,1595,93.03657,0,0,0,0,0,0
+pherc1447_w062__next_01,prospective,Guide5,5,4.5 4.5 -0.5 -3 -2,1595,99.77482,0,0,0,0,0,0
+pherc1447_w062__next_01,prospective,Jitter1,1,3.5,1595,93.81393,0,0,0,0,0,0
+pherc1447_w062__next_01,prospective,Jitter3,3,3.5 3.5 -1.5,1595,93.59182,0,0,0,0,0,0
+pherc1447_w062__next_01,prospective,Jitter5,5,3.5 3.5 -1.5 -2 -3,1595,98.91457,0,0,0,0,0,0
+pherc1447_w062__next_02,prospective,Adaptive,0,,1595,97.50748,0,0,0,0,0,0
+pherc1447_w062__next_02,prospective,Guide1,1,0.5,1595,97.72336,0,0,0,0,0,0
+pherc1447_w062__next_02,prospective,Guide3,3,0.5 0 -0.5,1595,98.14067,0,0,0,0,0,0
+pherc1447_w062__next_02,prospective,Guide5,5,0.5 0 -0.5 0.5 3.5,1595,99.30526,0,0,0,0,0,0
+pherc1447_w062__next_02,prospective,Jitter1,1,-0.5,1595,97.15077,0,0,0,0,0,0
+pherc1447_w062__next_02,prospective,Jitter3,3,-0.5 -1 0.5,1595,96.52053,0,0,0,0,0,0
+pherc1447_w062__next_02,prospective,Jitter5,5,-0.5 -1 0.5 1.5 2.5,1595,98.29342,0,0,0,0,0,0
+pherc1447_w062__next_03,prospective,Adaptive,0,,1595,96.69529,0,0,0,0,0,0
+pherc1447_w062__next_03,prospective,Guide1,1,0,1595,96.69529,0,0,0,0,0,0
+pherc1447_w062__next_03,prospective,Guide3,3,0 -2 -0.5,1595,98.0568,0,0,0,0,0,0
+pherc1447_w062__next_03,prospective,Guide5,5,0 -2 -0.5 -0.5 -1,1595,98.01526,0,0,0,0,0,0
+pherc1447_w062__next_03,prospective,Jitter1,1,1,1595,95.96133,0,0,0,0,0,0
+pherc1447_w062__next_03,prospective,Jitter3,3,1 -3 0.5,1595,97.53983,0,0,0,0,0,0
+pherc1447_w062__next_03,prospective,Jitter5,5,1 -3 0.5 -1.5 0,1595,97.547,0,0,0,0,0,0
+pherc1447_w062__next_04,prospective,Adaptive,0,,1595,82.71776,96,129,0,0,129,0
+pherc1447_w062__next_04,prospective,Guide1,1,3,1595,87.60898,78,106,23,0,106,0
+pherc1447_w062__next_04,prospective,Guide3,3,3 11 4.5,1595,95.29264,0,0,129,0,0,0
+pherc1447_w062__next_04,prospective,Guide5,5,3 11 4.5 2 -0.5,1595,95.90105,0,0,129,0,0,0
+pherc1447_w062__next_04,prospective,Jitter1,1,2,1595,86.46236,83,116,13,0,116,0
+pherc1447_w062__next_04,prospective,Jitter3,3,2 10 3.5,1595,94.9723,0,2,127,0,1,0
+pherc1447_w062__next_04,prospective,Jitter5,5,2 10 3.5 3 0.5,1595,95.17363,0,2,127,0,1,0
+pherc1447_w062__irregular_00,eight,Adaptive,0,,1153,99.6331,0,0,0,0,0,0
+pherc1447_w062__irregular_00,eight,Guide1,1,2,1153,100.0,0,0,0,0,0,0
+pherc1447_w062__irregular_00,eight,Guide3,3,2 2 0.5,1153,100.0,0,0,0,0,0,0
+pherc1447_w062__irregular_00,eight,Guide5,5,2 2 0.5 2 0,1153,100.0,0,0,0,0,0,0
+pherc1447_w062__irregular_00,eight,Jitter1,1,1,1153,100.0,0,0,0,0,0,0
+pherc1447_w062__irregular_00,eight,Jitter3,3,1 3 -0.5,1153,100.0,0,0,0,0,0,0
+pherc1447_w062__irregular_00,eight,Jitter5,5,1 3 -0.5 3 -1,1153,100.0,0,0,0,0,0,0
+pherc1447_w062__irregular_01,eight,Adaptive,0,,1153,97.94776,0,0,0,0,0,0
+pherc1447_w062__irregular_01,eight,Guide1,1,2,1153,96.25142,0,0,0,0,0,0
+pherc1447_w062__irregular_01,eight,Guide3,3,2 -2 -2,1153,99.25389,0,0,0,0,0,0
+pherc1447_w062__irregular_01,eight,Guide5,5,2 -2 -2 -0.5 1.5,1153,99.8986,0,0,0,0,0,0
+pherc1447_w062__irregular_01,eight,Jitter1,1,3,1153,94.39309,0,0,0,0,0,0
+pherc1447_w062__irregular_01,eight,Jitter3,3,3 -1 -3,1153,99.3872,0,0,0,0,0,0
+pherc1447_w062__irregular_01,eight,Jitter5,5,3 -1 -3 -1.5 0.5,1153,99.6766,0,0,0,0,0,0
+pherc1447_w062__irregular_02,eight,Adaptive,0,,1153,97.08355,0,0,0,0,0,0
+pherc1447_w062__irregular_02,eight,Guide1,1,-3.5,1153,97.40957,0,0,0,0,0,0
+pherc1447_w062__irregular_02,eight,Guide3,3,-3.5 0.5 -2.5,1153,98.8352,0,0,0,0,0,0
+pherc1447_w062__irregular_02,eight,Guide5,5,-3.5 0.5 -2.5 -0 3,1153,99.99137,0,0,0,0,0,0
+pherc1447_w062__irregular_02,eight,Jitter1,1,-4.5,1153,96.53429,0,0,0,0,0,0
+pherc1447_w062__irregular_02,eight,Jitter3,3,-4.5 -0.5 -3.5,1153,97.561,0,0,0,0,0,0
+pherc1447_w062__irregular_02,eight,Jitter5,5,-4.5 -0.5 -3.5 1 2,1153,99.92245,0,0,0,0,0,0
+pherc1447_w062__irregular_03,eight,Adaptive,0,,1153,99.97748,0,0,0,0,0,0
+pherc1447_w062__irregular_03,eight,Guide1,1,1,1153,99.98549,0,0,0,0,0,0
+pherc1447_w062__irregular_03,eight,Guide3,3,1 0.5 0,1153,99.98612,0,0,0,0,0,0
+pherc1447_w062__irregular_03,eight,Guide5,5,1 0.5 0 1 0.5,1153,99.98673,0,0,0,0,0,0
+pherc1447_w062__irregular_03,eight,Jitter1,1,0,1153,99.97748,0,0,0,0,0,0
+pherc1447_w062__irregular_03,eight,Jitter3,3,0 -0.5 -1,1153,99.9331,0,0,0,0,0,0
+pherc1447_w062__irregular_03,eight,Jitter5,5,0 -0.5 -1 2 -0.5,1153,99.90191,0,0,0,0,0,0
+pherc1667_w030__irregular_00,eight,Adaptive,0,,1153,100.0,0,0,0,0,0,0
+pherc1667_w030__irregular_00,eight,Guide1,1,-0,1153,100.0,0,0,0,0,0,0
+pherc1667_w030__irregular_00,eight,Guide3,3,-0 0.5 -0,1153,100.0,0,0,0,0,0,0
+pherc1667_w030__irregular_00,eight,Guide5,5,-0 0.5 -0 0 0,1153,100.0,0,0,0,0,0,0
+pherc1667_w030__irregular_00,eight,Jitter1,1,1,1153,100.0,0,0,0,0,0,0
+pherc1667_w030__irregular_00,eight,Jitter3,3,1 1.5 1,1153,100.0,0,0,0,0,0,0
+pherc1667_w030__irregular_00,eight,Jitter5,5,1 1.5 1 -1 1,1153,100.0,0,0,0,0,0,0
+pherc1667_w030__irregular_01,eight,Adaptive,0,,1153,94.78462,0,0,0,0,0,0
+pherc1667_w030__irregular_01,eight,Guide1,1,-3,1153,98.37693,0,0,0,0,0,0
+pherc1667_w030__irregular_01,eight,Guide3,3,-3 -4.5 1,1153,98.29828,0,0,0,0,0,0
+pherc1667_w030__irregular_01,eight,Guide5,5,-3 -4.5 1 -1.5 -1,1153,99.07053,0,0,0,0,0,0
+pherc1667_w030__irregular_01,eight,Jitter1,1,-2,1153,97.80056,0,0,0,0,0,0
+pherc1667_w030__irregular_01,eight,Jitter3,3,-2 -5.5 0,1153,98.0047,0,0,0,0,0,0
+pherc1667_w030__irregular_01,eight,Jitter5,5,-2 -5.5 0 -2.5 0,1153,98.02007,0,0,0,0,0,0
+pherc1667_w030__irregular_02,eight,Adaptive,0,,1153,90.28291,3,41,0,0,41,0
+pherc1667_w030__irregular_02,eight,Guide1,1,-1.5,1153,91.5103,0,27,14,0,27,0
+pherc1667_w030__irregular_02,eight,Guide3,3,-1.5 1 -5,1153,95.43292,0,0,41,0,0,0
+pherc1667_w030__irregular_02,eight,Guide5,5,-1.5 1 -5 0.5 -5.5,1153,97.76601,0,0,41,0,0,0
+pherc1667_w030__irregular_02,eight,Jitter1,1,-0.5,1153,90.74235,2,35,6,0,35,0
+pherc1667_w030__irregular_02,eight,Jitter3,3,-0.5 2 -4,1153,94.3884,0,6,35,0,5,0
+pherc1667_w030__irregular_02,eight,Jitter5,5,-0.5 2 -4 1.5 -4.5,1153,96.69184,0,0,41,0,0,0
+pherc1667_w030__irregular_03,eight,Adaptive,0,,1153,99.95189,0,0,0,0,0,0
+pherc1667_w030__irregular_03,eight,Guide1,1,0,1153,99.95189,0,0,0,0,0,0
+pherc1667_w030__irregular_03,eight,Guide3,3,0 1 0.5,1153,99.91628,0,0,0,0,0,0
+pherc1667_w030__irregular_03,eight,Guide5,5,0 1 0.5 0.5 0,1153,99.92913,0,0,0,0,0,0
+pherc1667_w030__irregular_03,eight,Jitter1,1,1,1153,99.84912,0,0,0,0,0,0
+pherc1667_w030__irregular_03,eight,Jitter3,3,1 2 1.5,1153,99.39897,0,0,0,0,0,0
+pherc1667_w030__irregular_03,eight,Jitter5,5,1 2 1.5 1.5 1,1153,99.48894,0,0,0,0,0,0

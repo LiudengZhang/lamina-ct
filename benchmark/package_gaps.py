@@ -68,7 +68,10 @@ In Surface, choose Leave open and paint over a doubtful part. The rim is
 protected. Stripes also include detached fragments. Removing a marked site
 clears its mark. Undo restores it. Recheck retained fibers and XY slices.
 The signal hint describes the starting fit and can miss layer jumps.
-The optional review note stays on your device.
+Use Inspect to check both sections at any sampled grid point without editing.
+Locate on XY works only inside this small stack. Opposing depth changes can
+be compared with the experimental local correction. Check both versions.
+The optional review note and timer stay on your device.
 
 The two tifxyz folders are inspection crops for a separate scratch project.
 They start at full mesh row {r}, column {c} and contain {h} rows by {w} columns.

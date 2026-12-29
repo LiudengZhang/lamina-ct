@@ -9,6 +9,7 @@ from PIL import Image
 from scipy import ndimage
 
 from . import cli
+from .channels import add_ink_option
 
 RIM = 15
 MAX_SIDE = 80
@@ -196,6 +197,8 @@ def run(args):
     if args.xyz is not None and args.redo is None:
         raise ValueError("Use --xyz with --redo N. Select a missing vertex with --at")
     if args.list or args.preview:
+        if getattr(args, "keep_ink", False):
+            raise ValueError("--keep-ink requires a repair with --out")
         if args.out or args.review:
             raise ValueError("Omit --out and --review in inspection mode")
         prepare(args)
@@ -257,6 +260,7 @@ def main(argv=None):
         help="Crop origin at selected level",
     )
     p.add_argument("--out", type=Path, help="New tifxyz directory")
+    add_ink_option(p)
     p.add_argument(
         "--review",
         type=Path,
