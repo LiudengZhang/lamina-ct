@@ -1,0 +1,362 @@
+{
+  "pherc0841_w00__hole40_00": {
+    "ct_uint8_sha256": "79ec90525d9f7ef28dfca5ed9625c6eb6a27a05a0f9491782fc9b323c38df36f",
+    "origin_xyz": [
+      2597,
+      2581,
+      487
+    ],
+    "shape_zyx": [
+      459,
+      213,
+      469
+    ],
+    "zero_known": 0,
+    "zero_target": 0
+  },
+  "pherc0841_w00__hole40_01": {
+    "ct_uint8_sha256": "002d2e79d6baad0449ac95b7087dd1c1edc84c0f2c3b171cc156910939869693",
+    "origin_xyz": [
+      3098,
+      2955,
+      2718
+    ],
+    "shape_zyx": [
+      386,
+      450,
+      402
+    ],
+    "zero_known": 0,
+    "zero_target": 0
+  },
+  "pherc0841_w00__hole40_02": {
+    "ct_uint8_sha256": "b23e12fed23371e6bd9c7acc8f6680931717ef544fac4bc12d3765472714abad",
+    "origin_xyz": [
+      2309,
+      2419,
+      2443
+    ],
+    "shape_zyx": [
+      443,
+      313,
+      480
+    ],
+    "zero_known": 0,
+    "zero_target": 0
+  },
+  "pherc0841_w00__hole40_03": {
+    "ct_uint8_sha256": "ab78b8ec958b925c97632e4549cc046e4cf5dd169c8b006dd1871d7b22791cac",
+    "origin_xyz": [
+      2060,
+      2390,
+      1652
+    ],
+    "shape_zyx": [
+      470,
+      258,
+      444
+    ],
+    "zero_known": 0,
+    "zero_target": 0
+  },
+  "pherc0841_w00__hole40_04": {
+    "ct_uint8_sha256": "3b9698b6e163ce1b4d01353a273f712d64b6c1b97858562dadf71e1dd7c4fb9f",
+    "origin_xyz": [
+      2913,
+      3965,
+      2176
+    ],
+    "shape_zyx": [
+      512,
+      402,
+      474
+    ],
+    "zero_known": 0,
+    "zero_target": 0
+  },
+  "pherc0841_w00__hole40_05": {
+    "ct_uint8_sha256": "752c46fbc4b568e48f18dc04cc7927d02074d505a92d6237050f6b2e000b3ea7",
+    "origin_xyz": [
+      2809,
+      2700,
+      2819
+    ],
+    "shape_zyx": [
+      470,
+      361,
+      438
+    ],
+    "zero_known": 0,
+    "zero_target": 0
+  },
+  "pherc0841_w00__hole40_06": {
+    "ct_uint8_sha256": "b4ffe681c54743ae904ecacfc7d5d1db1a770ef2d25a9c3817b5944ee2a01d27",
+    "origin_xyz": [
+      2357,
+      2423,
+      1737
+    ],
+    "shape_zyx": [
+      505,
+      258,
+      497
+    ],
+    "zero_known": 0,
+    "zero_target": 0
+  },
+  "pherc0841_w00__hole40_07": {
+    "ct_uint8_sha256": "e2a8d72ac3771da87cb4758d03f499f832212c73c93e1d2f49fd961af1f0e5f8",
+    "origin_xyz": [
+      3981,
+      3753,
+      411
+    ],
+    "shape_zyx": [
+      472,
+      452,
+      342
+    ],
+    "zero_known": 0,
+    "zero_target": 0
+  },
+  "pherc0841_w00__hole40_08": {
+    "ct_uint8_sha256": "d51938c48a524b3f04010a54f4d6e0efbcea18318d0995007dddc42105835148",
+    "origin_xyz": [
+      3119,
+      2836,
+      2193
+    ],
+    "shape_zyx": [
+      492,
+      390,
+      403
+    ],
+    "zero_known": 0,
+    "zero_target": 0
+  },
+  "pherc0841_w00__hole40_09": {
+    "ct_uint8_sha256": "18fd56758d8202df154b819aad3ebf17221b5b8be907a921fe7938167d158b8b",
+    "origin_xyz": [
+      2282,
+      2407,
+      927
+    ],
+    "shape_zyx": [
+      481,
+      389,
+      324
+    ],
+    "zero_known": 0,
+    "zero_target": 0
+  },
+  "pherc0841_w00__hole40_10": {
+    "ct_uint8_sha256": "ae88d8e662fef50bf696990472da549f0385b02ff6ed255e1e6bd6b5a223840c",
+    "origin_xyz": [
+      3983,
+      3840,
+      6
+    ],
+    "shape_zyx": [
+      506,
+      436,
+      364
+    ],
+    "zero_known": 0,
+    "zero_target": 0
+  },
+  "pherc0841_w00__hole40_11": {
+    "ct_uint8_sha256": "647bc6f55fb2e0c2ff830900b38f7f68ffce3c59c89c82709912d56e9abf4fc5",
+    "origin_xyz": [
+      2861,
+      4141,
+      1794
+    ],
+    "shape_zyx": [
+      497,
+      367,
+      503
+    ],
+    "zero_known": 0,
+    "zero_target": 0
+  },
+  "pherc1667_w030__hole40_00": {
+    "ct_uint8_sha256": "cc29d2a64f81d0707d165b4cba69a41ba0274ed315092f9ac5709b6b7b492460",
+    "origin_xyz": [
+      1764,
+      547,
+      2708
+    ],
+    "shape_zyx": [
+      451,
+      358,
+      386
+    ],
+    "zero_known": 2896,
+    "zero_target": 1600
+  },
+  "pherc1667_w030__hole40_01": {
+    "ct_uint8_sha256": "bfbe5f31c8f63b1035967affa3b6476a077db9c29ac99c59ef1b62a23402ffed",
+    "origin_xyz": [
+      2565,
+      2290,
+      7704
+    ],
+    "shape_zyx": [
+      488,
+      354,
+      412
+    ],
+    "zero_known": 0,
+    "zero_target": 0
+  },
+  "pherc1667_w030__hole40_02": {
+    "ct_uint8_sha256": "f106fb3a50bdc8fb7fff418bf036e62fe6b5a3a375e832da0adb02e2bb9fb2af",
+    "origin_xyz": [
+      995,
+      1821,
+      7799
+    ],
+    "shape_zyx": [
+      417,
+      462,
+      255
+    ],
+    "zero_known": 0,
+    "zero_target": 0
+  },
+  "pherc1667_w030__hole40_03": {
+    "ct_uint8_sha256": "90fc41ab8ea6fe9dd8591acd744606e19e166700cb128088402d3db81b6d5d78",
+    "origin_xyz": [
+      1014,
+      2442,
+      5223
+    ],
+    "shape_zyx": [
+      435,
+      375,
+      419
+    ],
+    "zero_known": 0,
+    "zero_target": 0
+  },
+  "pherc1667_w030__hole40_04": {
+    "ct_uint8_sha256": "73c5f5878341663e508f22fa276703593a71e26d4eaa3db6d4694ced74f17103",
+    "origin_xyz": [
+      992,
+      2253,
+      7433
+    ],
+    "shape_zyx": [
+      455,
+      412,
+      406
+    ],
+    "zero_known": 0,
+    "zero_target": 0
+  },
+  "pherc1667_w030__hole40_05": {
+    "ct_uint8_sha256": "55c46ff101cd196b8dfc002e6e7a18f007c658ea88ae7c512b46ac6e627e81e9",
+    "origin_xyz": [
+      1262,
+      2163,
+      8693
+    ],
+    "shape_zyx": [
+      431,
+      446,
+      383
+    ],
+    "zero_known": 0,
+    "zero_target": 0
+  },
+  "pherc1667_w030__hole40_06": {
+    "ct_uint8_sha256": "b85d1943c7b8e62d544860727942a0b935990d2a0b52fe3bfec2c4d50b72ea0b",
+    "origin_xyz": [
+      2509,
+      892,
+      5805
+    ],
+    "shape_zyx": [
+      459,
+      411,
+      392
+    ],
+    "zero_known": 0,
+    "zero_target": 0
+  },
+  "pherc1667_w030__hole40_07": {
+    "ct_uint8_sha256": "60d4da68e459b6ea3c445c465276b34ca56bf4869fe20d45b892be650d6c0e4a",
+    "origin_xyz": [
+      2275,
+      1726,
+      2907
+    ],
+    "shape_zyx": [
+      377,
+      468,
+      325
+    ],
+    "zero_known": 0,
+    "zero_target": 0
+  },
+  "pherc1667_w030__hole40_08": {
+    "ct_uint8_sha256": "943a297de95b3b75096a7233eb1f9d99021f0b3196c6816ae3a73b5d127eeb6c",
+    "origin_xyz": [
+      892,
+      2053,
+      7127
+    ],
+    "shape_zyx": [
+      386,
+      459,
+      280
+    ],
+    "zero_known": 0,
+    "zero_target": 0
+  },
+  "pherc1667_w030__hole40_09": {
+    "ct_uint8_sha256": "813e41114b793b7f5c39a8d1622a8b3d19ee3bdcb3e2a8bca3dda3fdd3e854a1",
+    "origin_xyz": [
+      2096,
+      2030,
+      3468
+    ],
+    "shape_zyx": [
+      428,
+      444,
+      273
+    ],
+    "zero_known": 868,
+    "zero_target": 52
+  },
+  "pherc1667_w030__hole40_10": {
+    "ct_uint8_sha256": "179a37bc4d1a1fb810b54e10d7bcfae592d1e71b0eccb16a8e3c2cf4a3671433",
+    "origin_xyz": [
+      2339,
+      2122,
+      1838
+    ],
+    "shape_zyx": [
+      459,
+      468,
+      243
+    ],
+    "zero_known": 0,
+    "zero_target": 0
+  },
+  "pherc1667_w030__hole40_11": {
+    "ct_uint8_sha256": "039af1e8e2a3227e1cda3cba0805a73dfd22cc736a80b475fdaae45acaa71877",
+    "origin_xyz": [
+      2792,
+      1028,
+      6366
+    ],
+    "shape_zyx": [
+      455,
+      456,
+      230
+    ],
+    "zero_known": 0,
+    "zero_target": 0
+  }
+}
