@@ -18,15 +18,19 @@ The full count includes valid vertices from the rest of the sheet. No inpainting
 
 ## Reproduce the result
 
-Use a full source checkout, Python 3.11+, curl, Chromium, Playwright for Python and the [native converter](native.md). Set `CHROME` and `VC` to the executable paths. Use a fresh work directory and allow at least 2 GiB of working space for conversion and verification.
+Use a full source checkout, Python 3.11+, curl, Chromium, Playwright for Python and the [native converter](native.md). Set `CHROME` and `VC` to the executable paths. Allow at least 2 GiB for conversion and verification. Choose one source for the full sheet before running the commands below.
+
+- **Already have the original?** Set `SOURCE` to the path of the unmodified `PHerc0814_20250929040153.tifxyz` directory. The browser test and full-copy replay can run offline with dependencies installed. The included inspection crop cannot replace the original.
+- **Need the original?** After installing the dependencies, run `python -m benchmark.natural --gap 1158` from the checkout with a fresh `work/natural` directory. This downloads data and rebuilds the CT proposal. Set `SOURCE=work/natural/meshes/PHerc0814_20250929040153.tifxyz`.
+
+Use new output paths. With no data server and no original mesh, you can still run `benchmark.native_complete` to check the bundled meshes and browser exports. The last two commands require the full sheet.
 
 ```sh
-python -m pip install ./downloads/lamina-ct-2.2.0.zip
+python -m pip install ./downloads/lamina-ct-2.2.1.zip
 python -m pip install playwright
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
-python -m benchmark.natural --gap 1158
 python -m benchmark.native_complete --chrome "$CHROME" --tool "$VC" --out work/browser
-lamina-example --source work/natural/meshes/PHerc0814_20250929040153.tifxyz \
+lamina-example --source "$SOURCE" \
   --panel work/browser/gap_1158.html --edits work/browser/partial_1158.zip \
   --out work/reviewed.tifxyz
 python -m benchmark.native_readback --tool "$VC" --surface work/reviewed.tifxyz
@@ -34,15 +38,18 @@ python -m benchmark.native_readback --tool "$VC" --surface work/reviewed.tifxyz
 
 The CT rebuild checks the source hashes. The browser uses the distributed example. Both gave the same panel ID in our build. The full-copy command checks source hashes and panel identity, replays the record, checks the change mask and reads back the saved XYZ. The [converter check](../benchmark/native_readback.py) verifies the UV correspondence and both triangles of every complete quad.
 
-We also installed the source ZIP outside the checkout in a fresh Python 3.12 environment. The five commands opened, the editor rendered identically and the CT fit matched the development fit exactly. We compared each of eight exports from the two real holes (one mark, partial, mixed and reject-all) with its window on a fresh full copy. All matched at float32 precision. These checks cover file handling and scripted edits. They do not measure tracing speed or verify a physical tear.
+**2.2.1 replay.** With the current ZIP installed outside the checkout, we repeated the offline browser export, applied it to the hash-verified cached original and converted the reviewed copy with VC3D. The reviewed XYZ digest and native counts above matched 2.2.0.
+
+**2.2.0 baseline.** We installed the original source ZIP outside the checkout in a fresh Python 3.12 environment. The five commands opened, the editor rendered identically and the CT fit matched the development fit exactly. We compared each of eight exports from the two real holes (one mark, partial, mixed and reject-all) with its window on a fresh full copy. All matched at float32 precision. These checks cover file handling and scripted edits. They do not measure tracing speed or verify a physical tear.
 
 ## Check the download
 
-The [source ZIP](../downloads/lamina-ct-2.2.0.zip) includes the solver, local editor assets, installation metadata, license and start guide. It omits datasets and benchmarks. To rebuild from the corresponding revision, run `python -m benchmark.package_cli --out work/package`. Compare extracted contents if compression libraries differ.
+The [2.2.1 source ZIP](../downloads/lamina-ct-2.2.1.zip) includes the solver, local editor assets, installation metadata, license and start guide. It omits datasets and benchmarks. To rebuild from the corresponding revision, run `python -m benchmark.package_cli --out work/package`. Compare extracted contents if compression libraries differ.
 
 | SHA-256 input | Digest |
 |---|---|
-| Source ZIP as distributed | `7f78650c4cfccc1ea192d487dc88a07b19dd4e6b7aa1becbcb8d046d223ff32c` |
+| Source ZIP 2.2.1 | `c56d27d871943e8c0f4e598299564a997642820cee763aaaf90f335c3ade35f6` |
+| [Source ZIP 2.2.0](../downloads/lamina-ct-2.2.0.zip) | `7f78650c4cfccc1ea192d487dc88a07b19dd4e6b7aa1becbcb8d046d223ff32c` |
 | [Browser ZIP](../examples/gap_1158.zip) | `a573251ea662fd5295e03496d4541af2f2bfa689d9960daeda7680929bf37fd3` |
 | Reviewed XYZ, C order, little-endian float32 | `670ce4865c0cbfe46c5b1c375ec4e8e827c8f494494206f1b705464be4c6f660` |
 

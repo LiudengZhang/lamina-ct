@@ -1,54 +1,56 @@
 # Lamina CT
 
-**Follow a papyrus sheet through a gap. Leave it open where the trace is uncertain.**
+**Reconstruct missing sections of a papyrus sheet from CT on a CPU.** Start with a trusted edge, rim or set of patches. Lamina follows the sheet through the scan and writes a new tifxyz mesh.
 
-Lamina uses local CT and the part of a surface you trust to propose a repair on CPU. Inspect the fibers and CT sections together, adjust a depth or exclude a possible tear, then save a new tifxyz mesh. The original stays untouched. No GPU or trained model is required.
+[**Try offline**](#try-the-offline-demo) · [**Install**](#use-your-own-mesh) · [**Results & replay**](DECEMBER.md)
 
-[**Try a real gap offline · 4.9 MiB**](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/gap_1158.zip) · [Install the CPU tools](#use-your-own-mesh) · [December results](DECEMBER.md)
+[![PHerc0139 winding 059. The same CT slice shows the approved strip, thin-plate extrapolation crossing layers, Lamina following the bend and the withheld reference.](results/edges.jpg)](results/edges.jpg)
 
-[![Two original PHerc0814 gaps. Each row shows the input, a boundary-only fill, the CT fit and both traces on the same XY slice.](results/natural.jpg)](TRIAL.md)
+**Look at the bend in the bottom row.** The orange thin-plate extrapolation crosses layers. Lamina’s green trace follows the same bend as the withheld reference. On this 80 × 80 patch, large errors or misses affected **6.72%** of the target with Lamina and **59.59%** with the thin plate. This was Lamina’s [worst of 13 edge extensions](results/edges.md#follow-the-turn-on-winding-059).
 
-**Look at the top right.** The green trace crosses a dark interval. The published mesh has no answer inside this gap. Would you join the two sides?
+## PHerc0139 · 42 matched tasks
 
-## Try the repair in a browser
+| Method | Failed tasks |
+|---|---:|
+| **Lamina CT** | **0 / 42** |
+| GrowPatch → SurfNet | 3 / 42 |
+| GrowPatch | 9 / 42 |
+| SurfNet alone | 22 / 42 |
 
-1. Extract the [example ZIP](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/gap_1158.zip) and open `gap_1158.html` locally. In **XY slices**, toggle **Proposal** and follow the sheet through adjacent slices.
-2. Select **Inspect on surface** → **Leave weak area open**. You should see 292 points left open and 866 still proposed. Inspect both sections before deciding what to keep.
-3. Choose **Download partial tifxyz**. Keep the ZIP with the HTML. The download contains an inspection crop and the edit record. [Replay it on the full public mesh](START.md#put-your-decision-on-a-full-copy) or [see how to reject the whole repair](PARTIAL.md).
+Lamina passed [one edge and two scattered-patch tasks](DECEMBER.md#where-the-outcomes-differed) where GrowPatch → SurfNet failed. Both passed the other 39. We ran Lamina without manual marks and used published results for the other methods. A task fails if over 10% of target points are unmatched or off by at least half the local winding spacing.
 
-The editor works offline. These are real gaps in an auto-grown mesh. Neither has a verified tear boundary. To practice with a known answer, [try a deliberately hidden patch on PHerc0139](results/transfer.md#try-either-failure-offline).
+**Limits.** These are simulated gaps on real CT, covering 42 of 80 tasks. Locations repeat and overlap development. The default fit failed on [3 of 12 additional holes](results/transfer.md). Both tested layouts failed at [one PHerc1447 site](results/context.md#two-additional-locations).
+
+## Try the offline demo
+
+On PHerc0814, a real gap in the mesh crosses a dark interval in the scan. The [CT sections](TRIAL.md) leave the sheet’s path uncertain. Try leaving that part open.
+
+1. Extract the [example ZIP · 4.9 MiB](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/gap_1158.zip) and open `gap_1158.html` in a desktop browser. No installation needed.
+2. In **XY slices**, toggle **Proposal**. Choose **Inspect on surface** → **Leave weak area open**.
+3. Choose **Download partial tifxyz**. Keep the edit ZIP and HTML together to [apply the decision to a full copy](START.md#put-your-decision-on-a-full-copy).
+
+| Proposed surface | After leaving the weak area open |
+|---|---|
+| <img src="results/weak.png" width="210" alt="Orange highlights a weak area across the gap."> | <img src="results/excluded.png" width="210" alt="Stripes show where the reviewer withheld geometry."> |
+
+The export retains 866 candidates and leaves 292 points open. The gap has no reference surface. The [VC3D check](results/roundtrip.md) verifies the saved geometry and connectivity.
 
 ## Use your own mesh
 
-Download the [small source package · 101 KiB](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/downloads/lamina-ct-2.2.1.zip). In a Python 3.11+ virtual environment, run
+Download the [2.2.1 source ZIP · 101 KiB](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/downloads/lamina-ct-2.2.1.zip). In a Python 3.11+ virtual environment, run
 
 ```sh
 python -m pip install ./lamina-ct-2.2.1.zip
 lamina-repair --sheet original.tifxyz --list
 ```
 
-With a full checkout use `python -m pip install .` instead. The CLI reads registered Zarr v2 arrays, including OME-Zarr levels. Check voxel scale and crop origin before fitting. On dense scans, add [`--require-chunks`](results/chunks.md) to stop before export if local CT blocks are missing.
+Use registered Zarr v2 or OME-Zarr levels. Check scale and origin first. For dense scans, [require complete CT blocks](results/chunks.md). The offline editor supports [small enclosed gaps](START.md#work-on-your-own-scroll) up to 80 × 80 with a complete 15-cell rim. Inspect [edge extensions and larger spans](EXTEND.md) in a CT viewer.
 
-| Starting geometry | Workflow |
-|---|---|
-| A hole with an intact rim | [Review first and merge into a copy](START.md#work-on-your-own-scroll) |
-| A trace that may have jumped layers | [Retrace a selected square](REPAIR.md#retrace-a-suspect-square) |
-| One open edge | [Continue from an approved strip](EXTEND.md) |
-| Two strips or scattered patches | [Fit a larger span](EXTEND.md#span-a-large-square) |
-| Custom masks or fixed XYZ points | [Supply explicit inputs](STUDIES.md#use-your-own-mesh) |
+<details>
+<summary>More workflows and implementation notes</summary>
 
-Browser editing is for small repairs up to 80 × 80 with a complete 15-cell rim. Check large repairs and extensions in a CT viewer. [Preserve a registered ink channel](CHANNELS.md) separately when needed.
+[Retrace a suspect patch](REPAIR.md#retrace-a-suspect-square) · [Explicit masks and XYZ pins](STUDIES.md#use-your-own-mesh) · [Preserve ink channels](CHANNELS.md) · [Solver](STUDIES.md#what-changed-in-the-solver) · [All experiments](benchmark/README.md)
 
-## Can it follow a bend?
+</details>
 
-[![The same PHerc0139 surface and XY slice with one strip, a thin plate, Lamina and the hidden reference.](results/edges.jpg)](results/edges.md)
-
-The orange line cuts across windings. The green line follows the bend. This was Lamina’s worst result among [13 small one-sided extensions](results/edges.md) on PHerc0139. Large errors or misses affected 6.72% here, compared with 20.72% in the published GrowPatch → SurfNet result. The orange line shows our thin-plate control. Competitor meshes were unavailable for this figure.
-
-All 13 extensions passed the benchmark’s 10% threshold. They share eight centers, five seen in earlier hole tests. On the remaining three centers GrowPatch scored higher on average. [See the largest loss](results/edges.md#when-another-method-works-better) and [compare all five input layouts](DECEMBER.md#what-the-comparison-shows).
-
-## Try it on PHerc0139
-
-From the full checkout after installation, run `python -m benchmark.edge_score` to rescore saved fits offline. To run the CPU tracer on the pictured case, use `python -m benchmark.edge_demo --fetch --out work/w059` with curl and a fresh output directory. [Reproduction instructions](results/edges.md#replay-or-rebuild)
-
-[Method](STUDIES.md#what-changed-in-the-solver) · [Benchmarks](benchmark/README.md) · [VC3D readback](results/native.md) · [MIT code](LICENSE) · [Data credits and CC BY-NC 4.0](ATTRIBUTION.md)
+[MIT software](LICENSE) · [Data credits and CC BY-NC 4.0](ATTRIBUTION.md)
