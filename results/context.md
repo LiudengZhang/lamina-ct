@@ -71,3 +71,16 @@ python -m benchmark.context_figure --cache work/ct --out work/context.png
 ```
 
 [Native readback](context_native.log) checked all 12 Span exports using Volume Cartographer. The CT scans and derived surfaces retain [CC BY-NC 4.0](../ATTRIBUTION.md).
+
+## Local expansion
+
+A smooth but stretched mesh can escape the sharp-bend check. The span command now prints a grid location when the peak 11 × 11 mean area reaches 1.5 times the median vertex area of the proposed square. Area is the magnitude of the cross product of the two grid derivatives. The window reflects at the square edges. This check uses only the exported geometry. Inspect the printed location in CT before accepting the copy.
+
+On the same 12 development tasks, the bend check flagged one of the two failures. Adding expansion flagged both, with no alerts on the ten passes. Both failures share **one** PHerc1447 site. We chose the threshold after seeing these ratios. Rerun with `python -m benchmark.span_stretch`.
+
+| Input | Peak ratio | Crop row, column | Bad or missing within 10 rows and columns |
+|---|---:|---|---:|
+| PHerc1447 patches | 2.10 | 44, 179 | 182/231 |
+| PHerc1447 strips | 1.62 | 49, 176 | 196/294 |
+
+Neighborhoods stop at the target edge. The largest ratio among passes was 1.085. The w056 patch with 9.52% bad cells produced no warning. This is a review cue with about 4 ms mean CPU cost here. It changes no coordinates, coverage or scores and rescues no failed tasks.

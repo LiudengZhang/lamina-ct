@@ -376,6 +376,11 @@ def run(args, *, select=None, joint_pins=False):
     if getattr(args, "span", False):
         import hashlib
 
+        from .stretch import warning
+
+        message = warning(xyz[solve], args.at)
+        if message:
+            print(message)
         digest = hashlib.sha256(np.packbits(known).tobytes())
         digest.update(xyz[known].astype("<f8").tobytes())
         meta["lamina_last_span"] = {
