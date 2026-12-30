@@ -18,7 +18,7 @@ TABLE = ROOT / "results/edge_pins.csv"
 MODES = ("one", "three", "minus1", "plus1", "minus8", "plus8")
 STRESS = tuple("three_" + mode for mode in MODES[2:])
 NOISE = dict(zip(MODES, (0, 0, -1, 1, -8, 8), strict=True))
-STRESS_PACK = BUNDLE.with_name("edge_stress.npz")
+STRESS_PACK = BUNDLE.with_name("edge_stress_center.npz")
 
 
 def panels():
@@ -43,7 +43,7 @@ def seed_for(q, k, s, points, mode):
     if offset:
         center = np.zeros_like(k)
         center[xy[0]] = True
-        normal = flow.axes(q.astype(float), k | s)[pin[k | s]][0]
+        normal = flow.axes(q.astype(float), k | s)[center[k | s]][0]
         a[center] = (a[center] + offset * normal).astype("f4")
     return a, k | pin, s & ~pin
 

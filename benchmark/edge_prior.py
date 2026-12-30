@@ -59,34 +59,38 @@ def cases(bundle):
             p, n, k, s, methods = edge_score.unpack(z, case)
             yield "development", case, p, n, k, s, methods["V1"], z
     with np.load(bundle) as z:
-        for case in side_transfer.CASES:
-            prefix = case["name"] + "_"
-            p = np.full((96, 136, 3), -1, "f4")
-            k = np.zeros(p.shape[:2], bool)
-            s = k.copy()
-            k[8:-8, 8:48] = True
-            s[8:-8, 48:-8] = True
-            p[k] = z[prefix + "strip"]
-            q = p.copy()
-            q[s] = z[prefix + "V1"]
-            p[s] = z[prefix + "reference"]
-            # Use one-sided derivatives at the chart boundary, never the padding.
-            dy, dx = np.gradient(p[8:-8, 8:-8], axis=(0, 1))
-            normal = np.cross(dx, dy)
-            n = np.zeros_like(p)
-            n[8:-8, 8:-8] = normal / np.maximum(
-                np.linalg.norm(normal, axis=2, keepdims=True), 1e-12
-            )
-            yield (
-                ("pilot" if case in side_transfer.CASES[:4] else "repeat"),
-                case,
-                p,
-                n,
-                k,
-                s,
-                q,
-                z,
-            )
+        yield from strip_cases(z, side_transfer.CASES)
+
+
+def strip_cases(z, windows, group=None):
+    for case in windows:
+        prefix = case["name"] + "_"
+        p = np.full((96, 136, 3), -1, "f4")
+        k = np.zeros(p.shape[:2], bool)
+        s = k.copy()
+        k[8:-8, 8:48] = True
+        s[8:-8, 48:-8] = True
+        p[k] = z[prefix + "strip"]
+        q = p.copy()
+        q[s] = z[prefix + "V1"]
+        p[s] = z[prefix + "reference"]
+        # Use one-sided derivatives at the chart boundary, never the padding.
+        dy, dx = np.gradient(p[8:-8, 8:-8], axis=(0, 1))
+        normal = np.cross(dx, dy)
+        n = np.zeros_like(p)
+        n[8:-8, 8:-8] = normal / np.maximum(
+            np.linalg.norm(normal, axis=2, keepdims=True), 1e-12
+        )
+        yield (
+            group or ("pilot" if case in side_transfer.CASES[:4] else "repeat"),
+            case,
+            p,
+            n,
+            k,
+            s,
+            q,
+            z,
+        )
 
 
 def replay(bundle=PACK):

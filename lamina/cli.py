@@ -117,7 +117,7 @@ def _write(path, xyz, meta, mask, *, source=None, keep_ink=False):
         raise
 
 
-def run(args, *, select=None):
+def run(args, *, select=None, joint_pins=False):
     keep_ink = getattr(args, "keep_ink", False)
     signal_sites = getattr(args, "signal_sites", False)
     if signal_sites and not args.review:
@@ -201,6 +201,7 @@ def run(args, *, select=None):
         window = ndimage.find_objects((known | solve).astype("u1"))[0]
         window = tuple(slice(max(0, x.start - 8), x.stop + 8) for x in window)
         k, s = known[window], solve[window]
+        joint = joint_pins and args.pins is not None and ndimage.label(k)[1] > 1
         seed = np.full((*k.shape, 3), -1.0)
         seed[k] = approved
         if args.existing:
@@ -255,6 +256,10 @@ def run(args, *, select=None):
                 origin,
                 adaptive=bool(args.adaptive or args.review or refine_fit),
             )
+        elif joint:
+            # A detached XYZ point has no local orientation for a moving front.
+            # Fit it with the approved strip from the very first iteration.
+            prediction = trace(seed, k, s, volume, origin, march=False)
         else:
             prediction = solver(seed, k, s, volume, origin)
         if refine_fit:
@@ -284,7 +289,7 @@ def run(args, *, select=None):
         _check_xyz(
             (xyz[solve] - offset) / factor, origin, volume.shape, "Exported cells"
         )
-        if getattr(args, "large", False):
+        if joint or getattr(args, "large", False):
             from .bends import warn
 
             warn(xyz[window], k | s, [a.start for a in window], touching=s)

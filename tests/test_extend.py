@@ -289,3 +289,110 @@ def test_edge_example_and_frozen_pins(tmp_path):
             fit[s] = data[case["name"] + "_three_V1"]
             for point in sites(s):
                 np.testing.assert_array_equal(fit[point], p[point])
+
+
+@pytest.mark.parametrize("offset", ["minus8", "plus8", "minus1", "plus1"])
+def test_only_center_normal_changes_center(offset):
+    from benchmark.edge_pins import NOISE, panels, seed_for, sites
+    from lamina.flow import axes
+
+    _, _, p, _, k, s, q = next(panels())
+    xy = sites(s)
+    points = [p[pt] for pt in xy]
+    normal = np.zeros_like(q, dtype=float)
+    normal[k | s] = axes(q.astype(float), k | s)
+    expected = (points[0] + NOISE[offset] * normal[xy[0]]).astype("f4")
+    for mode, count in ((offset, 1), ("three_" + offset, 3)):
+        seed, _, _ = seed_for(q, k, s, points[:count], mode)
+        np.testing.assert_array_equal(seed[xy[0]], expected)
+        for pt in xy[1:count]:
+            np.testing.assert_array_equal(seed[pt], p[pt])
+
+
+def test_off_center_extension_keeps_strip_in_first_fit(tmp_path, monkeypatch):
+    from benchmark.edge_pins import panels, sites
+    from lamina import flow
+
+    _, _, p, _, k, s, _ = next(panels())
+    sheet = tmp_path / "input.tifxyz"
+    raw = np.where(k[..., None], p, -1.0)
+    cli._write(sheet, raw, {"scale": [0.2, 0.2]}, k.astype("u1") * 255)
+    volume = tmp_path / "vol"
+    zarr.open_array(
+        str(volume), mode="w", shape=(20000,) * 3, chunks=(128,) * 3, dtype="u1"
+    )
+    r, c = np.argwhere(s).min(0)
+    pt = sites(s)[1]
+    path = tmp_path / "pins.csv"
+    path.write_text("row,col,x,y,z\n")
+    calls = []
+
+    def spy(name):
+        def fit(seed, approved, solve, *args, **kwargs):
+            calls.append((name, int(approved.sum()), int(solve.sum())))
+            np.testing.assert_array_equal(seed[~approved], -1)
+            seed[solve] = [1, 1, 1]
+            return seed
+
+        return fit
+
+    monkeypatch.setattr(flow, "_walk", spy("walk"))
+    monkeypatch.setattr(flow, "_fit", spy("joint"))
+    args = [
+        "--sheet",
+        str(sheet),
+        "--volume",
+        str(volume),
+        "--at",
+        str(r),
+        str(c),
+        "--size",
+        "80",
+        "--strip",
+        "40",
+        "--direction",
+        "right",
+    ]
+    extend.main([*args, "--out", str(tmp_path / "automatic")])
+    extend.main([*args, "--pins", str(path), "--out", str(tmp_path / "empty")])
+    path.write_text("row,col,x,y,z\n" + ",".join(map(str, (*pt, *p[pt]))) + "\n")
+    extend.main([*args, "--pins", str(path), "--out", str(tmp_path / "pinned")])
+    assert calls == [("walk", 3200, 6400), ("walk", 3200, 6400), ("joint", 3201, 6399)]
+    out, _, _ = cli._sheet(tmp_path / "pinned")
+    np.testing.assert_array_equal(out[~s], raw[~s])
+    np.testing.assert_array_equal(out[pt], p[pt])
+
+
+def test_outer_pin_replay_never_seeds_other_unknowns(tmp_path):
+    from benchmark.edge_offset import request
+    from benchmark.edge_offset_demo import examples, export
+
+    export(tmp_path / "outer")
+    for case, p, _, k, s, fits in examples():
+        dest = tmp_path / "outer" / case["name"]
+        original, _, flag = cli._sheet(dest / "Input.tifxyz")
+        np.testing.assert_array_equal(flag > 0, k)
+        np.testing.assert_array_equal(original[~k], -1)
+        blind = fits["auto"].copy()
+        blind[~k] = np.nan
+        for mode in ("top", "bottom"):
+            _, (a, known, solve) = request(case, p, k, s, blind, mode, "")
+            assert (known & s).sum() == 1 and solve.sum() == 6399
+            np.testing.assert_array_equal(a[known], p[known])
+            np.testing.assert_array_equal(a[~known], -1)
+            with (dest / (mode + ".csv")).open() as f:
+                (pin,) = list(csv.DictReader(f))
+            pt = int(pin["row"]), int(pin["col"])
+            assert known[pt] and s[pt]
+            for key in (mode, "direct_" + mode):
+                xyz, _, mask = cli._sheet(dest / (key + ".tifxyz"))
+                np.testing.assert_array_equal(xyz[~s], original[~s])
+                np.testing.assert_array_equal(mask > 0, k | s)
+                np.testing.assert_array_equal(xyz[pt], [float(pin[c]) for c in "xyz"])
+            for noise in ("minus8", "minus1", "plus1", "plus8"):
+                seeds = [
+                    request(case, p, k, s, fits["auto"], key, noise)[1][0]
+                    for key in (mode, "direct_" + mode)
+                ]
+                np.testing.assert_array_equal(*seeds)
+                np.testing.assert_array_equal(seeds[0][~(known & s)], a[~(known & s)])

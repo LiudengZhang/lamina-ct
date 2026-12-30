@@ -1,0 +1,42 @@
+[
+  {
+    "name": "pherc1447_w062__side_4",
+    "origin": [
+      814,
+      1094
+    ],
+    "ct": "PHerc1447/volumes/20250521151220-8.640um-1.2m-116keV-masked.zarr/0",
+    "mesh": "PHerc1447/segments/20260928183145-w062/mesh/intermediate/tifxyz_flattened",
+    "spacing_vox": 14.143518518518517
+  },
+  {
+    "name": "pherc1447_w062__side_5",
+    "origin": [
+      698,
+      1030
+    ],
+    "ct": "PHerc1447/volumes/20250521151220-8.640um-1.2m-116keV-masked.zarr/0",
+    "mesh": "PHerc1447/segments/20260928183145-w062/mesh/intermediate/tifxyz_flattened",
+    "spacing_vox": 14.143518518518517
+  },
+  {
+    "name": "pherc1667_w030__side_4",
+    "origin": [
+      945,
+      1074
+    ],
+    "ct": "PHerc1667/volumes/20251217075048-2.399um-0.2m-78keV-masked.zarr/2",
+    "mesh": "PHerc1667/segments/20251220020000-w030_2025122002_flatboi/mesh/20251220020000-on-20251217075048-2.399um.tifxyz",
+    "spacing_vox": 12.734472696957065
+  },
+  {
+    "name": "pherc1667_w030__side_5",
+    "origin": [
+      1233,
+      134
+    ],
+    "ct": "PHerc1667/volumes/20251217075048-2.399um-0.2m-78keV-masked.zarr/2",
+    "mesh": "PHerc1667/segments/20251220020000-w030_2025122002_flatboi/mesh/20251220020000-on-20251217075048-2.399um.tifxyz",
+    "spacing_vox": 12.734472696957065
+  }
+]

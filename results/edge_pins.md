@@ -6,6 +6,8 @@
 
 ![All four later windows with the approved strip to the left. Large errors in red and supplied points in gold. One point makes the bottom row worse.](edge_pins.png)
 
+For a single point away from the center, see [the joint fit and four more windows](edge_offset.md). The center and three-point layouts here already used that path.
+
 ## What the points supply
 
 We masked 80 × 80 squares on registered meshes. A 40- or 64-column strip to the left was visible. The same CPU tracer received either no additional input, the XYZ of the far column at row 40 or that point plus rows 10 and 69. Rows start at zero within the target. The points change the boundary conditions, including whether the tracer needs its moving front. This can change the entire surface.
@@ -41,13 +43,15 @@ Move only the center point by a signed number of selected-level voxels along the
 | Group | Points | Failures at −1 / +1 | Failures at −8 / +8 | Added errors at −8 / +8 |
 |---|---:|---:|---:|---:|
 | Pilot | 1 | 2 / 2 | 3 / 3 | 1,533 / 2,348 |
-| Pilot | 3 | 2 / 2 | 2 / 3 | 705 / 1,978 |
+| Pilot | 3 | 2 / 2 | 2 / 3 | 720 / 2,073 |
 | Later | 1 | 3 / 2 | 3 / 2 | 2,932 / 482 |
-| Later | 3 | 1 / 1 | 3 / 1 | 564 / 585 |
+| Later | 3 | 1 / 1 | 3 / 1 | 628 / 564 |
 | PHerc0139 | 1 | 1 / 1 | 2 / 3 | 2,219 / 1,847 |
-| PHerc0139 | 3 | 0 / 0 | 0 / 1 | 338 / 517 |
+| PHerc0139 | 3 | 0 / 0 | 0 / 1 | 477 / 914 |
 
-Each entry has four windows per sign. In the later group, the three-point fit left 2,324 and 2,222 large errors at −1 and +1. At −8 it left 3,645, at +8 it left 2,205. One direction still loses two of the three recoveries. The two outer points cannot guarantee a safe result when the center is wrong. The [per-window ledger](edge_pins.csv) includes all 132 fits, component sizes, missing matches, corrected and introduced errors and CPU time.
+Each entry has four windows per sign. In the later group, the three-point fit left 2,319 and 2,215 large errors at −1 and +1. At −8 it left 3,665, at +8 it left 2,091. One direction still loses two of the three recoveries. The two outer points cannot guarantee a safe result when the center is wrong. The [per-window ledger](edge_pins.csv) includes all 132 fits, component sizes, missing matches, corrected and introduced errors and CPU time.
+
+**Correction to the three-point stress test.** The [first run](https://github.com/LiudengZhang/lamina-ct/blob/03b8fc687bffa228ef7a979fee4bff676632aa9e/results/edge_pins.csv) moved the center along the upper point’s normal because the masked array was in row order. On w056 those directions differ by 78°. We kept [the original predictions](../examples/edge_stress.npz) for provenance and reran all 48 three-point perturbations using the center normal in [the corrected archive](../examples/edge_stress_center.npz). Group failure counts stayed the same, but the number of added errors at +8 on PHerc0139 rose from 517 to 914. The other 84 rows are identical.
 
 ## Why the automatic default stayed the same
 

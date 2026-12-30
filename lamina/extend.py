@@ -290,7 +290,7 @@ def main(argv=None):
             ap.error("Supply --volume and --out or use --preview")
         args.review = None
         args.existing = args.polish = args.adaptive = False
-        cli.run(args, select=pick)
+        cli.run(args, select=pick, joint_pins=True)
     except (ValueError, OSError, KeyError) as exc:
         ap.error(str(exc))
 

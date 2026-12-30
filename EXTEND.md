@@ -98,3 +98,18 @@ python -m lamina.extend --sheet work/pins/Input.tifxyz --at 8 48 \
 ```
 
 The solver holds the supplied points fixed and retraces the other cells. Keep the CSV alongside the result. Inspect both the bend and the join with the strip before using the new copy. If unsure about any point, omit it. [One exact point made a passing extension fail](results/edge_pins.md).
+
+### When only one outer point is clear
+
+Use the point you can verify. A CSV with just the upper or lower location is enough. If the pin is separate from the approved strip, the solver fits both together from the start. If it flags a sharp bend or a degenerate cell, inspect the first reported row and column in CT. A clean bend check alone cannot establish that the surface follows the right winding.
+
+Try this example with no network access after installation. It includes an earlier method that produced severe bends and a case where the new solver still went astray.
+
+```sh
+python -m benchmark.edge_offset_demo --out work/outer
+d=work/outer/pherc1447_w062__side_5
+python -m lamina.extend --sheet "$d/Input.tifxyz" --at 8 48 --direction right \
+  --size 80 --strip 40 --pins "$d/bottom.csv" --preview
+```
+
+Open `auto.tifxyz` and `direct_bottom.tifxyz` on the same grid. Check the far right against `Reference.tifxyz`, then try `direct_top.tifxyz`. The two proposals use different simulated points. In real work keep the automatic copy when you cannot confirm the correspondence. [All four examples and the error maps](results/edge_offset.md).
