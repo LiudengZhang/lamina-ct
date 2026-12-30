@@ -16,7 +16,7 @@ from .visible_sites import SOURCES
 CASES = json.loads(Path(__file__).with_suffix(".json").read_text())
 
 
-def draw(mesh, seed, previous):
+def draw(mesh, seed, previous, *, width=120):
     """Reconstruct a batch without inspecting predictions or fitting on CT."""
     from scipy.ndimage import binary_erosion
 
@@ -37,17 +37,22 @@ def draw(mesh, seed, previous):
                 if x["mesh"] == source["mesh"]
             )
         boxes.extend(
-            (*x["origin"], 80, 120) for x in previous if x["mesh"] == source["mesh"]
+            (*x["origin"], 80, width) for x in previous if x["mesh"] == source["mesh"]
         )
         for r, c, h, w in boxes:
             valid[max(0, r - 15) : r + h + 15, max(0, c - 15) : c + w + 15] = False
         ii = np.pad(valid.cumsum(0).cumsum(1), ((1, 0), (1, 0)))
-        good = ii[80:, 120:] - ii[:-80, 120:] - ii[80:, :-120] + ii[:-80, :-120] == 9600
+        good = (
+            ii[80:, width:] - ii[:-80, width:] - ii[80:, :-width] + ii[:-80, :-width]
+            == 80 * width
+        )
         for j in range(2):
             r, c = map(
                 int, np.unravel_index(rng.choice(np.flatnonzero(good)), good.shape)
             )
-            good[max(0, r - 94) : r + 95, max(0, c - 134) : c + 135] = False
+            good[max(0, r - 94) : r + 95, max(0, c - width - 14) : c + width + 15] = (
+                False
+            )
             cases.append(
                 {
                     "name": source["surface"] + "__side_" + str(j + len(previous) // 2),

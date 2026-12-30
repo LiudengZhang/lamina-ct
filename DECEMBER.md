@@ -8,6 +8,8 @@
 
 [Run the new CPU extension command](EXTEND.md) with one approved strip and no enclosing rim. It can find an uneven boundary, preserve the existing trace inside the square and write only to a copy. On a [real PHerc0814 edge](EXTEND.md#a-real-boundary-on-pherc0814) it proposed 1,550 new coordinates and preserved all 292,816 other entries. The original scan has no ground truth there.
 
+[Bridge a gap between two approved strips](EXTEND.md#bridge-two-strips) on the same grid without typing individual coordinates. On four new masked windows, the CT bridge passed two of three failures of a thin plate given the same strips, with no loss of the one pass. One geometric recovery included all-zero CT profiles and remains uncertain. All four pilot windows still failed. [See identical CT sections, all errors and the cost of a misplaced strip](results/edge_span.md).
+
 [One verified point can guide an extension](EXTEND.md#add-verified-points-at-the-far-edge). The command now fits an isolated point and the approved strip together. Across four new windows on PHerc1447 and PHerc1667, we tried two single-point positions per window. With identical simulated XYZ inputs, failures fell from seven to three and mean solver CPU time fell from 6.35 to 2.31 seconds. [See all eight trials, including where errors increased](results/edge_offset.md). These trials use extra information. [Earlier three-point experiments and corrected stress results](results/edge_pins.md) are reported separately.
 
 [![Extension from one approved strip. The winding bends away from a thin plate on PHerc0139.](results/edges.jpg)](results/edges.md)

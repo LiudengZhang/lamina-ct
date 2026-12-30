@@ -274,6 +274,10 @@ def run(args, *, select=None, joint_pins=False):
 
                 prediction[s] = midpoint(start[s], prediction[s])
         _check_xyz(prediction[s], origin, volume.shape, "Predicted cells")
+        if getattr(args, "bridge", False):
+            from .support import warn_bridge
+
+            warn_bridge(prediction, k, s, volume, origin, [a.start for a in window])
         # For an explicit redo only, keep the old proposal for display AFTER fitting.
         previous = None
         if args.review and getattr(args, "compare_input", False):
@@ -289,7 +293,7 @@ def run(args, *, select=None, joint_pins=False):
         _check_xyz(
             (xyz[solve] - offset) / factor, origin, volume.shape, "Exported cells"
         )
-        if joint or getattr(args, "large", False):
+        if joint or getattr(args, "bridge", False) or getattr(args, "large", False):
             from .bends import warn
 
             warn(xyz[window], k | s, [a.start for a in window], touching=s)

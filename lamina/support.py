@@ -76,4 +76,27 @@ def support(proposal, known, target, ct, offset=(0, 0, 0)):
     if origin.shape != (3,) or not np.isfinite(origin).all() or len(ct.shape) != 3:
         raise ValueError("Use a finite XYZ origin and ZYX volume")
     y = sample(ct, origin, p[domain], normals, np.arange(-18, 19))
-    return from_profiles(y, k, s)
+    result = from_profiles(y, k, s)
+    empty = (y[s[domain]] == 0).all(axis=1)
+    result["black"] = int(empty.sum())
+    if empty.any():
+        result["first_black"] = np.argwhere(s)[np.argmax(empty)].tolist()
+    return result
+
+
+def warn_bridge(proposal, known, target, ct, offset, grid_origin):
+    """Point to missing data or a weak area without changing the mesh."""
+    report = support(proposal, known, target, ct, offset)
+    if not report["flagged"]:
+        return
+    print(
+        f"Check bridge in CT. {report['black']}/{report['target']} all-zero profiles. "
+        f"Largest weak region {report['largest']} vertices. No cells excluded."
+    )
+    point = report.get("first_black", report["focus"])
+    if point is not None:
+        r, c = np.asarray(point) + grid_origin
+        label = "First all-zero profile" if report["black"] else "Weak region"
+        print(f"{label} at row {r}, column {c}.")
+    else:
+        print("Flat signal at the approved strips. Check the CT crop and level.")

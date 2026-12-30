@@ -2,7 +2,7 @@
 
 Use `python -m lamina.extend` when one side of a sheet is already traced and the next part is blank in the same tifxyz grid. The tool can find an uneven edge, keep the populated part of the grid and write a **new copy** with a proposed extension. It runs on CPU. Inspect the winding in VC3D before accepting the new geometry.
 
-For a hole surrounded by known points use [repair and offline review](REPAIR.md). Open extensions have no enclosing rim, so the five-site editor is unavailable for them.
+If the sheet resumes across the blank square on the same grid, [bridge two strips](#bridge-two-strips). For a hole surrounded by known points use [repair and offline review](REPAIR.md). Open extensions have no enclosing rim, so the five-site editor is unavailable for them.
 
 ## Run a known case
 
@@ -113,3 +113,30 @@ python -m lamina.extend --sheet "$d/Input.tifxyz" --at 8 48 --direction right \
 ```
 
 Open `auto.tifxyz` and `direct_bottom.tifxyz` on the same grid. Check the far right against `Reference.tifxyz`, then try `direct_top.tifxyz`. The two proposals use different simulated points. In real work keep the automatic copy when you cannot confirm the correspondence. [All four examples and the error maps](results/edge_offset.md).
+
+## Bridge two strips
+
+Use `--bridge` only when both sides are verified traces of the **same layer on the same tifxyz grid**. The command uses the near strip you specify and the first eight cells directly beyond each line of the square. It leaves both strips untouched and fills only the blanks in the square. It cannot align separate meshes or establish that the far side belongs to the correct layer.
+
+Try a preview offline after [installation](README.md). These four local examples contain artificial blanks on real scans.
+
+```sh
+python -m benchmark.edge_span_demo --out work/bridge
+d=work/bridge/pherc1667_w030__side_8
+python -m lamina.extend --sheet "$d/Input.tifxyz" --size 80 --strip 40 --bridge --list
+python -m lamina.extend --sheet "$d/Input.tifxyz" --size 80 --strip 40 --bridge \
+  --at 8 48 --direction right --preview
+```
+
+The preview shows rows 8–87, near columns 8–47 and opposite columns 128–135. Check the chart registration and the CT on both sides. Inspect `plate.tifxyz` and `opp8.tifxyz` for the geometry-only and CT proposals, then compare with `Reference.tifxyz`. All use level-zero coordinates. To run the fit, set `CT_L2` to the complete PHerc1667 [Zarr level 2 array](benchmark/edge_span_test.json).
+
+```sh
+python -m lamina.extend --sheet "$d/Input.tifxyz" --size 80 --strip 40 --bridge \
+  --at 8 48 --direction right --volume "$CT_L2" --level 2 --out "$d/checked.tifxyz"
+```
+
+The warning at row 10, column 127 points to an all-zero CT profile. Keep the original and leave that area unapproved. Warnings do not remove any proposed vertices. Even a smooth, well-lit result can cross layers. A gross span check rejects distances above 1.5 times the nominal grid span based on median strip spacing. Smaller alignment errors can pass.
+
+[![Four paired CT sections with the two-sided proposal and withheld surface](results/edge_span_ct.jpg)](results/edge_span.md)
+
+[All four examples, including the remaining geometric failure](results/edge_span.md). To handle a non-straight near edge, `--follow-edge` also accepts an occupied prefix of each line. The opposite strip must still be complete. Other neighboring contacts require explicit masks.

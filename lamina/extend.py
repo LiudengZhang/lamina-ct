@@ -1,4 +1,4 @@
-"""Trace outwards from one approved boundary into unused tifxyz grid cells."""
+"""Extend a strip or bridge two approved boundaries in one tifxyz grid."""
 
 import argparse
 from pathlib import Path
@@ -18,6 +18,7 @@ def outward(grid, direction):
     return grid[:, ::-1] if direction in ("left", "up") else grid
 
 
+FAR_WIDTH = 8
 DIRECTIONS = ("right", "left", "down", "up")
 
 
@@ -29,10 +30,10 @@ def _counts(grid, width, axis):
     return result if axis == 1 else result.T
 
 
-def _windows(valid, blank, size, strip, follow):
+def _windows(valid, blank, size, strip, follow, bridge=False):
     """Each line must have a fixed prefix, then uninterrupted unused grid."""
     h, w = valid.shape
-    if w < strip + size or h < size:
+    if w < strip + size + (FAR_WIDTH if bridge else 0) or h < size:
         return
     ready = _counts(valid, strip, 1)[:, :-size] == strip
     missing = _counts(blank[:, strip:], size, 1)
@@ -45,21 +46,25 @@ def _windows(valid, blank, size, strip, follow):
         ready &= blank[:, strip + size - 1 :]
     else:
         ready &= missing == size
-    # Exclude neighbors beyond the far side. Side contacts are checked by select().
-    ready[:, :-1] &= blank[:, strip + size :]
+    if bridge:
+        # Only list complete opposing strips. select() still checks side contacts.
+        far = _counts(valid[:, strip + size :], FAR_WIDTH, 1)
+        ready = ready[:, : far.shape[1]] & (far == FAR_WIDTH)
+    else:
+        ready[:, :-1] &= blank[:, strip + size :]
     rr, cc = np.nonzero(_counts(ready, size, 0) == size)
     areas = _counts(missing, size, 0)[rr, cc]
     for r, c, area in zip(rr, cc, areas, strict=True):
         yield int(area), int(r), int(c) + strip
 
 
-def suggestions(xyz, mask, size, strip, follow=False, limit=5):
+def suggestions(xyz, mask, size, strip, follow=False, limit=5, *, bridge=False):
     """Suggest disjoint squares by blank area, without inferring sheet quality."""
     valid, missing = classify(xyz, mask)
     options = []
     for index, side in enumerate(DIRECTIONS):
         v, m = outward(valid, side), outward(missing, side)
-        for area, r, c in _windows(v, m, size, strip, follow):
+        for area, r, c in _windows(v, m, size, strip, follow, bridge):
             if side in ("left", "up"):
                 c = v.shape[1] - c - size
             if side in ("down", "up"):
@@ -84,6 +89,7 @@ def suggestions(xyz, mask, size, strip, follow=False, limit=5):
                 strip,
                 follow=follow,
                 quiet=True,
+                bridge=bridge,
             )
         except ValueError:
             continue
@@ -93,20 +99,25 @@ def suggestions(xyz, mask, size, strip, follow=False, limit=5):
             break
 
 
-def select(xyz, mask, at, direction, size, strip, *, follow=False, quiet=False):
+def select(
+    xyz, mask, at, direction, size, strip, *, follow=False, quiet=False, bridge=False
+):
     """Return the only approved and writable cells. Never infer approval from proximity."""
     if size not in (40, 80) or strip not in (40, 64):
         raise ValueError("Use a 40 or 80 cell square and a 40 or 64 cell strip")
     r, c = at
-    ends = {
-        "right": (r, r + size, c - strip, c),
-        "left": (r, r + size, c + size, c + size + strip),
-        "down": (r - strip, r, c, c + size),
-        "up": (r + size, r + size + strip, c, c + size),
-    }
-    if direction not in ends:
+
+    def bounds(side, width):
+        return {
+            "right": (r, r + size, c - width, c),
+            "left": (r, r + size, c + size, c + size + width),
+            "down": (r - width, r, c, c + size),
+            "up": (r + size, r + size + width, c, c + size),
+        }[side]
+
+    if direction not in DIRECTIONS:
         raise ValueError("Use a direction in the mesh grid")
-    a, b, x, y = ends[direction]
+    a, b, x, y = bounds(direction, strip)
     h, w = xyz.shape[:2]
     if min(a, x, r, c) < 0 or max(b, r + size) > h or max(y, c + size) > w:
         raise ValueError(
@@ -115,6 +126,14 @@ def select(xyz, mask, at, direction, size, strip, *, follow=False, quiet=False):
     valid, missing = classify(xyz, mask)
     known = np.zeros_like(valid)
     known[a:b, x:y] = True
+    if bridge:
+        opposite = {"right": "left", "left": "right", "up": "down", "down": "up"}
+        u, v, i, j = bounds(opposite[direction], FAR_WIDTH)
+        if min(u, i) < 0 or v > h or j > w or not valid[u:v, i:j].all():
+            raise ValueError(
+                "Bridge requires eight complete approved cells beyond every line"
+            )
+        known[u:v, i:j] = True
     target = np.zeros_like(valid)
     target[r : r + size, c : c + size] = True
     if not valid[known].all():
@@ -137,7 +156,10 @@ def select(xyz, mask, at, direction, size, strip, *, follow=False, quiet=False):
         raise ValueError(
             "An unapproved neighbor touches the extension. Check the boundary or use explicit masks"
         )
-    region = np.s_[min(r, a) : max(b, r + size), min(c, x) : max(y, c + size)]
+    if bridge:
+        region = np.s_[min(a, u) : max(b, v), min(x, i) : max(y, j)]
+    else:
+        region = np.s_[min(r, a) : max(b, r + size), min(c, x) : max(y, c + size)]
     fixed = known[region]
     patch = np.where(fixed[..., None], xyz[region], 0).astype(float)
     steps = np.concatenate(
@@ -152,7 +174,22 @@ def select(xyz, mask, at, direction, size, strip, *, follow=False, quiet=False):
         raise ValueError(
             "The strip has duplicate neighbors or an abrupt jump. Inspect it before extending"
         )
+    if bridge:
+        # Reject obviously incompatible coordinate frames before accessing CT.
+        aligned = np.stack(
+            [outward(patch[..., d], direction) for d in range(3)], axis=-1
+        )
+        span = np.linalg.norm(aligned[:, strip - 1] - aligned[:, strip + size], axis=-1)
+        if np.any(span > 1.5 * (size + 1) * np.median(steps)):
+            raise ValueError(
+                "Opposite strip too far away. Check grid alignment and XYZ units"
+            )
     if not quiet:
+        if bridge:
+            print(
+                f"Opposite strip rows [{u}, {v}) cols [{i}, {j}). "
+                "Verify both sides in CT. A smooth bridge can join different layers."
+            )
         print(
             f"Approved rows [{a}, {b}) cols [{x}, {y}). "
             f"Extend {direction} into rows [{r}, {r + size}) cols [{c}, {c + size}). "
@@ -209,6 +246,11 @@ def main(argv=None):
         help="Depth of the strip you approve",
     )
     ap.add_argument(
+        "--bridge",
+        action="store_true",
+        help="Also approve the eight cells directly beyond each target line on the same registered sheet",
+    )
+    ap.add_argument(
         "--follow-edge",
         action="store_true",
         help="Also approve and retain the populated prefix of each line in the square",
@@ -241,6 +283,7 @@ def main(argv=None):
             args.size,
             args.strip,
             follow=args.follow_edge,
+            bridge=args.bridge,
         )
 
     try:
@@ -250,9 +293,11 @@ def main(argv=None):
             xyz, _, mask = cli._sheet(args.sheet)
             found = 0
             for r, c, side, n in suggestions(
-                xyz, mask, args.size, args.strip, args.follow_edge
+                xyz, mask, args.size, args.strip, args.follow_edge, bridge=args.bridge
             ):
                 extra = " --follow-edge" if args.follow_edge else ""
+                if args.bridge:
+                    extra += " --bridge"
                 print(
                     f"--at {r} {c} --direction {side} --size {args.size} --strip {args.strip}{extra}   ({n} blanks)"
                 )
@@ -280,7 +325,7 @@ def main(argv=None):
                 print(
                     f"CSV pin count {len(points)}. Volume bounds are checked at fit time."
                 )
-            else:
+            elif not args.bridge:
                 sites = list(far_sites(args.at, args.direction, args.size))
                 print(
                     f"Optional far-edge checks (row, col) {sites}. Supply only verified XYZ."

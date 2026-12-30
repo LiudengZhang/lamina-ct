@@ -1,0 +1,30 @@
+--at 8 48 --direction right --size 80 --strip 40 --bridge   (6400 blanks)
+Original check: An unapproved neighbor touches the extension. Check the boundary or use explicit masks
+Opposite strip rows [8, 88) cols [128, 136). Verify both sides in CT. A smooth bridge can join different layers.
+Approved rows [8, 88) cols [8, 48). Extend right into rows [8, 88) cols [48, 128). Keep 0 approved vertices inside the square. Trace 6400 blanks.
+Opposite strip rows [8, 88) cols [128, 136). Verify both sides in CT. A smooth bridge can join different layers.
+Approved rows [8, 88) cols [8, 48). Extend right into rows [8, 88) cols [48, 128). Keep 0 approved vertices inside the square. Trace 6400 blanks.
+pherc1447_w062__side_8 0.0 0
+--at 8 48 --direction right --size 80 --strip 40 --bridge   (6400 blanks)
+Original check: An unapproved neighbor touches the extension. Check the boundary or use explicit masks
+Opposite strip rows [8, 88) cols [128, 136). Verify both sides in CT. A smooth bridge can join different layers.
+Approved rows [8, 88) cols [8, 48). Extend right into rows [8, 88) cols [48, 128). Keep 0 approved vertices inside the square. Trace 6400 blanks.
+Opposite strip rows [8, 88) cols [128, 136). Verify both sides in CT. A smooth bridge can join different layers.
+Approved rows [8, 88) cols [8, 48). Extend right into rows [8, 88) cols [48, 128). Keep 0 approved vertices inside the square. Trace 6400 blanks.
+pherc1447_w062__side_9 0.0 0
+--at 8 48 --direction right --size 80 --strip 40 --bridge   (6400 blanks)
+Original check: An unapproved neighbor touches the extension. Check the boundary or use explicit masks
+Opposite strip rows [8, 88) cols [128, 136). Verify both sides in CT. A smooth bridge can join different layers.
+Approved rows [8, 88) cols [8, 48). Extend right into rows [8, 88) cols [48, 128). Keep 0 approved vertices inside the square. Trace 6400 blanks.
+Opposite strip rows [8, 88) cols [128, 136). Verify both sides in CT. A smooth bridge can join different layers.
+Approved rows [8, 88) cols [8, 48). Extend right into rows [8, 88) cols [48, 128). Keep 0 approved vertices inside the square. Trace 6400 blanks.
+Check bridge in CT. 3/6400 all-zero profiles. Largest weak region 428 vertices. No cells excluded.
+First all-zero profile at row 10, column 127.
+pherc1667_w030__side_8 0.0009765625 5
+--at 8 48 --direction right --size 80 --strip 40 --bridge   (6400 blanks)
+Original check: An unapproved neighbor touches the extension. Check the boundary or use explicit masks
+Opposite strip rows [8, 88) cols [128, 136). Verify both sides in CT. A smooth bridge can join different layers.
+Approved rows [8, 88) cols [8, 48). Extend right into rows [8, 88) cols [48, 128). Keep 0 approved vertices inside the square. Trace 6400 blanks.
+Opposite strip rows [8, 88) cols [128, 136). Verify both sides in CT. A smooth bridge can join different layers.
+Approved rows [8, 88) cols [8, 48). Extend right into rows [8, 88) cols [48, 128). Keep 0 approved vertices inside the square. Trace 6400 blanks.
+pherc1667_w030__side_9 0.001953125 5

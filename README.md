@@ -2,7 +2,7 @@
 
 **Extend an uneven edge, repair a hole or check an existing trace.** Lamina follows a papyrus sheet through local CT on a CPU. It saves a separate tifxyz mesh and keeps every coordinate outside the repair fixed. For small enclosed gaps, an offline editor lets you adjust depths or leave a possible tear open.
 
-[Extend an edge](EXTEND.md) · [Try a real gap offline](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/gap_893.zip) · [Use your scan](REPAIR.md) · [Reproduce the results](benchmark/README.md)
+[Extend an edge](EXTEND.md) · [Bridge two strips](EXTEND.md#bridge-two-strips) · [Try a real gap offline](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/gap_893.zip) · [Use your scan](REPAIR.md) · [Reproduce the results](benchmark/README.md)
 
 [![PHerc0139 on the same CT slice. An approved strip, a thin-plate extension, Lamina and the hidden surface.](results/edges.jpg)](results/edges.md)
 
