@@ -8,6 +8,8 @@
 
 [Span a 160 × 160 square](EXTEND.md#span-a-large-square) using the remaining patches or two opposite strips. No additional marks are needed. On [eight matched tasks at five previously studied PHerc0139 centers](results/context.md), the CPU repair passed all eight, including both failures of the published GrowPatch → SurfNet pipeline. That pipeline scored higher twice. Across two further sites, both tasks passed on PHerc1667 and both failed on PHerc1447. All 12 exported surfaces passed [native readback](results/context_native.log).
 
+[Compare two fits from the same input](results/span_stiff.md). At two later sites the default failed all four tasks. Doubling the bending penalty brought one PHerc1447 patch below the 10% threshold. Both PHerc1667 tasks still failed badly. Preview now checks the approved points for zero CT readings before fitting when a scan is supplied.
+
 ## Continue from one side
 
 [Run the new CPU extension command](EXTEND.md) with one approved strip and no enclosing rim. It can find an uneven boundary, preserve the existing trace inside the square and write only to a copy. On a [real PHerc0814 edge](EXTEND.md#a-real-boundary-on-pherc0814) it proposed 1,550 new coordinates and preserved all 292,816 other entries. The original scan has no ground truth there.

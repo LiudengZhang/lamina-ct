@@ -117,6 +117,25 @@ def _write(path, xyz, meta, mask, *, source=None, keep_ink=False):
         raise
 
 
+def _approved_ct(args, anchors):
+    origin = np.asarray(args.origin, dtype=np.int64)
+    if (origin < 0).any():
+        raise ValueError("--origin must be nonnegative")
+    volume = zarr.open_array(str(args.volume), mode="r")
+    if volume.ndim != 3 or volume.dtype.kind not in "uif":
+        raise ValueError(
+            "Expected a numeric 3D Zarr array in Z,Y,X order, e.g. scan.zarr/0"
+        )
+    volume = Window(volume)
+    # Keep input pins and exported mesh in level-zero voxels. The CT pyramid
+    # uses 2x block means at each level, so samples sit at block centres.
+    factor = 2**args.level
+    offset = (factor - 1) / 2
+    approved = (anchors.astype(float) - offset) / factor
+    _check_xyz(approved, origin, volume.shape, "Approved cells")
+    return volume, origin, factor, offset, approved
+
+
 def run(args, *, select=None, joint_pins=False):
     keep_ink = getattr(args, "keep_ink", False)
     signal_sites = getattr(args, "signal_sites", False)
@@ -178,21 +197,7 @@ def run(args, *, select=None, joint_pins=False):
     components, count = ndimage.label(known | solve)
     if len(np.unique(components[known])) != count:
         raise ValueError("Each 4-connected target region needs an approved anchor")
-    origin = np.asarray(args.origin, dtype=np.int64)
-    if (origin < 0).any():
-        raise ValueError("--origin must be nonnegative")
-    volume = zarr.open_array(str(args.volume), mode="r")
-    if volume.ndim != 3 or volume.dtype.kind not in "uif":
-        raise ValueError(
-            "Expected a numeric 3D Zarr array in Z,Y,X order, e.g. scan.zarr/0"
-        )
-    volume = Window(volume)
-    # Keep input pins and exported mesh in level-zero voxels. The CT pyramid
-    # uses 2x block means at each level, so samples sit at block centres.
-    factor = 2**args.level
-    offset = (factor - 1) / 2
-    approved = (xyz[known].astype(float) - offset) / factor
-    _check_xyz(approved, origin, volume.shape, "Approved cells")
+    volume, origin, factor, offset, approved = _approved_ct(args, xyz[known])
     if args.review and not solve.any():
         raise ValueError("No remaining cells to review")
     if solve.any():
@@ -236,7 +241,12 @@ def run(args, *, select=None, joint_pins=False):
                 from .tiles import trace as tiled_trace
 
             checks = {}
-            prediction = tiled_trace(seed, k, s, volume, origin, checks=checks)
+            options = (
+                {"stiff": True} if getattr(args, "span", False) and args.stiff else {}
+            )
+            prediction = tiled_trace(
+                seed, k, s, volume, origin, checks=checks, **options
+            )
             if checks["flagged"]:
                 print(
                     f"Inspect CT on the initial fit ({checks['reason']}). "
@@ -381,10 +391,15 @@ def run(args, *, select=None, joint_pins=False):
         message = warning(xyz[solve], args.at)
         if message:
             print(message)
+            if not args.stiff:
+                print(
+                    "For a second fit, use --stiff with the original input and a new --out. Compare both in CT."
+                )
         digest = hashlib.sha256(np.packbits(known).tobytes())
         digest.update(xyz[known].astype("<f8").tobytes())
         meta["lamina_last_span"] = {
-            "method": "span-half-v1",
+            "method": "span-half-stiff-v1" if args.stiff else "span-half-v1",
+            "phase_bend": 12 if args.stiff else 6,
             "top_left_rc": list(args.at),
             "side": 160,
             "band": 20,

@@ -12,19 +12,25 @@ from .context_replay import BUNDLES, CASES, EdgeVolume, unpack
 from .harness import _signed_error
 
 
-def panel(case, cache):
-    with np.load(BUNDLES / (case["name"] + ".npz")) as data:
-        p, n, k, s, seed = unpack(case, data)
-        errors = []
-        for m in ("Plain", "Span"):
-            q = seed.copy()
-            q[s] = data[m]
-            points = p[s].astype("f4").astype(float)
-            errors.append(
-                _signed_error(points, n[s].astype(float), q, k | s).reshape(160, 160)
-            )
+def panel(case, cache, *, stiff=False):
+    if stiff:
+        from .span_stiff import load
+
+        data = load(case)
+    else:
+        with np.load(BUNDLES / (case["name"] + ".npz")) as archive:
+            data = dict(archive)
+    p, n, k, s, seed = unpack(case, data)
+    errors = []
+    for m in ("Span", "Stiff") if stiff else ("Plain", "Span"):
+        q = seed.copy()
+        q[s] = data[m]
+        points = p[s].astype("f4").astype(float)
+        errors.append(
+            _signed_error(points, n[s].astype(float), q, k | s).reshape(160, 160)
+        )
     bad = ~(np.abs(errors) < case["spacing_vox"] / 2)
-    row = bad[0].sum(1).argmax()
+    row = (bad[0] ^ bad[1] if stiff else bad[0]).sum(1).argmax()
     idx = s.copy()
     idx[:] = False
     idx[s] = np.repeat(np.arange(160) == row, 160)
@@ -33,7 +39,7 @@ def panel(case, cache):
     return k, s, errors, bad, row, ct
 
 
-def draw(cache, out):
+def draw(cache, out, *, stiff=False):
     fig = plt.figure(figsize=(12, 7.4), facecolor="#f7f6f1")
     grid = fig.add_gridspec(
         3,
@@ -49,28 +55,38 @@ def draw(cache, out):
     fig.text(
         0.035,
         0.94,
-        "Repairing a square from scattered patches",
+        "When a stronger bending penalty helps or hurts"
+        if stiff
+        else "Repairing a square from scattered patches",
         weight="bold",
         size=19,
         color="#14263a",
     )
     fig.text(
         0.035,
-        0.898,
+        0.909 if stiff else 0.898,
         "Gold marks the input. Red marks large errors and misses. The blue line selects the CT section on the right.",
         size=11,
         color="#42556b",
     )
-    for j, (i, title) in enumerate(
+    examples = (
         [
+            (8, "PHerc1447 · patches"),
+            (9, "PHerc1447 · strips"),
+            (11, "PHerc1667 · strips"),
+        ]
+        if stiff
+        else [
             (5, "PHerc0139  ·  w058"),
             (0, "PHerc0139  ·  w056"),
             (8, "PHerc1447  ·  w062"),
         ]
-    ):
-        k, s, err, bad, row, ct = panel(CASES[i], cache)
+    )
+    labels = ("Default", "Stiff") if stiff else ("Before", "Span")
+    for j, (i, title) in enumerate(examples):
+        k, s, err, bad, row, ct = panel(CASES[i], cache, stiff=stiff)
         first = np.where(s)[0].min()
-        for t, label in enumerate(["Before", "Span"]):
+        for t, label in enumerate(labels):
             ax = fig.add_subplot(grid[j, t])
             a = np.zeros((*k.shape, 3), dtype="u1")
             a[:] = [22, 36, 51]
@@ -113,14 +129,20 @@ def draw(cache, out):
             weight="bold",
             pad=4,
         )
-        ax.set_title("Before", loc="center", size=11, color="#b64410", pad=4)
+        ax.set_title(labels[0], loc="center", size=11, color="#b64410", pad=4)
         ax.set_title(
-            "Span          – –  Reference", loc="right", size=11, color="#007062", pad=4
+            labels[1] + "          – –  Reference",
+            loc="right",
+            size=11,
+            color="#007062",
+            pad=4,
         )
     fig.text(
         0.035,
         0.012,
-        "Each row shows the section with the most errors before refinement. Gaps in the curves indicate misses. Only the evaluation uses the reference.",
+        "Sections show the row with the most changed error flags. Breaks indicate misses. The reference enters only after fitting."
+        if stiff
+        else "Each row shows the section with the most errors before refinement. Gaps in the curves indicate misses. Only the evaluation uses the reference.",
         size=9,
         color="#42556b",
     )
@@ -132,5 +154,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--cache", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--stiff", action="store_true")
     args = ap.parse_args()
-    draw(args.cache, args.out)
+    draw(args.cache, args.out, stiff=args.stiff)

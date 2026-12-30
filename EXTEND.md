@@ -241,3 +241,26 @@ python -m lamina.span --sheet "work/patch/$case/Input.tifxyz" --at 32 32 \
 For your own sheet, `--at` takes the **zero-based top row and left column** of the square. Missing XYZ must all be −1. If mask.tif is present, use 0 for blank and 255 for approved. Choose an aligned CT level with about five voxels per grid edge. For a crop, give `--origin X Y Z` in selected-level voxels. Keep the sheet in level-zero coordinates. Use `--keep-ink` only for a compatible grid annotation and recheck ink over the new surface.
 
 The command writes a new mesh and updates only the 25,600 target cells. Gaps between patches stay blank outside the target even though the solver estimates them internally. The copy records the top left, size, approved count, level, crop origin and anchor digest in `meta.json` under `lamina_last_span`. Save your original and scan identifier. Check the entire span against CT, especially where the strips end. If the command reports local expansion, inspect the printed row and column in CT before using the copy. The [PHerc1447 strip failure](results/context.md#local-expansion) triggered this warning even though the triangles passed the bend check. A quiet run cannot establish sheet identity. If the layer is uncertain, keep the original. There is no per-cell editor for this mode.
+
+### Compare two fits
+
+First open two predictions of the same gap offline. In VC3D compare the lower edge of the scattered patches in Span and Stiff against the [same CT section](results/span_stiff.md). Keep Reference separate until you have made your comparison.
+
+```bash
+case=pherc1447_w062__patches
+python -m benchmark.span_stiff --case "$case" --out work/compare
+src="work/compare/$case/Input.tifxyz"
+python -m lamina.span --sheet "$src" --at 20 20 --preview
+```
+
+For the live check set `CT` to the local PHerc1447 array ending in `20250521151220-8.640um-1.2m-116keV-masked.zarr/0`. With your own scan, use the same level and crop origin for preview and both fits.
+
+```bash
+python -m lamina.span --sheet "$src" --at 20 20 --volume "$CT" --preview
+python -m lamina.span --sheet "$src" --at 20 20 --volume "$CT" --out work/default.tifxyz
+python -m lamina.span --sheet "$src" --at 20 20 --volume "$CT" --stiff --out work/stiff.tifxyz
+```
+
+Preview samples the 4,427 approved points without writing a surface. This example has zero exact-zero readings. If many appear on your sheet, check the scan mask, level, alignment and missing Zarr chunks before fitting. A clean preview cannot verify the interior.
+
+Both fits start from the **original blank input**. The second doubles the bending penalty and records it in `lamina_last_span.phase_bend`. Inspect the warning near row 46, column 179 on this second copy. Even though the geometry score improves here, the area still stretches to 2.21 times the median. Stiff can also smooth across real curvature and make a repair worse. Leave the original blank if neither proposal follows the sheet.

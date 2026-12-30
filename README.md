@@ -10,7 +10,7 @@
 
 Those 13 tasks cover eight centers on PHerc0139. Five centers overlap earlier tests. GrowPatch scored higher on average at the other three. [See the largest loss](results/edges.md#when-another-method-works-better) or [rebuild the example](EXTEND.md#run-a-known-case) with `python -m benchmark.edge_demo --fetch --out work/w059` after installation.
 
-**Only scattered patches left?** [Try a 160 × 160 repair offline](EXTEND.md#span-a-large-square). On PHerc0139 w058, large errors or misses affected 1.98% of the square with Lamina and 41.25% in the published GrowPatch → SurfNet result. [Compare the same CT section and a failure on PHerc1447](results/context.md).
+**Only scattered patches left?** [Try a 160 × 160 repair offline](EXTEND.md#span-a-large-square). On PHerc0139 w058, large errors or misses affected 1.98% of the square with Lamina and 41.25% in the published GrowPatch → SurfNet result. [Inspect the same CT section](results/context.md) or [compare two fits where the default fails](results/span_stiff.md).
 
 **Two strips on the same sheet?** [Export both CT-guided repairs offline](EXTEND.md#compare-neighboring-lines). Compare the same bend across neighboring rows. [See where the second copy helps and hurts](results/cross_bridge.md), including three windows that failed both ways. For a suspected layer jump, [inspect one point in two CT planes](EXTEND.md#check-one-depth-on-a-fitted-bridge) and try a local edit on a separate copy.
 

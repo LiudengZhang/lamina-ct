@@ -13,8 +13,8 @@ from .build_holdouts import get_mesh
 from .context_cases import FILE
 
 
-def other(mesh):
-    rng = np.random.default_rng(2026123007)
+def other(mesh, *, next_pair=False):
+    rng = np.random.default_rng(2026123011 if next_pair else 2026123007)
     for src in v.SOURCES:
         xyz = get_mesh(mesh, src)
         valid = binary_erosion((np.isfinite(xyz) & (xyz > 0)).all(-1), iterations=2)
@@ -29,11 +29,21 @@ def other(mesh):
         boxes.extend(
             (*x["origin"], 80, 128) for x in bm.OLD + bm.NEW if x["mesh"] == src["mesh"]
         )
-        for r, c, h, w in boxes:
-            valid[max(0, r - 15) : r + h + 15, max(0, c - 15) : c + w + 15] = False
-        ii = np.pad(valid.cumsum(0).cumsum(1), ((1, 0), (1, 0)))
+        if next_pair:
+            old = json.loads(FILE.with_name("context_other.json").read_text())
+            boxes.extend(
+                (*row["origin"], 200, 200) for row in old if row["mesh"] == src["mesh"]
+            )
+            # Reserve previously unseen targets. Only the surrounding band can overlap.
+            left = valid.copy()
+            for r, c, h, w in boxes:
+                left[r : r + h, c : c + w] = False
+            good = _squares(left, 160)[20:-20, 20:-20] & _squares(valid, 200)
+        else:
+            for r, c, h, w in boxes:
+                valid[max(0, r - 15) : r + h + 15, max(0, c - 15) : c + w + 15] = False
+            good = _squares(valid, 200)
         n = 200
-        good = ii[n:, n:] - ii[:-n, n:] - ii[n:, :-n] + ii[:-n, :-n] == n * n
         r, c = map(int, np.unravel_index(rng.choice(np.flatnonzero(good)), good.shape))
         factor = 2 ** int(src["ct"].split("/")[-1])
         p = ((xyz[r : r + n, c : c + n] - (factor - 1) / 2) / factor).astype("<f4")
@@ -47,7 +57,9 @@ def other(mesh):
                 k = masks[name][12:-12, 12:-12]
                 layout = name.split("_context_")[1].split("_")[0]
                 case = {
-                    "name": src["surface"] + "__" + layout,
+                    "name": src["surface"]
+                    + ("__stiff_" if next_pair else "__")
+                    + layout,
                     "origin": [r, c],
                     "mesh": src["mesh"],
                     "ct": src["ct"],
@@ -64,3 +76,8 @@ def other(mesh):
                     s,
                     np.where(k[..., None], p, -1.0).astype(float),
                 )
+
+
+def _squares(valid, n):
+    ii = np.pad(valid.cumsum(0).cumsum(1), ((1, 0), (1, 0)))
+    return ii[n:, n:] - ii[:-n, n:] - ii[n:, :-n] + ii[:-n, :-n] == n * n

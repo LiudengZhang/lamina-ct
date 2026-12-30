@@ -45,7 +45,7 @@ def select(xyz, mask, at):
     return known, target
 
 
-def trace(seed, known, target, ct, origin=(0, 0, 0), *, checks=None):
+def trace(seed, known, target, ct, origin=(0, 0, 0), *, checks=None, stiff=False):
     """Jointly fit temporary vertices inside the context box. Export only the square."""
     box = find_objects((known | target).astype("u1"))[0]
     if (
@@ -59,11 +59,23 @@ def trace(seed, known, target, ct, origin=(0, 0, 0), *, checks=None):
     unknown = np.zeros_like(known)
     unknown[box] = True
     unknown &= ~known
-    base = fast._phase(seed, known, unknown, ct, origin, False, tiles.profiles)
+    base = fast._phase(
+        seed, known, unknown, ct, origin, False, tiles.profiles, reg=12 if stiff else 6
+    )
     base, refined = tiles._refine(base, known, unknown, ct, origin, checks, target)
     result = seed.copy()
     result[target] = midpoint(base[target], refined[target])
     return result
+
+
+def zero_anchors(volume, origin, approved):
+    """Sample only supplied anchors, at their coordinates in the selected CT level."""
+    values = tiles.profiles(
+        volume, origin, approved, np.zeros_like(approved), np.zeros(1)
+    )
+    if not np.isfinite(values).all():
+        raise ValueError("Non-finite CT at approved cells")
+    return int(np.count_nonzero(values == 0))
 
 
 def main(argv=None):
@@ -77,7 +89,16 @@ def main(argv=None):
         metavar=("TOP", "LEFT"),
         help="Zero-based top left of the blank square",
     )
-    p.add_argument("--preview", action="store_true")
+    p.add_argument(
+        "--preview",
+        action="store_true",
+        help="Check geometry without fitting. Add --volume to sample approved cells.",
+    )
+    p.add_argument(
+        "--stiff",
+        action="store_true",
+        help="Double the phase bending penalty. Compare this separate fit with the original in CT.",
+    )
     p.add_argument("--volume", type=Path)
     p.add_argument("--level", type=int, choices=range(9), default=0)
     p.add_argument(
@@ -105,10 +126,22 @@ def main(argv=None):
 
     try:
         if args.preview:
-            if args.out or args.keep_ink:
-                p.error("Preview does not write a surface")
+            if args.out or args.keep_ink or args.stiff:
+                p.error(
+                    "Preview only checks the input. Omit --out, --keep-ink and --stiff"
+                )
             xyz, _, mask = cli._sheet(args.sheet)
-            pick(xyz, mask)
+            k, _ = pick(xyz, mask)
+            if args.volume:
+                volume, origin, _, _, approved = cli._approved_ct(args, xyz[k])
+                zeros = zero_anchors(volume, origin, approved)
+                print(
+                    f"Zero CT at approved cells: {zeros}/{len(approved)} ({zeros / len(approved):.1%})."
+                )
+                if zeros:
+                    print(
+                        "Check scan, level, crop and missing chunks before fitting. Masked regions can also read as zero."
+                    )
         elif not args.volume or not args.out:
             p.error("Provide --volume and --out, or use --preview")
         else:

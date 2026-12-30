@@ -1,0 +1,71 @@
+{
+  "seed": 2026123011,
+  "reg": [
+    6,
+    12
+  ],
+  "step": "half",
+  "gate": 1.5,
+  "cases": [
+    {
+      "name": "pherc1447_w062__stiff_patches",
+      "origin": [
+        843,
+        407
+      ],
+      "mesh": "PHerc1447/segments/20260928183145-w062/mesh/intermediate/tifxyz_flattened",
+      "ct": "PHerc1447/volumes/20250521151220-8.640um-1.2m-116keV-masked.zarr/0",
+      "spacing_vox": 14.143518518518517,
+      "mask": "0139_w056__13_context_patches_k20_s160__L0",
+      "case": {
+        "layout": "patches"
+      },
+      "xyz_sha256": "d5800cd659e43feea7733786058d9ec42374833d139ec758a63bac05a83d9b77"
+    },
+    {
+      "name": "pherc1447_w062__stiff_between",
+      "origin": [
+        843,
+        407
+      ],
+      "mesh": "PHerc1447/segments/20260928183145-w062/mesh/intermediate/tifxyz_flattened",
+      "ct": "PHerc1447/volumes/20250521151220-8.640um-1.2m-116keV-masked.zarr/0",
+      "spacing_vox": 14.143518518518517,
+      "mask": "0139_w057__12_context_between_k20_s160__L2",
+      "case": {
+        "layout": "between"
+      },
+      "xyz_sha256": "d5800cd659e43feea7733786058d9ec42374833d139ec758a63bac05a83d9b77"
+    },
+    {
+      "name": "pherc1667_w030__stiff_patches",
+      "origin": [
+        455,
+        544
+      ],
+      "mesh": "PHerc1667/segments/20251220020000-w030_2025122002_flatboi/mesh/20251220020000-on-20251217075048-2.399um.tifxyz",
+      "ct": "PHerc1667/volumes/20251217075048-2.399um-0.2m-78keV-masked.zarr/2",
+      "spacing_vox": 12.734472696957065,
+      "mask": "0139_w056__13_context_patches_k20_s160__L0",
+      "case": {
+        "layout": "patches"
+      },
+      "xyz_sha256": "93e56580bdfc274f6beacdb7bba2aa481e0eb72a4214a87dd1b63d0bde91cabf"
+    },
+    {
+      "name": "pherc1667_w030__stiff_between",
+      "origin": [
+        455,
+        544
+      ],
+      "mesh": "PHerc1667/segments/20251220020000-w030_2025122002_flatboi/mesh/20251220020000-on-20251217075048-2.399um.tifxyz",
+      "ct": "PHerc1667/volumes/20251217075048-2.399um-0.2m-78keV-masked.zarr/2",
+      "spacing_vox": 12.734472696957065,
+      "mask": "0139_w057__12_context_between_k20_s160__L2",
+      "case": {
+        "layout": "between"
+      },
+      "xyz_sha256": "93e56580bdfc274f6beacdb7bba2aa481e0eb72a4214a87dd1b63d0bde91cabf"
+    }
+  ]
+}

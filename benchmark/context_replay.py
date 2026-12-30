@@ -171,7 +171,7 @@ def replay(case, data, fit=None, cache=None):
         }
 
 
-def export(folder, case, data):
+def export(folder, case, data, *, methods=("Input", "Plain", "Span", "Reference")):
     """Write separate level-zero meshes. Keep hidden coordinates out of Input."""
     p, _, k, s, seed = unpack(case, data)
     factor = 2 ** int(case.get("ct", "0").split("/")[-1])
@@ -186,7 +186,7 @@ def export(folder, case, data):
     (folder / "CREDITS.txt").write_text(
         "Derived from G. Angelotti et al., Vesuvius Challenge, 2026. CC BY-NC 4.0. See ATTRIBUTION.md in Lamina-CT. Synthetic mask on real geometry.\n"
     )
-    for method in ("Input", "Plain", "Span", "Reference"):
+    for method in methods:
         q = seed.copy()
         mask = k.copy()
         if method != "Input":
