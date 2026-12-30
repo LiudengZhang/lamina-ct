@@ -10,6 +10,7 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter
 from . import bends, bridge_mark, cli, flow, span, tiles
 from .chunks import add_chunk_option
 from .repair import classify
+from .support import support, warn_support
 
 BORDER = np.minimum(np.arange(1, 161), np.arange(160, 0, -1))[None, :]
 WIDTHS = {"round": (12, 12), "along": (8, 24), "small": (6, 6)}
@@ -393,6 +394,11 @@ def run(args):
     changed = s.copy()
     changed[s] = (updated != q[s]).any(axis=1)
     xyz[roi][changed] = updated[changed[s]] * factor + offset
+    final = q.copy()
+    final[s] = updated
+    warn_support(
+        support(final, k, s, ct, origin), np.asarray(args.at) - 20, "adjusted span"
+    )
     bends.warn(xyz[roi], a, np.asarray(args.at) - 20, touching=s)
     meta["lamina_span_mark"] = {
         "view": token,

@@ -12,7 +12,7 @@ from .chunks import add_chunk_option, open_ct
 from .extend import DIRECTIONS, outward, select
 from .guidance import LIMIT
 from .repair import classify
-from .support import _sample
+from .support import _sample, support, warn_support
 
 
 def observe(samples):
@@ -252,6 +252,7 @@ def run(args):
     field = move(obs, 2, depth)
     updated = apply(q, k, t, args.direction, field)
     cli._check_xyz(updated[t], origin, ct.shape, "Adjusted bridge")
+    warn_support(support(updated, k, t, ct, origin), [top, left], "adjusted bridge")
     changed = t & (updated != q).any(axis=2)
     xyz[roi][changed] = updated[changed] * scale + off
     meta["lamina_bridge_mark"] = {

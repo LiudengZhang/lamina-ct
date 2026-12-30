@@ -314,7 +314,8 @@ function paintMode(value) {
 function renderSupport() {
   if(!info?.flagged)return;
   $('signal').hidden=false;
-  const advice = info.reason==='missing' ? 'At least one vertex has an empty CT profile. Check the scan coverage.' :
+  const advice = info.no_signal ? 'No CT signal in the sampled region. Check the CT path, level and --origin.' :
+    info.reason==='missing' ? 'At least one vertex has an empty CT profile. Check the scan coverage.' :
     info.reason==='flat'?'The fixed rim has little contrast. Verify the input scan.':
     'Weak CT signal across '+info.largest+' of '+info.target+' vertices in one connected area of the starting fit. Check for a tear or a misplaced trace.';
   $('signalText').textContent=advice;

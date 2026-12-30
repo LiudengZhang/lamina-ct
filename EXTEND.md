@@ -1,5 +1,7 @@
 # Extend a surface at an open edge
 
+**One-sided extension and Span are experimental.** Away from PHerc0139, [17 of 20 one-sided extensions and 6 of 12 spans failed](DECEMBER.md#other-scrolls). For an extension, inspect the first 20 cells from the approved edge, then follow the entire trace. Error can grow with distance. A neighboring layer can have a strong CT signal and trigger no warning.
+
 Use `python -m lamina.extend` when one side of a sheet is already traced and the next part is blank in the same tifxyz grid. The tool can find an uneven edge, keep the populated part of the grid and write a **new copy** with a proposed extension. It runs on CPU. Inspect the winding in VC3D before accepting the new geometry.
 
 If the sheet resumes across the blank square on the same grid, [bridge two strips](#bridge-two-strips). For a hole surrounded by known points use [repair and offline review](REPAIR.md). Open extensions have no enclosing rim, so the five-site editor is unavailable for them.

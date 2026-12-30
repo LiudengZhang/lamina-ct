@@ -1,6 +1,8 @@
 """Report absent chunks on actual Zarr v2 CT reads, without scanning the volume."""
 
+import json
 import sys
+from pathlib import Path
 
 import zarr
 from zarr.storage import KVStore, normalize_store_arg
@@ -48,7 +50,22 @@ class _CTChunks(KVStore):
 
 
 def open_ct(args):
-    store = normalize_store_arg(str(args.volume), mode="r")
+    path = Path(args.volume)
+    if not path.exists():
+        raise ValueError(f"CT path does not exist: {path}")
+    store = normalize_store_arg(str(path), mode="r")
+    if ".zarray" not in store:
+        if (
+            "zarr.json" in store
+            and json.loads(store["zarr.json"]).get("zarr_format") == 3
+        ):
+            raise ValueError(f"{path} uses Zarr v3. Only Zarr v2 arrays are supported.")
+        if ".zgroup" in store:
+            raise ValueError(
+                f"{path} is a Zarr group. Select a concrete array such as "
+                f"{path}/0 and match --level to the selected resolution."
+            )
+        raise ValueError(f"No Zarr v2 array metadata (.zarray) at {path}")
     chunks = _CTChunks(store, getattr(args, "require_chunks", False))
     volume = zarr.open_array(store, mode="r", chunk_store=chunks)
     chunks.has_fill = volume.fill_value is not None

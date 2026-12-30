@@ -27,7 +27,7 @@ def phase_support(rays, known, target):
 
     inner = rays[:, 10:-10]
     report = from_profiles(inner, known, target)
-    report["black"] = int(np.all(inner[target[known | target]] == 0, axis=1).sum())
+    report.setdefault("black", 0)
     return report
 
 

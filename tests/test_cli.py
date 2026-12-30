@@ -192,3 +192,19 @@ def test_missing_chunk_without_defined_fill_stops_even_by_default(tmp_path):
     volume = open_ct(Namespace(volume=path))
     with pytest.raises(ValueError, match="no defined fill value"):
         volume[:]
+
+
+def test_all_pins_still_report_missing_signal(local, tmp_path, capsys):
+    args, _, _, area = local
+    zarr.open_array(str(tmp_path / "ct.zarr" / "0"), mode="r+")[:] = 0
+    pins = tmp_path / "pins.csv"
+    pins.write_text(
+        "row,col,x,y,z\n"
+        + "".join(
+            f"{r},{c},{105 + 3 * c},{206 + 3 * r},350\n" for r, c in np.argwhere(area)
+        )
+    )
+    cli.main(args + ["--pins", str(pins)])
+    msg = capsys.readouterr().out
+    assert "36/36 all-zero" in msg and "row 4, column 0" in msg
+    assert "0 traced, 36 pinned" in msg

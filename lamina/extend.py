@@ -355,6 +355,12 @@ def main(argv=None):
             return
         if not args.direction:
             ap.error("Choose --direction for --at")
+        if not args.bridge:
+            print(
+                "Experimental one-sided extension. This extrapolation is unverified. "
+                "Errors may grow with distance. Inspect the first 20 cells from "
+                "the approved edge in CT before checking the rest."
+            )
         if args.preview:
             if args.out or args.keep_ink:
                 ap.error("Omit --out and --keep-ink for a preview")

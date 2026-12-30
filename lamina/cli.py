@@ -16,6 +16,7 @@ from scipy import ndimage
 from .channels import add_ink_option, check_ink, export_channels
 from .chunks import add_chunk_option, open_ct
 from .flow import trace
+from .support import support, warn_support
 from .window import Window
 
 
@@ -200,7 +201,19 @@ def run(args, *, select=None, joint_pins=False):
     volume, origin, factor, offset, approved = _approved_ct(args, xyz[known])
     if args.review and not solve.any():
         raise ValueError("No remaining cells to review")
-    if solve.any():
+    if not solve.any():
+        # Every target is a supplied pin. Check it against the original rim.
+        window = ndimage.find_objects(known.astype("u1"))[0]
+        local = known[window]
+        pinned = target[window]
+        points = np.full((*local.shape, 3), -1.0)
+        points[local] = approved
+        warn_support(
+            support(points, local & ~pinned, pinned, volume, origin),
+            [a.start for a in window],
+            "supplied pins",
+        )
+    else:
         # Never expose the target or any unapproved geometry to the solver.
         # Bound the working mesh even when the input is an entire winding.
         window = ndimage.find_objects((known | solve).astype("u1"))[0]
@@ -228,6 +241,7 @@ def run(args, *, select=None, joint_pins=False):
                 title=args.title or args.sheet.name,
                 signal_sites=signal_sites,
             )
+            warn_support(data["support"], data["offset"], "existing surface")
             save(args.review, data)
             print(f"Wrote {args.review} from the supplied surface")
             return
@@ -258,17 +272,7 @@ def run(args, *, select=None, joint_pins=False):
                     )
                 else:
                     print("Below the 10% zero threshold. Used the default fit.")
-            if checks["flagged"]:
-                print(
-                    f"Inspect CT on the initial fit ({checks['reason']}). "
-                    f"{checks['black']}/{checks['target']} all-zero profiles."
-                )
-                if checks["focus"] is not None:
-                    row, col = np.asarray(checks["focus"]) + [a.start for a in window]
-                    print(
-                        f"Largest weak region spans {checks['largest']} vertices. "
-                        f"Inspect row {row}, column {col}."
-                    )
+            warn_support(checks, [a.start for a in window], "initial fit")
         elif getattr(args, "fast", False):
             from .fast import trace as fast_trace
 
@@ -380,18 +384,17 @@ def run(args, *, select=None, joint_pins=False):
             if native_gap:
                 view["observedGap"] = True
                 view["partialVersion"] = 1
-                problem = view["support"]
-                if problem["flagged"]:
-                    print(
-                        f"Inspect CT before use ({problem['reason']}). Largest weak area: "
-                        f"{problem['largest']}/{problem['target']} vertices. No automatic exclusions."
-                    )
+            warn_support(view["support"], view["offset"])
             save(args.review, view)
             if out is None:
                 print(
                     f"Wrote {args.review} only. Use lamina.merge --source with the original gap."
                 )
                 return
+        elif not getattr(args, "bridge", False) and not getattr(args, "large", False):
+            warn_support(
+                support(prediction, k, s, volume, origin), [a.start for a in window]
+            )
     if mask is not None:
         mask[target] = 255
     if getattr(args, "span", False):

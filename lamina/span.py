@@ -180,6 +180,7 @@ def main(argv=None):
         elif not args.volume or not args.out:
             p.error("Provide --volume and --out, or use --preview")
         else:
+            print("Experimental span. Inspect the full proposal in CT before use.")
             cli.run(args, select=pick)
     except (ValueError, OSError) as exc:
         p.error(str(exc))

@@ -12,10 +12,10 @@ This exercise demonstrates how an exclusion survives export. The true surface in
 
 ## Put your decision on a full copy
 
-Use a Python 3.11+ virtual environment. From the folder with the downloaded [source ZIP](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/downloads/lamina-ct-2.2.1.zip), run the first line. If you have already extracted the source, run `python -m pip install .` inside it instead. Dependency installation needs network access or a local wheel cache.
+Use a Python 3.11+ virtual environment. From the folder with the downloaded [source ZIP](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/downloads/lamina-ct-2.2.2.zip), run the first line. If you have already extracted the source, run `python -m pip install .` inside it instead. Dependency installation needs network access or a local wheel cache.
 
 ```sh
-python -m pip install ./lamina-ct-2.2.1.zip
+python -m pip install ./lamina-ct-2.2.2.zip
 ```
 
 In the directory containing your HTML and browser export, run
@@ -36,6 +36,8 @@ Run `lamina-repair --sheet original.tifxyz --list`. Choose an eligible empty gap
 lamina-repair --sheet original.tifxyz --at ROW COL --volume scan.zarr/2 --level 2 --require-chunks --review inspect.html
 ```
 
+Check any CT warning at the reported zero-based row and column in the original grid. If all samples are zero, verify the CT path, level and `--origin` before using the result. Warnings leave all proposed points in place. Noise and adjacent layers can pass the signal check. Inspect the sheet in CT even when there is no warning.
+
 Use `--require-chunks` for a dense scan. If the command reports a missing key, restore the local blocks and rerun. For intentionally sparse arrays, omit this flag only after confirming the fill value represents the absent data. A missing block with no defined fill always stops the fit.
 
 Open the new page and review both sections. After downloading your edit, apply it to a copy with
@@ -44,6 +46,6 @@ Open the new page and review both sections. After downloading your edit, apply i
 lamina-merge --source original.tifxyz --panel inspect.html --edits Lamina_patch.zip --out reviewed.tifxyz
 ```
 
-Check [scale, origin and selection limits](https://github.com/LiudengZhang/lamina-ct/blob/main/REPAIR.md) first. The editor expects an enclosed gap up to 80 × 80 with a complete 15-cell rim. For an edge or separated strips, see [lamina-extend and lamina-span](https://github.com/LiudengZhang/lamina-ct/blob/main/EXTEND.md). Preserve original annotations and sidecars separately.
+Check [scale, origin and selection limits](https://github.com/LiudengZhang/lamina-ct/blob/main/REPAIR.md) first. The editor expects an enclosed gap up to 80 × 80 with a complete 15-cell rim. One-sided extension and Span are experimental. For an edge or separated strips, see [lamina-extend and lamina-span](https://github.com/LiudengZhang/lamina-ct/blob/main/EXTEND.md). Preserve original annotations and sidecars separately.
 
 MIT software © 2026 Liudeng Zhang. G. Angelotti et al., *Vesuvius Challenge – CT Scans of Herculaneum Papyri*, 2026. [Dataset citation](https://scrollprize.org/data#how-to-cite) · [Sources and modifications](https://github.com/LiudengZhang/lamina-ct/blob/main/ATTRIBUTION.md). The scans, mesh, example crops and edited geometry remain under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).

@@ -36,9 +36,14 @@ def from_profiles(rays, known, target):
         "largest_component": [],
         "threshold": threshold,
     }
+    empty = (y[~fixed] == 0).all(axis=1)
+    if empty.any():
+        out["black"] = int(empty.sum())
+        out["first_black"] = np.argwhere(s)[np.argmax(empty)].tolist()
+        if empty.all() and not y[fixed].any():
+            out["no_signal"] = True
     if signal <= floor:
         return out
-    missing = np.any((y[~fixed] == 0).all(axis=1))
     low = np.zeros_like(s)
     low[s] = peak[~fixed] < threshold
     labels, n = ndimage.label(low)
@@ -54,7 +59,7 @@ def from_profiles(rays, known, target):
     # Require both a substantial connected region and a sizeable fraction of
     # the patch. Isolated dark vertices are common even on good traces.
     flag = count >= 25 and count * 10 >= total
-    if missing:
+    if empty.any():
         out.update(reason="missing", largest=count)
     else:
         out.update(flagged=flag, reason="weak" if flag else "none", largest=count)
@@ -75,12 +80,17 @@ def _sample(proposal, known, target, ct, offset):
     origin = np.asarray(offset, dtype=float)
     if origin.shape != (3,) or not np.isfinite(origin).all() or len(ct.shape) != 3:
         raise ValueError("Use a finite XYZ origin and ZYX volume")
-    y = sample(ct, origin, p[domain], normals, np.arange(-18, 19))
+    points = p[domain]
+    sampler = sample
+    # Distant strips or displaced predictions can span an enormous CT box
+    # even for a small mask. Bound the extra read, including both 18-voxel
+    # margins and the interpolation halo, independently of the mesh size.
+    if np.prod(np.ptp(points, axis=0) + 39) * ct.dtype.itemsize > 128 * 1024**2:
+        from .tiles import profiles as sampler
+
+    y = sampler(ct, origin, points, normals, np.arange(-18, 19))
     result = from_profiles(y, k, s)
-    empty = (y[s[domain]] == 0).all(axis=1)
-    result["black"] = int(empty.sum())
-    if empty.any():
-        result["first_black"] = np.argwhere(s)[np.argmax(empty)].tolist()
+    result.setdefault("black", 0)
     return result, y
 
 
@@ -110,17 +120,30 @@ def warn_bridge(
         from .sections import inspect
 
         edges = inspect(rays, known, target, direction, grid_origin, sections)
-    if not report["flagged"]:
-        return edges
-    print(
-        f"Check bridge in CT. {report['black']}/{report['target']} all-zero profiles. "
-        f"Largest weak region {report['largest']} vertices. No cells excluded."
-    )
-    point = report.get("first_black", report["focus"])
-    if point is not None:
-        r, c = np.asarray(point) + grid_origin
-        label = "First all-zero profile" if report["black"] else "Weak region"
-        print(f"{label} at row {r}, column {c}.")
-    else:
-        print("Flat signal at the approved strips. Check the CT crop and level.")
+    warn_support(report, grid_origin, "bridge")
     return edges
+
+
+def warn_support(report, grid_origin, label="proposal"):
+    """Locate weak samples on the source grid. Never edit the proposal."""
+    if not report["flagged"]:
+        return
+    print(f"CT warning ({label}). No automatic exclusions.")
+    if report.get("no_signal"):
+        print(
+            "No CT signal in the sampled region. Check the CT path, level and --origin."
+        )
+    elif report["reason"] == "flat":
+        print("No usable rim contrast. Check the CT path, level and --origin.")
+    if report.get("black"):
+        r, c = np.asarray(report["first_black"]) + grid_origin
+        print(
+            f"{report['black']}/{report['target']} all-zero profiles. "
+            f"First at row {r}, column {c}."
+        )
+    if report["focus"] is not None:
+        r, c = np.asarray(report["focus"]) + grid_origin
+        print(
+            f"Largest weak region spans {report['largest']} vertices. "
+            f"Inspect row {r}, column {c}."
+        )
