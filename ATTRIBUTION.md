@@ -86,3 +86,5 @@ The matched tasks, masks and published baselines come from Mihajlo NestoroviÄ‡â€
 The [second-fit predictions](examples/span_stiff), [comparison figure](results/span_stiff.png), [metrics](results/span_stiff.csv) and local exports use the same sources, masks and data terms (G. Angelotti et al., 2026, CC BY-NC 4.0). The [two later positions](benchmark/span_stiff.json) use the same PHerc1447 and PHerc1667 meshes. The replay reconstructs those windows locally from the public sources.
 
 The [zero-aware span study](results/span_sparse.md) uses the same sources and two [additional chart locations](benchmark/span_sparse.json). It includes simulated zero-filled CT slices. Derived data and local surface exports retain CC BY-NC 4.0 (G. Angelotti et al., 2026).
+
+The [single-depth span tests](results/span_mark.md) reuse those sources, the two-strip mask and two [further draws](benchmark/span_mark.json) from PHerc1447 and PHerc1667. One orientation transposes the mask. All simulated gaps, local CT views, surface exports and derived measurements retain CC BY-NC 4.0 (G. Angelotti et al., 2026).

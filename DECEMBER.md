@@ -12,6 +12,8 @@
 
 [What if the scan is partly masked?](results/span_sparse.md) On the two failed PHerc1667 layouts above, the optional zero-aware fit fixed 9,676 bad cells and introduced 1,958. Both still failed. Artificial clipping sometimes made it worse, so keep the original when the layer cannot be verified.
 
+[Check one depth on a completed span](EXTEND.md#check-one-depth-on-a-large-span). In nine development tasks a simulated mark brought one of three failures below the threshold and lost none of six passes. At two further locations [both orientations failed at each site](results/span_mark.md). Three suggested sites had no reference crossing in view.
+
 ## Continue from one side
 
 [Run the new CPU extension command](EXTEND.md) with one approved strip and no enclosing rim. It can find an uneven boundary, preserve the existing trace inside the square and write only to a copy. On a [real PHerc0814 edge](EXTEND.md#a-real-boundary-on-pherc0814) it proposed 1,550 new coordinates and preserved all 292,816 other entries. The original scan has no ground truth there.

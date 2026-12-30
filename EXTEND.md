@@ -277,3 +277,29 @@ python -m lamina.span --sheet "$src" --at 20 20 --volume "$CT" --zero-aware --ou
 Use the same blank input, level, crop origin and target corner for both copies. These commands continue the PHerc1447 example above. It has no zero anchors, so the second command keeps the default fit. [Rebuild an example where the option activates](results/span_sparse.md#reproduce).
 
 At least 10% of approved vertices must read exactly zero to change the fit. The output records the requested option, zero count and actual method in `meta.json` under `lamina_last_span`. On six artificial median cuts this option increased the total error count. Use it only as an experimental comparison. A proposal still covers the whole square, including places where CT provides no evidence. Do not accept an unlit continuation based on its smoothness. Keep the original gap open if the layer cannot be verified.
+
+### Check one depth on a large span
+
+Use this after fitting a **160 × 160** square between two approved **20 × 160** strips. Supply the completed proposal and the same target corner, CT level and origin used for fitting. The rest of the 20-cell band must be blank. Lamina detects left/right or top/bottom strips. Scattered patches and partially filled targets are unsupported.
+
+For a reproducible example, [rebuild the PHerc1447 fit](results/span_mark.md#reproduce) first. The following paths use its level-zero array and its exact local mesh.
+
+```bash
+case=pherc1447_w062__stiff_between
+sheet="work/mark/$case/Span.tifxyz"
+CT=work/ct/PHerc1447/volumes/20250521151220-8.640um-1.2m-116keV-masked.zarr/0
+python -m lamina.span_mark --sheet "$sheet" --at 20 20 --volume "$CT" --view work/check.png
+```
+
+1. Open the PNG. The gold ticks locate the same point in both CT sections. Depth zero follows the fitted surface. Positive depths run down. Read a whole number from −16 to +16 in voxels at the selected level.
+2. Follow the intended layer from both strips. If it leaves the displayed range, the two sections disagree or the scan is dark, **stop here**. Leave the square open in the original. A bright trace can be a different sheet.
+3. To try a correction, set `ID` to the view ID and `DEPTH` to the signed reading. Use a new output path. For a practice run only, the [simulated answer](results/span_mark.md#one-development-case) is available after inspection.
+
+```bash
+python -m lamina.span_mark --sheet "$sheet" --at 20 20 --volume "$CT" \
+  --apply "$ID" "$DEPTH" --out work/reviewed.tifxyz
+```
+
+Inspect adjacent CT before accepting the copy. Small corrections stay near the mark. A move of at least eight voxels can spread farther along the span if the current neighborhood is dim and the requested depth is brighter. The input, approved strips and mask stay unchanged. The copy records the view, depth, level, direction and spread under `lamina_span_mark` in `meta.json`. Changing the target, sampled signal or fitted geometry invalidates the view ID. See [ink channel handling](CHANNELS.md) before using `--keep-ink`.
+
+The benchmark cache covers only the reads made during replay. Use that cache only for the exact rebuilt proposal and view above. Use complete matching CT for other inputs. [Read the limitations and all failed trials](results/span_mark.md).

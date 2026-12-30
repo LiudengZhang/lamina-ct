@@ -13,11 +13,12 @@ from .build_holdouts import get_mesh
 from .context_cases import FILE
 
 
-def other(mesh, *, next_pair=False, sparse_pair=False):
-    if next_pair and sparse_pair:
+def other(mesh, *, next_pair=False, sparse_pair=False, mark_pair=False):
+    if sum((next_pair, sparse_pair, mark_pair)) > 1:
         raise ValueError("Choose one draw")
     seed = 2026123011 if next_pair else 2026123007
-    rng = np.random.default_rng(2026123012 if sparse_pair else seed)
+    seed = 2026123012 if sparse_pair else seed
+    rng = np.random.default_rng(2026123013 if mark_pair else seed)
     for src in v.SOURCES:
         xyz = get_mesh(mesh, src)
         valid = binary_erosion((np.isfinite(xyz) & (xyz > 0)).all(-1), iterations=2)
@@ -32,11 +33,15 @@ def other(mesh, *, next_pair=False, sparse_pair=False):
         boxes.extend(
             (*x["origin"], 80, 128) for x in bm.OLD + bm.NEW if x["mesh"] == src["mesh"]
         )
-        if next_pair or sparse_pair:
+        if next_pair or sparse_pair or mark_pair:
             old = json.loads(FILE.with_name("context_other.json").read_text())
-            if sparse_pair:
+            if sparse_pair or mark_pair:
                 old.extend(
                     json.loads(FILE.with_name("span_stiff.json").read_text())["cases"]
+                )
+            if mark_pair:
+                old.extend(
+                    json.loads(FILE.with_name("span_sparse.json").read_text())["cases"]
                 )
             boxes.extend(
                 (*row["origin"], 200, 200) for row in old if row["mesh"] == src["mesh"]
@@ -63,16 +68,15 @@ def other(mesh, *, next_pair=False, sparse_pair=False):
             for name in list(json.loads(FILE.read_text()))[:2]:
                 k = masks[name][12:-12, 12:-12]
                 layout = name.split("_context_")[1].split("_")[0]
+                prefix = (
+                    "__stiff_" if next_pair else "__sparse_" if sparse_pair else "__"
+                )
+                if mark_pair:
+                    if layout != "between":
+                        continue
+                    prefix = "__mark_"
                 case = {
-                    "name": src["surface"]
-                    + (
-                        "__sparse_"
-                        if sparse_pair
-                        else "__stiff_"
-                        if next_pair
-                        else "__"
-                    )
-                    + layout,
+                    "name": src["surface"] + prefix + layout,
                     "origin": [r, c],
                     "mesh": src["mesh"],
                     "ct": src["ct"],
