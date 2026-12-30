@@ -134,3 +134,61 @@ def test_pyramid_and_hidden_coordinates(local, tmp_path):
     )
     np.testing.assert_array_equal(scaled[~target], raw[~target])
     np.testing.assert_allclose(scaled[target], match[target] * 4 + 1.5, atol=0.0002)
+
+
+def test_incomplete_ct_blocks_mesh_and_review(local, tmp_path, capsys):
+    args, *_ = local
+    (tmp_path / "ct.zarr" / "0" / "0.0.0").unlink()
+    panel = tmp_path / "review.html"
+    with pytest.raises(SystemExit) as exc:
+        cli.main([*args, "--review", str(panel), "--require-chunks"])
+    assert exc.value.code == 2
+    assert "Missing CT chunks" in capsys.readouterr().err
+    assert not panel.exists() and not (tmp_path / "out.tifxyz").exists()
+    cli.main(args)
+    assert capsys.readouterr().err.count("Missing CT chunks") == 1
+    assert (tmp_path / "out.tifxyz").is_dir()
+
+
+@pytest.mark.parametrize("separator", [".", "/"])
+def test_chunk_presence_is_local_and_independent_of_intensity(
+    tmp_path, capsys, separator
+):
+    from argparse import Namespace
+
+    from lamina.chunks import open_ct
+
+    path = str(tmp_path / "scan.zarr" / "2")
+    ct = zarr.open_array(
+        path,
+        mode="w",
+        shape=(8, 4, 4),
+        chunks=(4, 4, 4),
+        dtype="u1",
+        fill_value=7,
+        dimension_separator=separator,
+    )
+    ct[:4] = 0
+    strict = open_ct(Namespace(volume=path, require_chunks=True))
+    np.testing.assert_array_equal(strict[:4], 0)
+    assert not capsys.readouterr().err
+    with pytest.raises(ValueError, match="Missing CT chunks"):
+        strict[:]
+    sparse = open_ct(Namespace(volume=path))
+    np.testing.assert_array_equal(sparse[:], ct[:])
+    np.testing.assert_array_equal(sparse[4:], 7)
+    err = capsys.readouterr().err
+    assert err.count("Missing CT chunks") == 1
+    assert separator.join(["1", "0", "0"]) in err
+
+
+def test_missing_chunk_without_defined_fill_stops_even_by_default(tmp_path):
+    from argparse import Namespace
+
+    from lamina.chunks import open_ct
+
+    path = str(tmp_path / "scan.zarr")
+    zarr.open_array(path, mode="w", shape=(4, 4, 4), dtype="u1", fill_value=None)
+    volume = open_ct(Namespace(volume=path))
+    with pytest.raises(ValueError, match="no defined fill value"):
+        volume[:]

@@ -20,14 +20,14 @@ The editor works offline. These are real gaps in an auto-grown mesh. Neither has
 
 ## Use your own mesh
 
-Download the [small source package · 100 KiB](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/downloads/lamina-ct-2.2.0.zip). In a Python 3.11+ virtual environment, run
+Download the [small source package · 101 KiB](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/downloads/lamina-ct-2.2.1.zip). In a Python 3.11+ virtual environment, run
 
 ```sh
-python -m pip install ./lamina-ct-2.2.0.zip
+python -m pip install ./lamina-ct-2.2.1.zip
 lamina-repair --sheet original.tifxyz --list
 ```
 
-With a full checkout use `python -m pip install .` instead. The CLI reads registered Zarr v2 arrays, including OME-Zarr levels. Check voxel scale and crop origin before fitting.
+With a full checkout use `python -m pip install .` instead. The CLI reads registered Zarr v2 arrays, including OME-Zarr levels. Check voxel scale and crop origin before fitting. On dense scans, add [`--require-chunks`](results/chunks.md) to stop before export if local CT blocks are missing.
 
 | Starting geometry | Workflow |
 |---|---|

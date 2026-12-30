@@ -10,11 +10,11 @@ from pathlib import Path
 
 import numpy as np
 import tifffile
-import zarr
 from PIL import Image
 from scipy import ndimage
 
 from .channels import add_ink_option, check_ink, export_channels
+from .chunks import add_chunk_option, open_ct
 from .flow import trace
 from .window import Window
 
@@ -121,7 +121,7 @@ def _approved_ct(args, anchors):
     origin = np.asarray(args.origin, dtype=np.int64)
     if (origin < 0).any():
         raise ValueError("--origin must be nonnegative")
-    volume = zarr.open_array(str(args.volume), mode="r")
+    volume = open_ct(args)
     if volume.ndim != 3 or volume.dtype.kind not in "uif":
         raise ValueError(
             "Expected a numeric 3D Zarr array in Z,Y,X order, e.g. scan.zarr/0"
@@ -471,6 +471,7 @@ def main(argv=None):
     )
     parser.add_argument("--title", help="Display label for the standalone editor")
     parser.add_argument("--out", type=Path, help="New output tifxyz directory")
+    add_chunk_option(parser)
     add_ink_option(parser)
     parser.add_argument(
         "--half-step",

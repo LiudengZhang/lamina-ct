@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lamina-ct"
-version = "2.2.0"
+version = "2.2.1"
 description = "CPU repair and offline review of papyrus surfaces in CT"
 requires-python = ">=3.11"
 license = {file = "LICENSE"}

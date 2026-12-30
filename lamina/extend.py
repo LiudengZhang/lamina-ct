@@ -8,6 +8,7 @@ from scipy.ndimage import binary_dilation
 
 from . import cli
 from .channels import add_ink_option
+from .chunks import add_chunk_option
 from .repair import classify
 
 
@@ -288,6 +289,7 @@ def main(argv=None):
         action="store_true",
         help="Try a bounded two-sided CT correction on a full 80-cell bridge",
     )
+    add_chunk_option(ap)
     add_ink_option(ap)
     args = ap.parse_args(argv)
 

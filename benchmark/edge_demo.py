@@ -49,7 +49,7 @@ def prepare(info, cache, fetch):
     return volume
 
 
-def run(out, cache, fetch):
+def setup(out):
     info = json.loads(WINDOWS.read_text())
     name = info["case"]
     case = edge_cases.load()[name]["case"]
@@ -79,6 +79,11 @@ def run(out, cache, fetch):
         "--strip",
         "64",
     ]
+    return info, case, k, s, seed, args, dest
+
+
+def run(out, cache, fetch):
+    info, case, k, s, seed, args, dest = setup(out)
     extend.main([*args, "--preview"])
     volume = prepare(info, cache, fetch)
     extend.main([*args, "--volume", str(volume), "--out", str(dest)])

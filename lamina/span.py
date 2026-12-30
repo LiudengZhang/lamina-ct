@@ -7,6 +7,7 @@ import numpy as np
 from scipy.ndimage import find_objects
 
 from . import cli, fast, tiles
+from .chunks import add_chunk_option
 from .halfstep import midpoint
 from .repair import BrokenRim, classify
 
@@ -132,6 +133,7 @@ def main(argv=None):
         action="store_true",
         help="Double the phase bending penalty. Compare this separate fit with the original in CT.",
     )
+    add_chunk_option(p)
     p.add_argument("--volume", type=Path)
     p.add_argument("--level", type=int, choices=range(9), default=0)
     p.add_argument(

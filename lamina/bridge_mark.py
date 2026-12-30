@@ -8,6 +8,7 @@ import numpy as np
 from scipy.ndimage import distance_transform_edt
 
 from . import cli, flow, sections
+from .chunks import add_chunk_option, open_ct
 from .extend import DIRECTIONS, outward, select
 from .guidance import LIMIT
 from .repair import classify
@@ -177,8 +178,6 @@ def render(samples, site, location, direction, token):
 
 
 def run(args):
-    import zarr
-
     dest = args.view or args.out
     if (
         dest.exists()
@@ -217,7 +216,7 @@ def run(args):
     off = (scale - 1) / 2
     q = np.full(local.shape, -1.0, float)
     q[k | t] = (xyz[roi][k | t].astype(float) - off) / scale
-    ct = zarr.open_array(str(args.volume), mode="r")
+    ct = open_ct(args)
     if ct.ndim != 3 or ct.dtype.kind not in "uif" or min(args.origin) < 0:
         raise ValueError("Expected numeric ZYX CT and nonnegative origin")
     origin = np.array(args.origin)
@@ -282,6 +281,7 @@ def main(argv=None):
     mode.add_argument("--view", type=Path, help="New two-plane PNG")
     mode.add_argument("--apply", nargs=2, metavar=("VIEW_ID", "DEPTH"))
     ap.add_argument("--out", type=Path)
+    add_chunk_option(ap)
     add_ink_option(ap)
     args = ap.parse_args(argv)
     if args.view and (args.view.suffix.lower() != ".png" or args.out or args.keep_ink):

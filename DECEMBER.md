@@ -2,7 +2,7 @@
 
 **A CPU tool for repairing a local papyrus surface while preserving the work around it.** Start from an approved edge, a rim or scattered patches. Lamina follows CT intensity profiles across the missing surface. For small gaps, a reviewer can inspect the proposal in an offline browser, change a depth, leave part open and replay the decision on a full tifxyz copy.
 
-[**Try the real gap**](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/gap_1158.zip) · [Step-by-step instructions](START.md) · [Download the CPU tools](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/downloads/lamina-ct-2.2.0.zip)
+[**Try the real gap**](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/gap_1158.zip) · [Step-by-step instructions](START.md) · [Download the CPU tools](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/downloads/lamina-ct-2.2.1.zip)
 
 ## A real decision on PHerc0814
 

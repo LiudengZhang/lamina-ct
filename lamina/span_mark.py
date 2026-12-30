@@ -8,6 +8,7 @@ import numpy as np
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 
 from . import bends, bridge_mark, cli, flow, span, tiles
+from .chunks import add_chunk_option
 from .repair import classify
 
 BORDER = np.minimum(np.arange(1, 161), np.arange(160, 0, -1))[None, :]
@@ -461,6 +462,7 @@ def main(argv=None):
     mode.add_argument("--view", type=Path, help="New two-plane PNG")
     mode.add_argument("--apply", nargs=2, metavar=("VIEW_ID", "DEPTH"))
     ap.add_argument("--out", type=Path)
+    add_chunk_option(ap)
     add_ink_option(ap)
     args = ap.parse_args(argv)
     if args.adaptive_spread:

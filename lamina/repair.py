@@ -10,6 +10,7 @@ from scipy import ndimage
 
 from . import cli
 from .channels import add_ink_option
+from .chunks import add_chunk_option
 
 RIM = 15
 MAX_SIDE = 80
@@ -276,6 +277,7 @@ def main(argv=None):
         help="Crop origin at selected level",
     )
     p.add_argument("--out", type=Path, help="New tifxyz directory")
+    add_chunk_option(p)
     add_ink_option(p)
     p.add_argument(
         "--large",
