@@ -91,6 +91,17 @@ def test_wide_view_id_and_inner_depth(tmp_path, capsys):
     assert meta["lamina_span_mark"]["bend_guard"]
     assert not meta["lamina_span_mark"]["local_retry"]
     assert meta["lamina_span_mark"]["initial_new_quads"] == 0
+    adaptive = tmp_path / "adaptive"
+    request = ["--apply", b[2], "2", "--out", str(adaptive), "--adaptive-spread"]
+    with pytest.raises(SystemExit):
+        sm.main(args + request)
+    assert not adaptive.exists()
+    sm.main(args + ["--wide"] + request)
+    edited, meta, flags = cli._sheet(adaptive)
+    assert meta["lamina_span_mark"]["adaptive_spread"]
+    assert meta["lamina_span_mark"]["bend_guard"]
+    assert edited[int(b[0]), int(b[1]), 2] == xyz[int(b[0]), int(b[1]), 2]
+    np.testing.assert_array_equal(flags, cli._sheet(mesh)[2])
 
 
 def test_wide_ledger():

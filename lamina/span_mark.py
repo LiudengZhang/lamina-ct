@@ -220,6 +220,65 @@ def bend_guard(q, k, s, normals, obs, depth, field, vertical, factor):
     return local, len(added)
 
 
+def spread_radius(samples, obs, depth):
+    """Select a radius only for a previously accepted six-cell round edit."""
+    if depth == 0 or abs(depth) > 12:
+        return 6
+    i, j = obs["sites"][2]
+    r, c = np.indices(obs["visible"].shape)
+    d = (r - i) ** 2 + (c - j) ** 2
+    y = obs["target"][(d <= 12**2) & obs["visible"]]
+
+    def level(z):
+        return y[:, 16 + z : 21 + z].mean(dtype=float)
+
+    brighter = level(depth) - level(0) >= 0.05 * obs["contrast"]
+    if abs(depth) <= 6:
+        return 6 if brighter and level(depth) > level(-depth) else 3
+    if not brighter:
+        return 6
+
+    # Check the proposed taper against the measured profile of the two strips.
+    field = falloff(obs, i, j, d / 144, depth)
+    ref = (
+        np.concatenate((samples[:, :20], samples[:, -20:]), axis=1)
+        .reshape(-1, 69)
+        .mean(0)[26:43]
+    )
+    ref = ref - ref.mean()
+    r, c = np.nonzero(field)
+    w = abs(field[r, c])
+    center = 34 + np.rint(field[r, c]).astype(int)
+    trace = samples[
+        r[:, None], c[:, None] + 20, center[:, None] + np.arange(-8, 9)
+    ].astype(float)
+    post = ((trace - trace.mean(-1, keepdims=True)) @ ref) / (1 + trace.std(-1))
+    gain = post - obs["agreement"][r, c]
+    scale = np.linalg.norm(ref) * np.sqrt(17)
+    if (
+        np.average(gain > 0, weights=w) > 0.5
+        and np.average(gain, weights=w) > 0.10 * scale
+    ):
+        return 12
+    return 6
+
+
+def rescale(q, k, s, normals, obs, raw, depth, field, vertical, factor):
+    """Preserve the original spread whenever the new one could introduce bends."""
+    if abs(depth) > 12 or choose_width(obs, 2, depth) != "small":
+        return field, None
+    radius = spread_radius(raw, obs, depth)
+    if radius == 6:
+        return field, None
+    i, j = obs["sites"][2]
+    r, c = np.indices(obs["visible"].shape)
+    candidate = falloff(obs, i, j, ((r - i) ** 2 + (c - j) ** 2) / radius**2, depth)
+    _, count = bend_guard(q, k, s, normals, obs, depth, candidate, vertical, factor)
+    if count or candidate[i, j] != depth:
+        return field, None
+    return candidate, radius
+
+
 def select(xyz, mask, at):
     r, c = at
     if min(r, c) < 20 or r + 180 > xyz.shape[0] or c + 180 > xyz.shape[1]:
@@ -300,6 +359,7 @@ def run(args):
             )
     else:
         field = move(obs, 2, depth)
+    count = 0
     if args.bend_guard:
         candidate, count = bend_guard(
             q, k, s, normals, obs, depth, field, vertical, factor
@@ -315,6 +375,17 @@ def run(args):
         elif count:
             print(
                 f"Local retry unsafe. Original spread retained with {count} new sharp quads. Inspect before use."
+            )
+    radius = None
+    if args.adaptive_spread:
+        guard_moves = int((abs(field) >= 1).sum())
+    if args.adaptive_spread and not count:
+        field, radius = rescale(
+            q, k, s, normals, obs, samples, depth, field, vertical, factor
+        )
+        if radius is not None:
+            print(
+                f"Adjusted spread to a {radius}-cell Gaussian. Inspect both CT views before using the copy."
             )
     updated = adjust(q[s], normals, field, vertical)
     cli._check_xyz(updated, origin, ct.shape, "Adjusted span")
@@ -344,6 +415,20 @@ def run(args):
             meta["lamina_span_mark"].update(
                 width="small", slope=None, partial_ge_one=partial
             )
+    if args.adaptive_spread:
+        moves = int((abs(field) >= 1).sum())
+        print(
+            f"Points displaced by at least one voxel before rounding: {moves} "
+            f"({guard_moves} with bend protection alone)."
+        )
+        meta["lamina_span_mark"].update(
+            adaptive_spread=True,
+            radius_override=radius,
+            guard_moves_ge_one=guard_moves,
+            moves_ge_one=moves,
+        )
+        if radius is not None:
+            meta["lamina_span_mark"].update(width="round" if radius == 12 else "tight")
     cli._write(dest, xyz, meta, mask, source=args.sheet, keep_ink=args.keep_ink)
     print("Saved a separate mesh. Check the corrected region before reuse.")
 
@@ -367,12 +452,21 @@ def main(argv=None):
         action="store_true",
         help="On apply, retry new sharp bends locally using partial CT profiles.",
     )
+    ap.add_argument(
+        "--adaptive-spread",
+        action="store_true",
+        help="With --wide --apply, adapt local spread to CT evidence. Includes --bend-guard.",
+    )
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--view", type=Path, help="New two-plane PNG")
     mode.add_argument("--apply", nargs=2, metavar=("VIEW_ID", "DEPTH"))
     ap.add_argument("--out", type=Path)
     add_ink_option(ap)
     args = ap.parse_args(argv)
+    if args.adaptive_spread:
+        if not args.wide or not args.apply:
+            ap.error("Use --adaptive-spread with --wide --apply")
+        args.bend_guard = True
     if args.bend_guard and args.view:
         ap.error("Use --bend-guard with --apply")
     if args.view and (args.view.suffix.lower() != ".png" or args.out or args.keep_ink):
