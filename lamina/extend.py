@@ -161,6 +161,16 @@ def select(xyz, mask, at, direction, size, strip, *, follow=False, quiet=False):
     return known, target
 
 
+def far_sites(at, direction, size):
+    """Grid locations only. Each XYZ still has to be independently verified."""
+    r, c = at
+    for i in (size // 2, size // 8, size - 1 - size // 8):
+        if direction in ("right", "left"):
+            yield r + i, c + (size - 1 if direction == "right" else 0)
+        else:
+            yield r + (size - 1 if direction == "down" else 0), c + i
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m lamina.extend", description=__doc__)
     ap.add_argument(
@@ -214,6 +224,11 @@ def main(argv=None):
         "--origin", type=int, nargs=3, default=(0, 0, 0), metavar=("X", "Y", "Z")
     )
     ap.add_argument("--out", type=Path, help="New tifxyz directory")
+    ap.add_argument(
+        "--pins",
+        type=Path,
+        help="CSV of verified target cells (row,col,x,y,z), XYZ in level-zero voxels",
+    )
     add_ink_option(ap)
     args = ap.parse_args(argv)
 
@@ -230,8 +245,8 @@ def main(argv=None):
 
     try:
         if args.list:
-            if args.direction or args.out or args.keep_ink or args.preview:
-                ap.error("Use --list without a direction, preview or output")
+            if args.direction or args.out or args.keep_ink or args.preview or args.pins:
+                ap.error("Use --list without a direction, pins, preview or output")
             xyz, _, mask = cli._sheet(args.sheet)
             found = 0
             for r, c, side, n in suggestions(
@@ -251,11 +266,29 @@ def main(argv=None):
             if args.out or args.keep_ink:
                 ap.error("Omit --out and --keep-ink for a preview")
             xyz, _, mask = cli._sheet(args.sheet)
-            pick(xyz, mask)
+            known, target = pick(xyz, mask)
+            if args.pins:
+                solve = target.copy()
+                cli._apply_pins(args.pins, xyz, known, solve)
+                points = xyz[target & known]
+                if not (
+                    np.isfinite(points).all()
+                    and (points[:, :2] >= 0).all()
+                    and (points[:, 2] > 0).all()
+                ):
+                    raise ValueError("Invalid level-zero pin coordinates")
+                print(
+                    f"CSV pin count {len(points)}. Volume bounds are checked at fit time."
+                )
+            else:
+                sites = list(far_sites(args.at, args.direction, args.size))
+                print(
+                    f"Optional far-edge checks (row, col) {sites}. Supply only verified XYZ."
+                )
             return
         if not args.volume or not args.out:
             ap.error("Supply --volume and --out or use --preview")
-        args.pins = args.review = None
+        args.review = None
         args.existing = args.polish = args.adaptive = False
         cli.run(args, select=pick)
     except (ValueError, OSError, KeyError) as exc:

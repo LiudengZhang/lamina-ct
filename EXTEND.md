@@ -67,3 +67,34 @@ python -m benchmark.native_readback --tool /path/to/vc_tifxyz2obj --surface work
 ```
 
 For the nine transferred outlines, run `python -m benchmark.edge_shapes --cache work/ct`. The [full comparison](results/edges.md#replay-or-rebuild) gives the steps to reconstruct the original squares and check the other methods' published scores. [Sources and licenses](ATTRIBUTION.md)
+
+## Add verified points at the far edge
+
+If you can identify corresponding grid cells on a verified trace beyond the gap, you can now supply their XYZ positions to `lamina.extend`. First keep an automatic copy. Run `--preview` on the **original blank input** to see three suggested grid locations. These are locations to check, with no guarantee of CT support. A point on the right layer at the wrong grid index can still distort the fit.
+
+Try this local example without a scan. It writes an input, three proposals and two simulated pin files for PHerc1667 w030.
+
+```sh
+python -m benchmark.edge_check --out work/pins
+python -m lamina.extend --sheet work/pins/Input.tifxyz --at 8 48 \
+  --direction right --size 80 --strip 40 --preview
+python -m lamina.extend --sheet work/pins/Input.tifxyz --at 8 48 \
+  --direction right --size 80 --strip 40 --pins work/pins/three.csv --preview
+```
+
+Compare `Automatic.tifxyz`, `one.tifxyz` and `three.tifxyz` in the level-zero frame. The example CSV uses positions taken from a hidden reference for practice only. The first row after the header in `one.csv` pins mesh row 48, column 127.
+
+```csv
+row,col,x,y,z
+48,127,8222.5185546875,11389.3681640625,33264.19140625
+```
+
+Use zero-based indices on the input mesh and absolute **level-zero XYZ**, even with a lower-resolution scan or a crop. Use one line per verified blank cell. Duplicate cells, occupied prefixes and cells outside the target are rejected. Preview checks the selection and CSV locally. Fitting additionally checks volume bounds. To rerun the three-point fit with the matching PHerc1667 scan, set `CT_L2` to the complete [Zarr level 2](benchmark/side_transfer.json) array directory.
+
+```sh
+python -m lamina.extend --sheet work/pins/Input.tifxyz --at 8 48 \
+  --direction right --size 80 --strip 40 --pins work/pins/three.csv \
+  --level 2 --volume "$CT_L2" --out work/pins/new.tifxyz
+```
+
+The solver holds the supplied points fixed and retraces the other cells. Keep the CSV alongside the result. Inspect both the bend and the join with the strip before using the new copy. If unsure about any point, omit it. [One exact point made a passing extension fail](results/edge_pins.md).

@@ -1,0 +1,6 @@
+example/Automatic.tifxyz  96 x 136  9600 vertices  18802 triangles  float32 exact=True  OK
+example/Input.tifxyz  96 x 136  3200 vertices  6162 triangles  float32 exact=True  OK
+example/one-live.tifxyz  96 x 136  9600 vertices  18802 triangles  float32 exact=True  OK
+example/one.tifxyz  96 x 136  9600 vertices  18802 triangles  float32 exact=True  OK
+example/three-live.tifxyz  96 x 136  9600 vertices  18802 triangles  float32 exact=True  OK
+example/three.tifxyz  96 x 136  9600 vertices  18802 triangles  float32 exact=True  OK

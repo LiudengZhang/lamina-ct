@@ -8,6 +8,8 @@
 
 **Follow the turn in the bottom row.** Starting from the gold strip, the orange line cuts across neighboring layers. The green trace follows the bend. This was Lamina’s highest error rate in [13 small one-sided extensions](results/edges.md). Lamina passed all 13, including the 11 failures of standalone SurfNet and the one shared by GrowPatch and GrowPatch → SurfNet in their published results.
 
+**Have coordinates on the far side?** [Try one or three verified points offline](EXTEND.md#add-verified-points-at-the-far-edge). On four additional masked extensions, three simulated XYZ points brought three failures below the threshold. [See all four, including the remaining failure](results/edge_pins.md).
+
 Those 13 tasks cover eight centers on PHerc0139. Five centers overlap earlier tests. GrowPatch scored higher on average at the other three. [See the largest loss](results/edges.md#when-another-method-works-better) or [rebuild the example](EXTEND.md#run-a-known-case) with `python -m benchmark.edge_demo --fetch --out work/w059` after installation.
 
 <details>

@@ -195,3 +195,97 @@ def test_synthetic_edge_panel_keeps_same_denominators():
             sub = [x for x in records if x["case"] == name and x["panel"] == panel]
             assert len(sub) == 2 and {r["target"] for r in sub} == {target}
             assert sub[0]["known"] == sub[1]["known"]
+
+
+def test_far_sites_and_pin_preview(tmp_path, capsys):
+    for side, first in zip(
+        extend.DIRECTIONS, [(48, 131), (48, 52), (87, 92), (8, 92)], strict=True
+    ):
+        sites = list(extend.far_sites((8, 52), side, 80))
+        assert sites[0] == first and len(set(sites)) == 3
+    p, k = flat()
+    sheet = tmp_path / "input.tifxyz"
+    cli._write(sheet, p, {"scale": [0.3, 0.3]}, k.astype("u1") * 255)
+    args = [
+        "--sheet",
+        str(sheet),
+        "--at",
+        "8",
+        "52",
+        "--size",
+        "40",
+        "--strip",
+        "40",
+        "--direction",
+        "right",
+    ]
+    extend.main([*args, "--preview"])
+    assert "(28, 91)" in capsys.readouterr().out
+    pins = tmp_path / "pin.csv"
+    args.extend(["--pins", str(pins)])
+    for bad in ("8,51,3,3,3", "28,91,3,3,3\n28,91,4,4,4", "28,91,nan,5,10"):
+        pins.write_text("row,col,x,y,z\n" + bad + "\n")
+        with pytest.raises(SystemExit):
+            extend.main([*args, "--preview"])
+    pins.write_text("row,col,x,y,z\n28,91,278,89,50\n")
+    extend.main([*args, "--preview"])
+    assert "CSV pin count 1" in capsys.readouterr().out
+    volume = tmp_path / "vol"
+    z = zarr.open_array(
+        str(volume), mode="w", shape=(100, 170, 290), chunks=(50, 85, 145), dtype="u1"
+    )
+    z[48:51] = 150
+    dest = tmp_path / "pinned.tifxyz"
+    extend.main([*args, "--volume", str(volume), "--out", str(dest)])
+    xyz, _, mask = cli._sheet(dest)
+    np.testing.assert_array_equal(xyz[28, 91], [278, 89, 50])
+    assert mask[28, 91] == 255
+    np.testing.assert_array_equal(xyz[k], p[k])
+    np.testing.assert_array_equal(cli._sheet(sheet)[0], p)
+
+
+def test_pinned_seed_has_no_unapproved_input():
+    from benchmark.edge_pins import panels, seed_for, sites
+
+    _, _, p, _, k, s, q = next(panels())
+    points = [p[pt] for pt in sites(s)]
+    altered = q.copy()
+    altered[~k] = np.nan
+    a, known, solve = seed_for(altered, k, s, points, "three")
+    assert known.sum() == k.sum() + 3 and solve.sum() == 6397
+    assert not np.any(known & solve)
+    np.testing.assert_array_equal(a[k], p[k])
+    np.testing.assert_array_equal(a[~known], -1)
+    for xy in sites(s):
+        np.testing.assert_array_equal(a[xy], p[xy])
+    noisy, _, _ = seed_for(q, k, s, points, "three_minus8")
+    assert np.linalg.norm(noisy[sites(s)[0]] - points[0]) == pytest.approx(8, abs=0.001)
+    keep = np.ones_like(k)
+    keep[sites(s)[0]] = False
+    np.testing.assert_array_equal(noisy[keep], a[keep])
+
+
+def test_edge_example_and_frozen_pins(tmp_path):
+    from benchmark.edge_check import export
+    from benchmark.edge_pins import BUNDLE as pins
+    from benchmark.edge_pins import panels, sites
+
+    export(tmp_path / "example")
+    for m in ("one", "three"):
+        folder = tmp_path / "example"
+        xyz, _, mask = cli._sheet(folder / (m + ".tifxyz"))
+        raw, _, valid = cli._sheet(folder / "Input.tifxyz")
+        np.testing.assert_array_equal(xyz[valid > 0], raw[valid > 0])
+        assert np.count_nonzero(mask) == 9600
+        with (folder / (m + ".csv")).open() as f:
+            for row in csv.DictReader(f):
+                np.testing.assert_array_equal(
+                    xyz[int(row["row"]), int(row["col"])],
+                    [float(row[key]) for key in "xyz"],
+                )
+    with np.load(pins) as data:
+        for _, case, p, _, _, s, _ in panels():
+            fit = p.copy()
+            fit[s] = data[case["name"] + "_three_V1"]
+            for point in sites(s):
+                np.testing.assert_array_equal(fit[point], p[point])

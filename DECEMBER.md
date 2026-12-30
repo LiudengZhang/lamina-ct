@@ -8,6 +8,8 @@
 
 [Run the new CPU extension command](EXTEND.md) with one approved strip and no enclosing rim. It can find an uneven boundary, preserve the existing trace inside the square and write only to a copy. On a [real PHerc0814 edge](EXTEND.md#a-real-boundary-on-pherc0814) it proposed 1,550 new coordinates and preserved all 292,816 other entries. The original scan has no ground truth there.
 
+[The extension command also accepts verified XYZ points](EXTEND.md#add-verified-points-at-the-far-edge). In four additional windows across PHerc1447 and PHerc1667, all four automatic extensions failed. Supplying three simulated far-edge positions reduced large errors or missing matches from 5,915 to 2,238 and failures from four to one. [Inspect every window and the cost of misplaced points](results/edge_pins.md). These trials use extra information and are separate from the automatic comparisons.
+
 [![Extension from one approved strip. The winding bends away from a thin plate on PHerc0139.](results/edges.jpg)](results/edges.md)
 
 We ran Lamina on [all 13 small side extensions in the published subset](results/edges.md). Its worst large-error or missing fraction was 6.72%, below the 10% failure threshold. It passed the 11 standalone SurfNet failures and the one failure shared by GrowPatch and the combined path. The other methods use published measurements. The 13 tasks share eight centers. Five centers overlap earlier hole tests. On the seven tasks at the remaining three centers, GrowPatch averaged 89.63 and Lamina 87.05. [Inspect the largest loss](results/edges.md#when-another-method-works-better).
