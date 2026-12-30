@@ -277,7 +277,34 @@ def run(args, *, select=None, joint_pins=False):
         if getattr(args, "bridge", False):
             from .support import warn_bridge
 
-            warn_bridge(prediction, k, s, volume, origin, [a.start for a in window])
+            complete = args.size == 80 and not args.pins and not args.follow_edge
+            if args.balance_bridge:
+                from .sections import balance
+
+                prediction[s] = prediction[s].astype("f4")
+                print("Before balancing")
+                shifts = warn_bridge(
+                    prediction,
+                    k,
+                    s,
+                    volume,
+                    origin,
+                    [a.start for a in window],
+                    direction=args.direction,
+                )
+                prediction = balance(prediction, k, s, shifts, args.direction)
+                _check_xyz(prediction[s], origin, volume.shape, "Balanced bridge")
+                print("Balanced bridge. Verify both strips before use.")
+            warn_bridge(
+                prediction,
+                k,
+                s,
+                volume,
+                origin,
+                [a.start for a in window],
+                direction=args.direction if complete else None,
+                sections=args.sections,
+            )
         # For an explicit redo only, keep the old proposal for display AFTER fitting.
         previous = None
         if args.review and getattr(args, "compare_input", False):

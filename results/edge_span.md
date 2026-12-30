@@ -12,6 +12,8 @@ The panels show triangle intersections at the median target z on each scan level
 
 ![All four test windows. The wider gold strip on the left supplies the original input. The narrow gold strip on the right is the extra input.](edge_span.png)
 
+[Follow-up on eight more windows](bridge_drift.md) tests a correction that needs no extra points, with a CT section export and a stress test of misplaced strips.
+
 ## What a bridge costs
 
 All methods return all 6,400 target vertices, with no simulated pins, exclusions or skips. One-sided tracing sees 40 approved columns. The bridge needs **eight additional approved columns** on the opposite side, already registered in the same chart. A two-sided thin plate uses the same 3,840 known coordinates without CT. The CT bridge uses the existing CPU phase solver. Previously this selection needed explicit masks because the extension command correctly rejected the unapproved contact. The old behavior remains the default.

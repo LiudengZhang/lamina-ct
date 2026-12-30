@@ -140,3 +140,29 @@ The warning at row 10, column 127 points to an all-zero CT profile. Keep the ori
 [![Four paired CT sections with the two-sided proposal and withheld surface](results/edge_span_ct.jpg)](results/edge_span.md)
 
 [All four examples, including the remaining geometric failure](results/edge_span.md). To handle a non-straight near edge, `--follow-edge` also accepts an occupied prefix of each line. The opposite strip must still be complete. Other neighboring contacts require explicit masks.
+
+## Check a bridge from both sides
+
+For an 80 × 80 blank with straight, registered strips, try a second copy with `--balance-bridge`. This step adjusts a vertex only when CT phase estimates from both ends agree on the direction. It takes no extra XYZ points. Keep the base copy for comparison. Use neither option below with pins, a 40-cell gap or `--follow-edge`.
+
+**Try the results offline** after [benchmark setup](benchmark/README.md#setup). This exports eight examples on two scans. Open `Input.tifxyz`, `Original.tifxyz` and `Balanced.tifxyz` in the same level-zero frame. On PHerc1667 compare the top of window 13 with the small regression in window 10.
+
+```sh
+python -m benchmark.bridge_demo --out work/two-sides
+d=work/two-sides/pherc1667_w030__side_13
+```
+
+**Run with CT** using the same PHerc1667 level 2 array as above. Set the PNG paths to new files outside both input directories and the output meshes. You can use `--sections` with either fit or omit it entirely.
+
+```sh
+python -m lamina.extend --sheet "$d/Input.tifxyz" --bridge --size 80 --strip 40 \
+  --at 8 48 --direction right --volume "$CT_L2" --level 2 \
+  --out "$d/base-copy.tifxyz" --sections "$d/base.png"
+python -m lamina.extend --sheet "$d/Input.tifxyz" --bridge --size 80 --strip 40 \
+  --at 8 48 --direction right --volume "$CT_L2" --level 2 --balance-bridge \
+  --out "$d/second-copy.tifxyz" --sections "$d/balanced.png"
+```
+
+Read each section from the near strip to the far one. The gold boundaries mark the gap. The two side ticks at zero mark the proposed surface. The vertical axis follows the local normal, in voxels at the selected CT level. Each panel shows the strongest smoothed drift in one third of the bridge, with the original mesh row or column. Look for a band crossing zero, a jump to an adjacent layer or absent CT. Inspect neighboring lines in the scan before accepting the copy.
+
+A warning names the line with the highest drift when median drift reaches eight voxels. Both results can be wrong without a warning. If the strips disagree, leave the gap open and check both traces in CT. [See the missed failure and all 140 paired trials](results/bridge_drift.md).

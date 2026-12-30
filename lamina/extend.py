@@ -271,8 +271,48 @@ def main(argv=None):
         type=Path,
         help="CSV of verified target cells (row,col,x,y,z), XYZ in level-zero voxels",
     )
+    ap.add_argument(
+        "--sections",
+        type=Path,
+        metavar="NEW.png",
+        help="Save three CT sections for an unpinned 80-cell bridge",
+    )
+    ap.add_argument(
+        "--balance-bridge",
+        action="store_true",
+        help="Try a bounded two-sided CT correction on a full 80-cell bridge",
+    )
     add_ink_option(ap)
     args = ap.parse_args(argv)
+
+    if (args.sections or args.balance_bridge) and (
+        not args.bridge
+        or args.size != 80
+        or args.follow_edge
+        or args.pins
+        or not args.out
+        or not args.volume
+        or args.list
+        or args.preview
+    ):
+        ap.error(
+            "--sections and --balance-bridge require an 80-cell --bridge fit without pins or --follow-edge"
+        )
+    if args.sections:
+        path = args.sections.resolve()
+        if (
+            path.suffix.lower() != ".png"
+            or args.sections.is_symlink()
+            or path.exists()
+            or not path.parent.is_dir()
+            or any(
+                path == root.resolve() or root.resolve() in path.parents
+                for root in (args.sheet, args.volume, args.out)
+            )
+        ):
+            ap.error(
+                "Choose a new PNG in an existing directory outside inputs and output mesh"
+            )
 
     def pick(xyz, mask):
         return select(

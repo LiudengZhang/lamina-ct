@@ -10,6 +10,8 @@
 
 Those 13 tasks cover eight centers on PHerc0139. Five centers overlap earlier tests. GrowPatch scored higher on average at the other three. [See the largest loss](results/edges.md#when-another-method-works-better) or [rebuild the example](EXTEND.md#run-a-known-case) with `python -m benchmark.edge_demo --fetch --out work/w059` after installation.
 
+**Two approved strips on the same sheet?** [Try a two-sided correction and export CT sections](EXTEND.md#check-a-bridge-from-both-sides). On eight additional masked windows it fixed 600 large errors or misses and introduced 44. One window still failed. [See every gain and loss](results/bridge_drift.md).
+
 **Have a point on the far side?** [Try a pinned extension offline](EXTEND.md#add-verified-points-at-the-far-edge). Fitting an isolated XYZ point with the strip reduced failures from seven to three in eight simulations on four additional windows. [Compare both point locations, including a regression](results/edge_offset.md).
 
 <details>

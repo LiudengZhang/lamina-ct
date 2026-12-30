@@ -61,7 +61,7 @@ def from_profiles(rays, known, target):
     return out
 
 
-def support(proposal, known, target, ct, offset=(0, 0, 0)):
+def _sample(proposal, known, target, ct, offset):
     """Inspect one proposal in selected-level XYZ. The input mesh is untouched."""
     k, s = np.asarray(known, bool), np.asarray(target, bool)
     q = np.asarray(proposal, dtype=float)
@@ -81,14 +81,34 @@ def support(proposal, known, target, ct, offset=(0, 0, 0)):
     result["black"] = int(empty.sum())
     if empty.any():
         result["first_black"] = np.argwhere(s)[np.argmax(empty)].tolist()
-    return result
+    return result, y
 
 
-def warn_bridge(proposal, known, target, ct, offset, grid_origin):
-    """Point to missing data or a weak area without changing the mesh."""
-    report = support(proposal, known, target, ct, offset)
+def support(proposal, known, target, ct, offset=(0, 0, 0)):
+    """Inspect one proposal without retaining the sampled profiles."""
+    return _sample(proposal, known, target, ct, offset)[0]
+
+
+def warn_bridge(
+    proposal,
+    known,
+    target,
+    ct,
+    offset,
+    grid_origin,
+    *,
+    direction=None,
+    sections=None,
+):
+    """Report CT risks and return signed phase shifts on complete bridges."""
+    report, rays = _sample(proposal, known, target, ct, offset)
+    edges = None
+    if direction is not None:
+        from .sections import inspect
+
+        edges = inspect(rays, known, target, direction, grid_origin, sections)
     if not report["flagged"]:
-        return
+        return edges
     print(
         f"Check bridge in CT. {report['black']}/{report['target']} all-zero profiles. "
         f"Largest weak region {report['largest']} vertices. No cells excluded."
@@ -100,3 +120,4 @@ def warn_bridge(proposal, known, target, ct, offset, grid_origin):
         print(f"{label} at row {r}, column {c}.")
     else:
         print("Flat signal at the approved strips. Check the CT crop and level.")
+    return edges
