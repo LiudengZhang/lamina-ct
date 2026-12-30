@@ -84,4 +84,32 @@ python -m benchmark.edge_figure --case w058 --cache work/ct --out work/edges_los
 python -m benchmark.native_readback --tool /path/to/vc_tifxyz2obj --surface work/edges/0139*/*.tifxyz
 ```
 
-The [mask reconstruction](../benchmark/edge_cases.py) checks the published example against upstream arrays. The [CPU scorer](../benchmark/harness.py) reproduced all 13 published thin-plate scores and coverage fractions. The two w059 80-cell tasks each had one extra vertex at the threshold in the CPU replay, with unchanged decisions. This accounts for the local 59.59% in the first image versus 59.58% in the published row. Timing is excluded from numerical verification. [Data and licenses](../ATTRIBUTION.md)
+The [mask reconstruction](../benchmark/edge_cases.py) checks the published example against upstream arrays. The [CPU scorer](../benchmark/harness.py) reproduced all 13 published thin-plate scores and coverage fractions. Timing is excluded from numerical verification. [Data and licenses](../ATTRIBUTION.md)
+
+## Check the two percentages in the figure
+
+The [CSV](edges.csv) retains the [published thin-plate row](https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/scores.jsonl#L72) at **59.58%**. The figure scores both saved surfaces locally. Each of the two w059 80-cell tasks had one additional vertex counted as a large error or miss locally. Neither pass/fail decision changed.
+
+After installing `requirements.txt`, run this in Python from the repository root. It uses the [saved coordinates](../examples/edges.npz) and scores all 6,400 targets without downloading CT or rendering the image.
+
+```python
+import numpy as np
+from benchmark.edge_score import BUNDLE, load, unpack
+from benchmark.review_budget import evaluate
+
+case = load()["0139_w059__04_extend_side_k64_s80__L2"]["case"]
+with np.load(BUNDLE) as data:
+    p, n, known, target, fits = unpack(data, case)
+for method, xyz in fits.items():
+    bad, _, _ = evaluate(p, n, xyz, known, target, target, case["spacing_vox"])
+    print(method, bad.sum(), "/", target.sum(), f"{bad[target].mean():.2%}")
+```
+
+Expected on the pictured patch with the local scorer
+
+```text
+E 3814 / 6400 59.59%
+V1 430 / 6400 6.72%
+```
+
+`E` is the orange thin plate. `V1` is the green Lamina extension. Both counts include unmatched points.

@@ -39,12 +39,14 @@ The orange trace is our thin-plate control. The other teams’ meshes were unava
 
 ## Reproduce the edge example
 
-With a full checkout and Python 3.11+, install the dependencies and rescore the 13 saved extensions offline. Expect 78 verified rows across six methods. For the pictured case, the V1 row has 6.72% large errors or misses.
+From the repository root with Python 3.11+, install the dependencies and replay the 13 extensions offline. The replay scores saved Lamina coordinates, checks the thin-plate control and reads published scores for the other methods.
 
 ```sh
 python -m pip install -r requirements.txt
 python -m benchmark.edge_score
 ```
+
+Expect `78 verified rows`. Under `all 13 cases`, the V1 line reports `worst 6.720 failed 0`. The command prints group summaries. To check the pictured patch alone, [recount both traces offline](results/edges.md#check-the-two-percentages-in-the-figure).
 
 To fit the pictured extension from CT, run `python -m benchmark.edge_demo --fetch --out work/w059` with curl and a fresh output directory. This downloads up to 264 MiB. [Rebuild instructions](results/edges.md#replay-or-rebuild) · [Other layouts](benchmark/README.md)
 
