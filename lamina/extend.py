@@ -277,7 +277,13 @@ def main(argv=None):
         metavar="NEW.png",
         help="Save three CT sections for an unpinned 80-cell bridge",
     )
-    ap.add_argument(
+    refine = ap.add_mutually_exclusive_group()
+    refine.add_argument(
+        "--cross-bridge",
+        action="store_true",
+        help="Balance and refine across rows on a full 80-cell bridge",
+    )
+    refine.add_argument(
         "--balance-bridge",
         action="store_true",
         help="Try a bounded two-sided CT correction on a full 80-cell bridge",
@@ -285,7 +291,7 @@ def main(argv=None):
     add_ink_option(ap)
     args = ap.parse_args(argv)
 
-    if (args.sections or args.balance_bridge) and (
+    if (args.sections or args.balance_bridge or args.cross_bridge) and (
         not args.bridge
         or args.size != 80
         or args.follow_edge
@@ -296,7 +302,7 @@ def main(argv=None):
         or args.preview
     ):
         ap.error(
-            "--sections and --balance-bridge require an 80-cell --bridge fit without pins or --follow-edge"
+            "--sections, --balance-bridge and --cross-bridge require an 80-cell --bridge fit without pins or --follow-edge"
         )
     if args.sections:
         path = args.sections.resolve()

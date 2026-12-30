@@ -278,10 +278,12 @@ def run(args, *, select=None, joint_pins=False):
             from .support import warn_bridge
 
             complete = args.size == 80 and not args.pins and not args.follow_edge
-            if args.balance_bridge:
-                from .sections import balance
+            if args.balance_bridge or args.cross_bridge:
+                from .sections import balance, lines
+                from .support import _sample
 
                 prediction[s] = prediction[s].astype("f4")
+                before = _sample(prediction, k, s, volume, origin)
                 print("Before balancing")
                 shifts = warn_bridge(
                     prediction,
@@ -291,8 +293,19 @@ def run(args, *, select=None, joint_pins=False):
                     origin,
                     [a.start for a in window],
                     direction=args.direction,
+                    sampled=before,
                 )
-                prediction = balance(prediction, k, s, shifts, args.direction)
+                extra = None
+                if args.cross_bridge:
+                    from .transverse import correction
+
+                    extra = correction(lines(before[1], k, s, args.direction))
+                    print(
+                        "Transverse refinement enabled. A misplaced strip can increase errors."
+                    )
+                prediction = balance(
+                    prediction, k, s, shifts, args.direction, extra=extra
+                )
                 _check_xyz(prediction[s], origin, volume.shape, "Balanced bridge")
                 print("Balanced bridge. Verify both strips before use.")
             warn_bridge(

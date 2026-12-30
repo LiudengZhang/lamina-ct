@@ -141,7 +141,7 @@ def render(samples, values, at, direction):
     return im
 
 
-def balance(proposal, known, target, edges, direction):
+def balance(proposal, known, target, edges, direction, *, extra=None):
     """Return a new bridge with a bounded normal step supported by both ends."""
     from scipy.ndimage import gaussian_filter
 
@@ -159,6 +159,14 @@ def balance(proposal, known, target, edges, direction):
     j = np.arange(1, 81)
     taper = np.minimum(1, np.minimum(j, 81 - j) / 6)
     step = np.clip(0.5 * common, -5, 5) * taper
+    if extra is not None:
+        if (
+            extra.shape != (80, 80)
+            or not np.isfinite(extra).all()
+            or np.max(abs(extra)) > 1.5
+        ):
+            raise ValueError("Expected bounded 80 x 80 transverse corrections")
+        step += extra
     delta = np.zeros(target.shape)
     outward(delta, direction)[outward(target, direction)] = step.ravel()
     out = np.array(proposal, dtype=float, copy=True)

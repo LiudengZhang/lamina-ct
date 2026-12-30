@@ -166,3 +166,22 @@ python -m lamina.extend --sheet "$d/Input.tifxyz" --bridge --size 80 --strip 40 
 Read each section from the near strip to the far one. The gold boundaries mark the gap. The two side ticks at zero mark the proposed surface. The vertical axis follows the local normal, in voxels at the selected CT level. Each panel shows the strongest smoothed drift in one third of the bridge, with the original mesh row or column. Look for a band crossing zero, a jump to an adjacent layer or absent CT. Inspect neighboring lines in the scan before accepting the copy.
 
 A warning names the line with the highest drift when median drift reaches eight voxels. Both results can be wrong without a warning. If the strips disagree, leave the gap open and check both traces in CT. [See the missed failure and all 140 paired trials](results/bridge_drift.md).
+
+## Compare neighboring lines
+
+If a band looks continuous along a row but shifts depth across rows, try `--cross-bridge` in place of `--balance-bridge`. This includes the balanced fit and adds up to 1.5 CT voxels of movement along the original normals. It uses the same CT profiles and takes no extra marks. It works on straight, unpinned 80 × 80 bridges. It leaves both strips fixed, even if one was traced on the wrong layer.
+
+**Offline example.** After [setup](benchmark/README.md#setup), run the first command and open `Input.tifxyz`, `Balanced.tifxyz` and `Cross.tifxyz` in the same level-zero frame. Window 18 on PHerc1667 improves but still fails the geometry check. Window 19 gets worse. [Compare every location](results/cross_bridge.md).
+
+```sh
+python -m benchmark.cross_demo --out work/pairs
+d=work/pairs/pherc1667_w030__side_18
+```
+
+**With the local PHerc1667 level 2 array** in `CT_L2`, run the following to write your own copy and three CT sections. Check the same layer on both strips and adjacent rows before accepting a change. If the scan is black or the registration is uncertain, keep the input and leave the gap open.
+
+```sh
+python -m lamina.extend --sheet "$d/Input.tifxyz" --bridge --cross-bridge \
+  --size 80 --strip 40 --direction right --at 8 48 --volume "$CT_L2" --level 2 \
+  --out "$d/Check.tifxyz" --sections "$d/check.png"
+```

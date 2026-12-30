@@ -8,6 +8,8 @@
 
 **Read the first and last rows together.** On PHerc1667 window 13, a patch along the upper edge shrank from 394 connected errors to 90. That window accounts for 397 of the 556 net fixes. On PHerc1667 window 10 the count rose from 68 to 81. On PHerc1447 window 10 the surface still missed a connected run of 798 vertices. Neither CT warning fired there. The absence of a warning cannot establish that a bridge stays on one layer.
 
+[A follow-up using neighboring rows](cross_bridge.md) revisits the failure in window 10 and tests twelve additional windows with the same strip access.
+
 ## How the correction works
 
 The standard [bridge](edge_span.md) uses approved strips of 40 and eight columns across a simulated 80 × 80 blank. During fitting the interior can drift despite a smooth join. Along each line of travel we use 37 CT samples per normal to estimate signed phase shifts at the 81 edges between the innermost anchors. We use a six-voxel Gaussian window and periods of 9, 12 and 16 voxels.

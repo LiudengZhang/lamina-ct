@@ -1,0 +1,111 @@
+Opposite strip rows [8, 88) cols [128, 136). Verify both sides in CT. A smooth bridge can join different layers.
+Approved rows [8, 88) cols [8, 48). Extend right into rows [8, 88) cols [48, 128). Keep 0 approved vertices inside the square. Trace 6400 blanks.
+Before balancing
+Transverse refinement enabled. A misplaced strip can increase errors.
+Balanced bridge. Verify both strips before use.
+Wrote CT sections to work/verified/pherc1447_w062__side_14/live.png
+Wrote work/verified/pherc1447_w062__side_14/Live.tifxyz (6400 traced, 0 pinned)
+pherc1447_w062__side_14 maximum difference 0.0
+Opposite strip rows [8, 88) cols [128, 136). Verify both sides in CT. A smooth bridge can join different layers.
+Approved rows [8, 88) cols [8, 48). Extend right into rows [8, 88) cols [48, 128). Keep 0 approved vertices inside the square. Trace 6400 blanks.
+Before balancing
+Transverse refinement enabled. A misplaced strip can increase errors.
+Balanced bridge. Verify both strips before use.
+Wrote CT sections to work/verified/pherc1447_w062__side_15/live.png
+Wrote work/verified/pherc1447_w062__side_15/Live.tifxyz (6400 traced, 0 pinned)
+pherc1447_w062__side_15 maximum difference 0.0
+Opposite strip rows [8, 88) cols [128, 136). Verify both sides in CT. A smooth bridge can join different layers.
+Approved rows [8, 88) cols [8, 48). Extend right into rows [8, 88) cols [48, 128). Keep 0 approved vertices inside the square. Trace 6400 blanks.
+Before balancing
+Check bridge in CT. 0/6400 all-zero profiles. Largest weak region 1384 vertices. No cells excluded.
+Weak region at row 75, column 88.
+Transverse refinement enabled. A misplaced strip can increase errors.
+Balanced bridge. Verify both strips before use.
+Wrote CT sections to work/verified/pherc1667_w030__side_14/live.png
+Check bridge in CT. 0/6400 all-zero profiles. Largest weak region 1391 vertices. No cells excluded.
+Weak region at row 75, column 88.
+Check proposed repair in CT. 2 sharply bent or degenerate quads. First at row 83, column 126 (top left).
+Wrote work/verified/pherc1667_w030__side_14/Live.tifxyz (6400 traced, 0 pinned)
+pherc1667_w030__side_14 maximum difference 0.0
+Opposite strip rows [8, 88) cols [128, 136). Verify both sides in CT. A smooth bridge can join different layers.
+Approved rows [8, 88) cols [8, 48). Extend right into rows [8, 88) cols [48, 128). Keep 0 approved vertices inside the square. Trace 6400 blanks.
+Before balancing
+Transverse refinement enabled. A misplaced strip can increase errors.
+Balanced bridge. Verify both strips before use.
+Wrote CT sections to work/verified/pherc1667_w030__side_15/live.png
+Wrote work/verified/pherc1667_w030__side_15/Live.tifxyz (6400 traced, 0 pinned)
+pherc1667_w030__side_15 maximum difference 0.0
+Opposite strip rows [8, 88) cols [128, 136). Verify both sides in CT. A smooth bridge can join different layers.
+Approved rows [8, 88) cols [8, 48). Extend right into rows [8, 88) cols [48, 128). Keep 0 approved vertices inside the square. Trace 6400 blanks.
+Before balancing
+Transverse refinement enabled. A misplaced strip can increase errors.
+Balanced bridge. Verify both strips before use.
+Wrote CT sections to work/verified/pherc1447_w062__side_16/live.png
+Wrote work/verified/pherc1447_w062__side_16/Live.tifxyz (6400 traced, 0 pinned)
+pherc1447_w062__side_16 maximum difference 0.0
+Opposite strip rows [8, 88) cols [128, 136). Verify both sides in CT. A smooth bridge can join different layers.
+Approved rows [8, 88) cols [8, 48). Extend right into rows [8, 88) cols [48, 128). Keep 0 approved vertices inside the square. Trace 6400 blanks.
+Before balancing
+Check bridge in CT. 0/6400 all-zero profiles. Largest weak region 1277 vertices. No cells excluded.
+Weak region at row 65, column 87.
+Transverse refinement enabled. A misplaced strip can increase errors.
+Balanced bridge. Verify both strips before use.
+Wrote CT sections to work/verified/pherc1447_w062__side_17/live.png
+Check bridge in CT. 0/6400 all-zero profiles. Largest weak region 667 vertices. No cells excluded.
+Weak region at row 59, column 103.
+Wrote work/verified/pherc1447_w062__side_17/Live.tifxyz (6400 traced, 0 pinned)
+pherc1447_w062__side_17 maximum difference 0.0
+Opposite strip rows [8, 88) cols [128, 136). Verify both sides in CT. A smooth bridge can join different layers.
+Approved rows [8, 88) cols [8, 48). Extend right into rows [8, 88) cols [48, 128). Keep 0 approved vertices inside the square. Trace 6400 blanks.
+Before balancing
+Check bridge in CT. 2641/6400 all-zero profiles. Largest weak region 0 vertices. No cells excluded.
+First all-zero profile at row 8, column 48.
+Transverse refinement enabled. A misplaced strip can increase errors.
+Balanced bridge. Verify both strips before use.
+Wrote CT sections to work/verified/pherc1667_w030__side_16/live.png
+Check bridge in CT. 2624/6400 all-zero profiles. Largest weak region 0 vertices. No cells excluded.
+First all-zero profile at row 8, column 48.
+Wrote work/verified/pherc1667_w030__side_16/Live.tifxyz (6400 traced, 0 pinned)
+pherc1667_w030__side_16 maximum difference 0.0
+Opposite strip rows [8, 88) cols [128, 136). Verify both sides in CT. A smooth bridge can join different layers.
+Approved rows [8, 88) cols [8, 48). Extend right into rows [8, 88) cols [48, 128). Keep 0 approved vertices inside the square. Trace 6400 blanks.
+Before balancing
+Transverse refinement enabled. A misplaced strip can increase errors.
+Balanced bridge. Verify both strips before use.
+Wrote CT sections to work/verified/pherc1667_w030__side_17/live.png
+Wrote work/verified/pherc1667_w030__side_17/Live.tifxyz (6400 traced, 0 pinned)
+pherc1667_w030__side_17 maximum difference 0.0
+Opposite strip rows [8, 88) cols [128, 136). Verify both sides in CT. A smooth bridge can join different layers.
+Approved rows [8, 88) cols [8, 48). Extend right into rows [8, 88) cols [48, 128). Keep 0 approved vertices inside the square. Trace 6400 blanks.
+Before balancing
+Check both approved strips in CT. Median phase drift 8.94 voxels. Inspect row 42 first. This does not identify a layer.
+Transverse refinement enabled. A misplaced strip can increase errors.
+Balanced bridge. Verify both strips before use.
+Check both approved strips in CT. Median phase drift 9.95 voxels. Inspect row 41 first. This does not identify a layer.
+Wrote CT sections to work/verified/pherc1447_w062__side_18/live.png
+Wrote work/verified/pherc1447_w062__side_18/Live.tifxyz (6400 traced, 0 pinned)
+pherc1447_w062__side_18 maximum difference 0.0
+Opposite strip rows [8, 88) cols [128, 136). Verify both sides in CT. A smooth bridge can join different layers.
+Approved rows [8, 88) cols [8, 48). Extend right into rows [8, 88) cols [48, 128). Keep 0 approved vertices inside the square. Trace 6400 blanks.
+Before balancing
+Transverse refinement enabled. A misplaced strip can increase errors.
+Balanced bridge. Verify both strips before use.
+Wrote CT sections to work/verified/pherc1447_w062__side_19/live.png
+Wrote work/verified/pherc1447_w062__side_19/Live.tifxyz (6400 traced, 0 pinned)
+pherc1447_w062__side_19 maximum difference 0.0
+Opposite strip rows [8, 88) cols [128, 136). Verify both sides in CT. A smooth bridge can join different layers.
+Approved rows [8, 88) cols [8, 48). Extend right into rows [8, 88) cols [48, 128). Keep 0 approved vertices inside the square. Trace 6400 blanks.
+Before balancing
+Transverse refinement enabled. A misplaced strip can increase errors.
+Balanced bridge. Verify both strips before use.
+Wrote CT sections to work/verified/pherc1667_w030__side_18/live.png
+Wrote work/verified/pherc1667_w030__side_18/Live.tifxyz (6400 traced, 0 pinned)
+pherc1667_w030__side_18 maximum difference 0.0
+Opposite strip rows [8, 88) cols [128, 136). Verify both sides in CT. A smooth bridge can join different layers.
+Approved rows [8, 88) cols [8, 48). Extend right into rows [8, 88) cols [48, 128). Keep 0 approved vertices inside the square. Trace 6400 blanks.
+Before balancing
+Transverse refinement enabled. A misplaced strip can increase errors.
+Balanced bridge. Verify both strips before use.
+Wrote CT sections to work/verified/pherc1667_w030__side_19/live.png
+Wrote work/verified/pherc1667_w030__side_19/Live.tifxyz (6400 traced, 0 pinned)
+pherc1667_w030__side_19 maximum difference 0.0

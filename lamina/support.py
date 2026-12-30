@@ -99,9 +99,12 @@ def warn_bridge(
     *,
     direction=None,
     sections=None,
+    sampled=None,
 ):
     """Report CT risks and return signed phase shifts on complete bridges."""
-    report, rays = _sample(proposal, known, target, ct, offset)
+    report, rays = (
+        _sample(proposal, known, target, ct, offset) if sampled is None else sampled
+    )
     edges = None
     if direction is not None:
         from .sections import inspect
