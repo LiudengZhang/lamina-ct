@@ -1,86 +1,116 @@
 # Lamina CT
 
-Lamina CT reconstructs small, enclosed gaps in papyrus surface meshes from the traced boundary and local CT data. The fit runs on a CPU. Annotators can review it offline, leave uncertain regions open and save a new `tifxyz` mesh.
+**Local repair of papyrus surfaces from X-ray CT**
 
-[Offline demo](#try-the-offline-demo) · [Install](#use-your-own-mesh) · [Results](DECEMBER.md)
+A trace that jumps to a neighboring sheet mixes two layers in the flattened image. Lamina CT repairs small, enclosed gaps without retracing the surrounding papyrus. You can inspect the repair offline, leave uncertain regions open and save a new `tifxyz` mesh.
+
+The [solver](STUDIES.md#what-changed-in-the-solver) tracks shifts between neighboring CT profiles while holding the traced rim fixed. It runs on a CPU without training or manual marks.
+
+[Try the offline demo](#try-the-offline-demo) · [Install](#use-your-own-mesh) · [View results](#evaluation)
 
 <a href="results/auto.jpg"><picture>
   <source media="(max-width: 760px)" srcset="results/enclosed-mobile.png">
   <img src="results/enclosed.png" alt="Two 40 × 40 holes on PHerc1447 and PHerc0483A. Each shows the withheld surface, Lamina and Papyrus Fill CT above the matching CT section.">
 </picture></a>
 
-**Figure 1. Reconstruction of two simulated 40 × 40 gaps.** Gold boxes mark the regions withheld from each fit. The CT sections below each surface show the reference in cyan and the prediction in pink. Numbers give the [geometry score](results/auto.md) over all 1,600 hidden vertices (0–100, higher is better). Lamina scored higher in panel a and Papyrus Fill CT in panel b. Scale bars, 0.5 mm.
-
-## Evaluation
-
-We masked parts of existing surfaces and compared each reconstruction with the withheld geometry. We counted a task as a failure if more than 10% of target vertices were unmatched or deviated from the reference by at least half the local layer spacing along the surface normal.
-
-At [22 additional locations on 14 previously sampled scans](results/auto.md), neither method exceeded the failure threshold. Lamina scored higher at 12 locations and Papyrus Fill CT at 10. Individual vertices can still lie on an adjacent layer.
-
-### Matched tasks on PHerc0139
-
-| Method | Failed tasks |
-|---|---:|
-| Lamina CT | 0/42 |
-| GrowPatch → SurfNet | 3/42 |
-| GrowPatch | 9/42 |
-| Recto local solver | 10/42 |
-| SurfNet alone | 22/42 |
-
-We ran Lamina without manual marks on 42 of the 80 published tasks and used [published results for the other methods](DECEMBER.md#what-the-comparison-shows). Locations recur and overlap development. Lamina and GrowPatch → SurfNet both passed all 21 enclosed holes. The combined method failed on one edge and two scattered masks. The default Lamina repair failed on [3 of 12 additional PHerc0139 holes](results/transfer.md).
-
-### Other scrolls
-
-| Simulated gap | Failures | Comparison or subgroup |
-|---|---:|---|
-| [40 × 40, later locations](results/auto.csv) | 0/22 | Papyrus Fill CT 0/22 |
-| [40 × 40, development](results/auto_dev.csv) | 9/90 | Papyrus Fill CT 12/90, thin plate 34/90 |
-| [80 × 80](results/visible_auto.csv) | 2/12 | Both failures on PHerc1667 |
-| [160 × 160](results/large_other.csv) | 1/4 | 21.12% large errors or misses in the worst case |
-| [Two-sided bridge](results/bridge_drift.csv) | 10/28 | 9/20 development, 1/8 later |
-| [Span, experimental](DECEMBER.md#other-scrolls) | 6/12 | Two layouts per location |
-| [One-sided extension, experimental](results/cross_side.csv) | 17/20 | PHerc1447 10/10, PHerc1667 7/10 |
-
-The failure column reports the default Lamina fit for that layout. The [studies](DECEMBER.md#other-scrolls) reuse locations, so their counts should be interpreted separately.
+**Figure 1. Reconstruction of two simulated gaps.** Gold boxes mark the 40 × 40 regions hidden from each method. The corresponding CT sections show the reference in cyan and each prediction in pink. Lamina scored higher in panel a and Papyrus Fill CT in panel b. [Geometry scores](results/auto.md) range from 0 to 100. Scale bars, 0.5 mm.
 
 ## Try the offline demo
 
-On PHerc0814, a real gap in the mesh crosses a dark interval in the scan. The [CT sections](TRIAL.md) do not resolve the path of the sheet through this interval. The following steps leave it open.
+[Download ZIP (4.9 MiB)](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/gap_1158.zip) · [Full walkthrough](START.md)
 
-1. Extract the [example ZIP · 4.9 MiB](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/gap_1158.zip) and open `gap_1158.html` in a desktop browser. No installation needed.
-2. In **XY slices**, toggle **Proposal**. Choose **Inspect on surface** → **Leave weak area open**.
-3. Choose **Download partial tifxyz**. Keep the edit ZIP and HTML together to [apply the decision to a full copy](START.md#put-your-decision-on-a-full-copy).
+In an existing gap in the **PHerc0814** mesh, the proposed trace crosses a dark interval where the path of the sheet is unclear. Try leaving just that part open.
 
-| Proposed surface | After leaving the weak area open |
-|---|---|
-| <img src="results/weak.png" width="210" alt="Orange highlights a weak area across the gap."> | <img src="results/excluded.png" width="210" alt="Stripes show where the reviewer withheld geometry."> |
+1. Extract the ZIP and open `gap_1158.html` in a desktop browser. No installation is required.
+2. In **XY slices**, toggle **Proposal** to compare the trace with the underlying CT.
+3. Choose **Inspect on surface**, then **Leave weak area open**.
+4. Select **Download partial tifxyz**. Keep the ZIP and HTML together to [update a full copy](START.md#put-your-decision-on-a-full-copy).
 
-The exported mesh retains 866 of 1,158 candidate vertices and leaves 292 unfilled. [VC3D readback](results/roundtrip.md) confirmed that the saved coordinates and connectivity matched the export. The gap has no reference surface, so its reconstruction accuracy remains unknown.
+[![Three views of the same PHerc0814 repair. The green trace stops across the striped area after 292 vertices are left open.](results/partial-repair.gif)](results/roundtrip.md)
+
+**Figure 2. Partial repair of an existing gap.** The green trace stops at the excluded region. The stripes cover 271 vertices with weak signal (orange) and 21 disconnected vertices. The export retains **866 of 1,158** proposed vertices. [Still images and controls](PARTIAL.md)
+
+On the full mesh, all 1,428,486 grid entries outside the gap stayed unchanged. [VC3D readback](results/roundtrip.md) verified the saved coordinates and triangle connectivity. The true surface inside this gap is unknown.
+
+## Evaluation
+
+To measure accuracy, we masked parts of published surfaces on real CT and compared each reconstruction with the withheld geometry. A task failed if more than 10% of target vertices were unmatched or deviated along the surface normal by at least half the local layer spacing.
+
+### Matched tasks on PHerc0139
+
+Lamina passed **42 of 42 tasks**. GrowPatch → SurfNet passed 39, with [one edge and two scattered masks](DECEMBER.md#where-the-outcomes-differed) accounting for the difference. Both methods passed all 21 enclosed holes.
+
+| Method | Passed | Failed |
+|:---|---:|---:|
+| **Lamina CT** | **42** | **0** |
+| GrowPatch → SurfNet | 39 | 3 |
+| GrowPatch | 33 | 9 |
+| Recto local solver | 32 | 10 |
+| SurfNet alone | 20 | 22 |
+
+We tested 42 of the 80 tasks in the published subset80 benchmark. Lamina used one solver per mask layout and no manual marks. The other rows come from [published results on the same masks](DECEMBER.md#what-the-comparison-shows). Locations recur across layouts and overlap development.
+
+### Other scrolls
+
+At [22 additional locations on 14 previously sampled scans](results/auto.md), Lamina and Papyrus Fill CT both passed every 40 × 40 repair. Each score covers all 1,600 hidden vertices (100 is best).
+
+| Method | Mean score | Failures |
+|:---|---:|---:|
+| **Lamina CT** | **96.02** | **0/22** |
+| Papyrus Fill CT | 94.04 | 0/22 |
+| Thin plate | 85.72 | 4/22 |
+
+Lamina scored higher at 12 locations and Papyrus Fill CT at 10. Most of the mean difference came from PHerc1447. Excluding its five gaps, the means were 97.01 and 97.22, respectively.
+
+[Results by case](DECEMBER.md) · [Reproduction guide](benchmark/README.md)
 
 ## Use your own mesh
 
-Download the [2.2.2 source ZIP · 102 KiB](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/downloads/lamina-ct-2.2.2.zip). Run these commands in a Python 3.11+ virtual environment to install Lamina and list eligible gaps.
+Download the [2.2.2 source ZIP (102 KiB)](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/downloads/lamina-ct-2.2.2.zip). In a Python 3.11+ virtual environment, install the package and list eligible gaps in your mesh.
 
 ```sh
 python -m pip install ./lamina-ct-2.2.2.zip
 lamina-repair --sheet original.tifxyz --list
 ```
 
-Use registered Zarr v2 or OME-Zarr levels. Check scale and origin first. For dense scans, [require complete CT blocks](results/chunks.md). The offline editor supports [small enclosed gaps](START.md#work-on-your-own-scroll) up to 80 × 80 with a complete 15-cell rim. Low-signal warnings leave the proposed geometry intact. Noise and jumps to adjacent sheets can pass the check.
+Choose a listed gap and [open it in the editor](START.md#work-on-your-own-scroll). Use a registered Zarr v2 array or a specific OME-Zarr level. Check the scale and origin first. For dense scans, [require complete CT blocks](results/chunks.md).
 
-## Experimental one-sided extension
+## Scope and limitations
 
-[![PHerc0139 winding 059. The same CT slice shows the approved strip, thin-plate extrapolation, Lamina and the withheld reference.](results/edges.jpg)](results/edges.md)
-
-**Figure 2. One-sided extension on PHerc0139, winding 059.** In this section, Lamina (green) follows the bend while the thin plate (orange) crosses layers. The proportions of unmatched vertices or large errors were [6.72% and 59.59%](results/edges.md#follow-the-turn-on-winding-059), respectively.
-
-On PHerc1447 and PHerc1667, 17 of 20 one-sided extensions failed. Inspect [extensions and spans](EXTEND.md) in CT, starting with the 20 cells nearest the traced edge and continuing through the entire proposal.
+The offline editor supports enclosed gaps up to 80 × 80 with a complete 15-cell rim. Default repair failed on [3 of 12 additional PHerc0139 holes](results/transfer.md). Weak-signal warnings leave proposed coordinates intact and can miss layer jumps. Check the surface against CT before using it.
 
 <details>
-<summary>More workflows and implementation notes</summary>
+<summary>Results by gap size and boundary type</summary>
 
-[Retrace a suspect patch](REPAIR.md#retrace-a-suspect-square) · [Explicit masks and XYZ pins](STUDIES.md#use-your-own-mesh) · [Preserve ink channels](CHANNELS.md) · [Solver](STUDIES.md#what-changed-in-the-solver) · [All experiments](benchmark/README.md)
+The following studies on other scrolls reuse locations. Each row reports failures for the default fit of that layout.
+
+| Simulated gap | Failures | Subgroup |
+|:---|---:|:---|
+| [40 × 40, development](results/auto_dev.csv) | 9/90 | Papyrus Fill CT 12/90, thin plate 34/90 |
+| [40 × 40, later](results/auto.csv) | 0/22 | Papyrus Fill CT 0/22 |
+| [80 × 80](results/visible_auto.csv) | 2/12 | Both failures on PHerc1667 |
+| [160 × 160](results/large_other.csv) | 1/4 | 21.12% large errors or misses in the worst case |
+| [Two-sided bridge](results/bridge_drift.csv) | 10/28 | 9/20 development, 1/8 later |
+| [Span, experimental](DECEMBER.md#other-scrolls) | 6/12 | Two layouts per location |
+| [One-sided extension](results/cross_side.csv) | 17/20 | PHerc1447 10/10, PHerc1667 7/10 |
 
 </details>
+
+### Experimental one-sided extension
+
+One-sided extension failed on [17 of 20 tests](results/cross_side.csv) on PHerc1447 and PHerc1667. Inspect [extensions and spans](EXTEND.md) in CT, starting with the 20 cells nearest the traced edge and continuing through the entire proposal.
+
+<details>
+<summary>See a successful extension on PHerc0139</summary>
+
+[![The same CT slice shows the approved strip, thin-plate extrapolation, Lamina and the withheld reference.](results/edges.jpg)](results/edges.md)
+
+**Figure 3. PHerc0139, winding 059.** Lamina (green) follows the bend while the thin plate (orange) crosses layers. The proportions of unmatched vertices or large errors were [6.72% and 59.59%](results/edges.md#follow-the-turn-on-winding-059), respectively.
+
+</details>
+
+## Documentation
+
+[Repair an existing patch](REPAIR.md#retrace-a-suspect-square) · [Masks and XYZ pins](STUDIES.md#use-your-own-mesh) · [Preserve ink channels](CHANNELS.md) · [Earlier experiments](EXPERIMENTS.md)
 
 [MIT software](LICENSE) · [Data credits and CC BY-NC 4.0](ATTRIBUTION.md)
