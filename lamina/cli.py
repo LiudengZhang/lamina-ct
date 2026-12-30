@@ -230,7 +230,10 @@ def run(args, *, select=None, joint_pins=False):
         if args.adaptive or args.review or refine_fit:
             from .alternative import trace as solver
         if getattr(args, "large", False):
-            from .tiles import trace as tiled_trace
+            if getattr(args, "span", False):
+                from .span import trace as tiled_trace
+            else:
+                from .tiles import trace as tiled_trace
 
             checks = {}
             prediction = tiled_trace(seed, k, s, volume, origin, checks=checks)
@@ -370,6 +373,21 @@ def run(args, *, select=None, joint_pins=False):
                 return
     if mask is not None:
         mask[target] = 255
+    if getattr(args, "span", False):
+        import hashlib
+
+        digest = hashlib.sha256(np.packbits(known).tobytes())
+        digest.update(xyz[known].astype("<f8").tobytes())
+        meta["lamina_last_span"] = {
+            "method": "span-half-v1",
+            "top_left_rc": list(args.at),
+            "side": 160,
+            "band": 20,
+            "known": int(known.sum()),
+            "anchors_sha256": digest.hexdigest(),
+            "level": args.level,
+            "origin_xyz": list(args.origin),
+        }
     _write(out, xyz, meta, mask, source=args.sheet, keep_ink=keep_ink)
     print(
         f"Wrote {out} ({int(solve.sum())} traced, {int((target & known).sum())} pinned)"

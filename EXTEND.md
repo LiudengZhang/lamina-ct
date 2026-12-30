@@ -4,6 +4,8 @@ Use `python -m lamina.extend` when one side of a sheet is already traced and the
 
 If the sheet resumes across the blank square on the same grid, [bridge two strips](#bridge-two-strips). For a hole surrounded by known points use [repair and offline review](REPAIR.md). Open extensions have no enclosing rim, so the five-site editor is unavailable for them.
 
+For a blank 160 × 160 square with only scattered fragments or two strips, [span a large square](#span-a-large-square).
+
 ## Run a known case
 
 From the repository root, with Python 3.11+ and curl 7.76+, run the following in a terminal. The example fetches up to 264 MiB of [public CT](ATTRIBUTION.md) and discards its temporary cache. Add `--cache work/ct` to keep those blocks.
@@ -215,3 +217,27 @@ python -m lamina.bridge_mark --sheet work/check21/Fit.tifxyz \
 ```
 
 A changed view ID, unsupported depth or missing nearby signal stops the edit. The ID depends on the local mesh, sampled CT, selection and level. The copy records the ID, point, depth and grid settings in `meta.json`. Use `--keep-ink` only to copy an aligned annotation and check it again. Review the surrounding area even when the point looks correct. No part of this check guarantees sheet identity.
+
+## Span a large square
+
+Use `lamina.span` for a **completely blank 160 × 160 square** on one tifxyz grid. Two full 20-cell strips must face each other, or patches must touch all four sides with at least 300 populated cells per side in the 20 × 160 bands. Leave space for a 20-cell band all around. This command uses **every populated cell in that band, including corners**, as an approved point. Check those cells in CT first. A seam between fragments on different layers can escape the continuity check.
+
+Try a masked example without downloading CT. The export contains separate Input, Plain, Span and Reference surfaces. The command below selects the blank region in Input. Keep Reference for comparison only.
+
+```bash
+case=0139_w058__13_context_patches_k20_s160__L2
+python -m benchmark.context_replay --case "$case" --out work/patch
+python -m lamina.span --sheet "work/patch/$case/Input.tifxyz" --at 32 32 --preview
+```
+
+Preview should report **4,329** approved cells. Open Input and Span separately in VC3D. Check row 138 in the [CT section](results/context.md) to see where the surface leaves the expected layer. For a fresh CPU repair use the matching PHerc0139 scan, or follow the [single-case CT replay](results/context.md#reproduce).
+
+```bash
+python -m lamina.span --sheet "work/patch/$case/Input.tifxyz" --at 32 32 \
+  --volume /data/20250728140407-9.362um-1.2m-113keV-masked.zarr/0 \
+  --level 0 --out work/repaired.tifxyz
+```
+
+For your own sheet, `--at` takes the **zero-based top row and left column** of the square. Missing XYZ must all be −1. If mask.tif is present, use 0 for blank and 255 for approved. Choose an aligned CT level with about five voxels per grid edge. For a crop, give `--origin X Y Z` in selected-level voxels. Keep the sheet in level-zero coordinates. Use `--keep-ink` only for a compatible grid annotation and recheck ink over the new surface.
+
+The command writes a new mesh and updates only the 25,600 target cells. Gaps between patches stay blank outside the target even though the solver estimates them internally. The copy records the top left, size, approved count, level, crop origin and anchor digest in `meta.json` under `lamina_last_span`. Save your original and scan identifier. Check the entire span against CT, especially where the strips end. A [PHerc1447 trial](results/context.md#two-additional-locations) failed without a warning. If the layer is uncertain, keep the original. There is no per-cell editor for this mode.

@@ -2,6 +2,8 @@
 
 For open edges, [run one CPU extension from public CT](../EXTEND.md), then [replay all 13 small side extensions](../results/edges.md#replay-or-rebuild). For enclosed holes, [compare review sites on 12 more windows](../results/visible.md#reproduce) or [test different second marks](../results/second_mark.md).
 
+For [two strips and scattered patches](../results/context.md#reproduce), run `python -m benchmark.context_replay` offline. The saved inputs, normals and predictions support a per-cell comparison on eight matched and four transfer tasks.
+
 For [160 × 160 repairs](../results/large.md), replay nine matched tasks and four additional locations, export local tifxyz crops or verify a fresh CPU fit against the CT block hashes.
 
 Start with the [12 matched holes, published GrowPatch and SurfNet scores and offline replay](../results/match.md), then check the [12 new positions, two interactive failures and one-depth experiment](../results/transfer.md) and the [PHerc0211 development replay](../results/match_0211.md).

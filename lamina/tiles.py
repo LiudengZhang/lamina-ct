@@ -34,10 +34,15 @@ def phase_support(rays, known, target):
 def fit(seed, known, target, ct, origin=(0, 0, 0), *, checks=None):
     """Separate the phase fit and full residual for paired replay."""
     from . import fast
+
+    base = fast.trace(seed, known, target, ct, origin, sampler=profiles)
+    return _refine(base, known, target, ct, origin, checks, target)
+
+
+def _refine(base, known, target, ct, origin, checks, report_target):
     from .flow import axes
     from .polish import _displacement
 
-    base = fast.trace(seed, known, target, ct, origin, sampler=profiles)
     # Use the exact same float32 handoff as the small-gap solver.
     base[target] = base[target].astype("f4")
     mask = known | target
@@ -46,7 +51,9 @@ def fit(seed, known, target, ct, origin=(0, 0, 0), *, checks=None):
     if not np.isfinite(rays).all():
         raise ValueError("Nonfinite CT profiles")
     if checks is not None:
-        checks.update(phase_support(rays, known, target))
+        checks.update(
+            phase_support(rays[(known | report_target)[mask]], known, report_target)
+        )
     step = _displacement(base[mask], normals, rays, mask, target)
     if not np.isfinite(step).all():
         raise ValueError("Unstable displacement")

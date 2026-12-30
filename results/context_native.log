@@ -1,0 +1,12 @@
+0139_w056__13_context_patches_k20_s160__L0/Span.tifxyz  224 x 224  30014 vertices  58284 triangles  float32 exact=True  OK
+0139_w057__12_context_between_k20_s160__L2/Span.tifxyz  224 x 224  32000 vertices  63282 triangles  float32 exact=True  OK
+0139_w057__13_context_patches_k20_s160__L1/Span.tifxyz  224 x 224  29937 vertices  58216 triangles  float32 exact=True  OK
+0139_w057__13_context_patches_k20_s160__L2/Span.tifxyz  224 x 224  29969 vertices  58058 triangles  float32 exact=True  OK
+0139_w058__12_context_between_k20_s160__L2/Span.tifxyz  224 x 224  32000 vertices  63282 triangles  float32 exact=True  OK
+0139_w058__13_context_patches_k20_s160__L2/Span.tifxyz  224 x 224  29917 vertices  57960 triangles  float32 exact=True  OK
+0139_w059__12_context_between_k20_s160__L1/Span.tifxyz  224 x 224  32000 vertices  63282 triangles  float32 exact=True  OK
+0139_w059__13_context_patches_k20_s160__L1/Span.tifxyz  224 x 224  29979 vertices  58446 triangles  float32 exact=True  OK
+pherc1447_w062__between/Span.tifxyz  200 x 200  32000 vertices  63282 triangles  float32 exact=True  OK
+pherc1447_w062__patches/Span.tifxyz  200 x 200  30014 vertices  58284 triangles  float32 exact=True  OK
+pherc1667_w030__between/Span.tifxyz  200 x 200  32000 vertices  63282 triangles  float32 exact=True  OK
+pherc1667_w030__patches/Span.tifxyz  200 x 200  30014 vertices  58284 triangles  float32 exact=True  OK

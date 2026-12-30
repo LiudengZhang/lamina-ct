@@ -73,6 +73,11 @@ def trace(P, K, S, ct, offset=(0, 0, 0), *, adaptive=False, sampler=None):
     k, s = np.asarray(K, bool), np.asarray(S, bool)
     if k.ndim != 2 or k.shape != s.shape or not binary_fill_holes(k)[s].all():
         raise ValueError("Expected a closed hole with an approved collar")
+    return _phase(P, k, s, ct, offset, adaptive, sampler)
+
+
+def _phase(P, k, s, ct, offset, adaptive, sampler, *, reg=6, periods=PERIODS):
+    """Internal fit after the caller validates the layout."""
     # This performs the original input checks and uses only approved XYZ.
     q = baseline(P, k, s, ct, offset, use_phase=False)
     dk = differences(k)[0]
@@ -85,7 +90,8 @@ def trace(P, K, S, ct, offset=(0, 0, 0), *, adaptive=False, sampler=None):
     mask = k | s
     outside = q[~mask].copy()
     q[~mask] = -1
-    reg = rim_penalty(q, k, s, ct, origin) if adaptive else 6
+    if adaptive:
+        reg = rim_penalty(q, k, s, ct, origin)
     d, h = differences(mask)
     free = s[mask]
     move = _relaxer(mask, free, d, pitch)
@@ -119,7 +125,7 @@ def trace(P, K, S, ct, offset=(0, 0, 0), *, adaptive=False, sampler=None):
                     ct, origin, p[fringe], n[fringe], np.arange(-12, 13)
                 )
             rays = anchor if sig == 5 else anchor[:, 1:-1]
-        grad, weight = phase_shift(rays, i, j, sig, PERIODS)
+        grad, weight = phase_shift(rays, i, j, sig, periods)
         curv = np.sum((h @ p) * (abs(h) @ n), axis=-1) / 4
         lhs = g.T @ g.multiply(weight[:, None]) + penalty
         rhs = g.T @ (weight * grad) - reg * b.T @ curv

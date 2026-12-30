@@ -1,0 +1,121 @@
+"""Span a blank 160 x 160 square from two strips or scattered approved patches."""
+
+import argparse
+from pathlib import Path
+
+import numpy as np
+from scipy.ndimage import find_objects
+
+from . import cli, fast, tiles
+from .halfstep import midpoint
+from .repair import BrokenRim, classify
+
+
+def select(xyz, mask, at):
+    r, c = at
+    if r < 20 or c < 20 or r + 180 > xyz.shape[0] or c + 180 > xyz.shape[1]:
+        raise ValueError("Need space for a 20-cell band on all four sides")
+    box = np.s_[r - 20 : r + 180, c - 20 : c + 180]
+    valid, blank = classify(xyz[box], None if mask is None else mask[box])
+    if not blank[20:-20, 20:-20].all():
+        raise ValueError("Target must be entirely blank (-1 XYZ and mask 0 if present)")
+    if not (valid | blank).all():
+        raise ValueError("Ambiguous XYZ or mask in the band")
+    # Allow either pair of full opposing strips, or distributed fragments.
+    sides = (valid, valid[::-1], valid.T, valid.T[::-1])
+    full = [a[:20, 20:-20].all() for a in sides]
+    distributed = all(
+        a[:20, 20:-20].sum() >= 300 and a[19, 20:-20].any() for a in sides
+    )
+    if not (all(full[:2]) or all(full[2:]) or distributed):
+        raise ValueError("Need opposing strips or patches touching all four sides")
+    q = xyz[box].astype(float)
+    edges = np.concatenate(
+        [
+            np.linalg.norm(np.diff(a, axis=0)[b[1:] & b[:-1]], axis=-1)
+            for a, b in ((q, valid), (q.transpose(1, 0, 2), valid.T))
+        ]
+    )
+    if not len(edges) or edges.min() <= 0 or edges.max() > 4 * np.median(edges):
+        raise BrokenRim("Duplicate neighbors or a discontinuous approved patch")
+    known = np.zeros(xyz.shape[:2], bool)
+    target = np.zeros_like(known)
+    known[box] = valid
+    target[r : r + 160, c : c + 160] = True
+    return known, target
+
+
+def trace(seed, known, target, ct, origin=(0, 0, 0), *, checks=None):
+    """Jointly fit temporary vertices inside the context box. Export only the square."""
+    box = find_objects((known | target).astype("u1"))[0]
+    if (
+        max(a.stop - a.start for a in box) > 200
+        or target.sum() != 25600
+        or (known & target).any()
+    ):
+        raise ValueError(
+            "Expected a disjoint 160-square span with at most 20 cells per side"
+        )
+    unknown = np.zeros_like(known)
+    unknown[box] = True
+    unknown &= ~known
+    base = fast._phase(seed, known, unknown, ct, origin, False, tiles.profiles)
+    base, refined = tiles._refine(base, known, unknown, ct, origin, checks, target)
+    result = seed.copy()
+    result[target] = midpoint(base[target], refined[target])
+    return result
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--sheet", type=Path, required=True)
+    p.add_argument(
+        "--at",
+        type=int,
+        nargs=2,
+        required=True,
+        metavar=("TOP", "LEFT"),
+        help="Zero-based top left of the blank square",
+    )
+    p.add_argument("--preview", action="store_true")
+    p.add_argument("--volume", type=Path)
+    p.add_argument("--level", type=int, choices=range(9), default=0)
+    p.add_argument(
+        "--origin", type=int, nargs=3, default=(0, 0, 0), metavar=("X", "Y", "Z")
+    )
+    p.add_argument("--out", type=Path)
+    p.add_argument("--keep-ink", action="store_true")
+    p.set_defaults(
+        large=True,
+        span=True,
+        adaptive=False,
+        existing=False,
+        polish=False,
+        pins=None,
+        review=None,
+    )
+    args = p.parse_args(argv)
+
+    def pick(xyz, mask):
+        k, s = select(xyz, mask, args.at)
+        print(
+            f"Using all {k.sum()} populated band cells as approved. Check that they belong to one sheet."
+        )
+        return k, s
+
+    try:
+        if args.preview:
+            if args.out or args.keep_ink:
+                p.error("Preview does not write a surface")
+            xyz, _, mask = cli._sheet(args.sheet)
+            pick(xyz, mask)
+        elif not args.volume or not args.out:
+            p.error("Provide --volume and --out, or use --preview")
+        else:
+            cli.run(args, select=pick)
+    except (ValueError, OSError) as exc:
+        p.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()
