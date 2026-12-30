@@ -4,9 +4,9 @@
 
 [**Try offline**](#try-the-offline-demo) · [**Install**](#use-your-own-mesh) · [**Results & replay**](DECEMBER.md)
 
-[![Two 40 × 40 holes on PHerc0490A and PHerc1447. Each pair shows the withheld surface and the Lamina repair above the corresponding CT section.](results/enclosed.png)](results/auto.jpg)
+[![Two 40 × 40 holes on PHerc1447 and PHerc0483A. Each shows the withheld surface, Lamina and Papyrus Fill CT above the matching CT section.](results/enclosed.png)](results/auto.jpg)
 
-Gold boxes outline the hidden areas. Compare the pink prediction with the cyan reference on the same CT slice. Across [22 later locations on 14 previously sampled scans](results/auto.md), **Lamina and Papyrus Fill CT both had 0 failures**. Individual points can still land on the wrong layer.
+Gold boxes outline the hidden areas. Cyan is the withheld reference and pink is each prediction. **Left, Lamina scored higher. Right, Papyrus Fill CT scored higher.** Across [22 later locations on 14 previously sampled scans](results/auto.md), both had **0 failures**. Individual points can still land on the wrong layer.
 
 ## PHerc0139 · 42 matched tasks
 
