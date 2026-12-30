@@ -1,0 +1,49 @@
+Full CLI cross-bridge vs archived fit, maximum absolute level-zero coordinate difference
+pherc1447_w062__side_20 0.0
+pherc1447_w062__side_21 0.0
+pherc1447_w062__side_22 0.0
+pherc1447_w062__side_23 0.0
+pherc1447_w062__side_24 0.0
+pherc1447_w062__side_25 0.0
+pherc1667_w030__side_20 0.0
+pherc1667_w030__side_21 0.0
+pherc1667_w030__side_22 0.0
+pherc1667_w030__side_23 0.0
+pherc1667_w030__side_24 0.0
+pherc1667_w030__side_25 0.0
+View and copy smoke checks. Depths on no-hit cases are test inputs only. The last window correctly declined a view.
+pherc1447_w062__side_20
+Review row 8 column 88. View ID 231bf45a61c462f9. 0 all-zero profiles. Check both strips.
+Exact export 2
+pherc1447_w062__side_21
+Review row 87 column 88. View ID 1d96991d58026e9d. 0 all-zero profiles. Check both strips.
+Exact export -1
+pherc1667_w030__side_20
+Review row 87 column 88. View ID e703673655dba941. 0 all-zero profiles. Check both strips.
+Exact export 6
+pherc1667_w030__side_21
+Review row 31 column 88. View ID b4827a0dadbfdea6. 0 all-zero profiles. Check both strips.
+Exact export -11
+pherc1447_w062__side_22
+Review row 28 column 88. View ID 44cae68c95fb5305. 0 all-zero profiles. Check both strips.
+Exact export -1
+pherc1447_w062__side_23
+Review row 73 column 88. View ID a44f31fb02e65f01. 0 all-zero profiles. Check both strips.
+Exact export 0
+pherc1667_w030__side_22
+Review row 51 column 88. View ID 859a58d221669269. 0 all-zero profiles. Check both strips.
+Exact export -1
+pherc1667_w030__side_23
+Review row 49 column 88. View ID 95a366963e234111. 0 all-zero profiles. Check both strips.
+Exact export 11
+pherc1447_w062__side_24
+Review row 54 column 88. View ID 6fc544d5a9d62928. 0 all-zero profiles. Check both strips.
+Exact export -1
+pherc1447_w062__side_25
+Review row 34 column 88. View ID d8ebd60898c5c5e0. 0 all-zero profiles. Check both strips.
+Exact export -11
+pherc1667_w030__side_24
+Review row 25 column 88. View ID abecfcb6027957e1. 0 all-zero profiles. Check both strips.
+Exact export 2
+pherc1667_w030__side_25
+No visible site

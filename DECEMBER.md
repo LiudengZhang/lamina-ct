@@ -14,6 +14,8 @@
 
 [Use neighboring CT lines](results/cross_bridge.md) when a bend runs diagonally across the gap. This optional step recovered one earlier failure. At twelve more locations it fixed 428 large errors or misses and introduced 186. The same three windows still failed. [Open both fits in VC](EXTEND.md#compare-neighboring-lines) before accepting a correction.
 
+[Check one depth in two planes](EXTEND.md#check-one-depth-on-a-fitted-bridge) on an existing bridge. In twelve further simulated gaps, one simulated depth recovered one of eight failures and lost none of four passes. Six windows had no usable answer. [Compare a recovery and a costly edit](results/bridge_mark.md).
+
 [One verified point can guide an extension](EXTEND.md#add-verified-points-at-the-far-edge). The command now fits an isolated point and the approved strip together. Across four new windows on PHerc1447 and PHerc1667, we tried two single-point positions per window. With identical simulated XYZ inputs, failures fell from seven to three and mean solver CPU time fell from 6.35 to 2.31 seconds. [See all eight trials, including where errors increased](results/edge_offset.md). These trials use extra information. [Earlier three-point experiments and corrected stress results](results/edge_pins.md) are reported separately.
 
 [![Extension from one approved strip. The winding bends away from a thin plate on PHerc0139.](results/edges.jpg)](results/edges.md)

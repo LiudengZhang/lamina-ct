@@ -10,7 +10,7 @@
 
 Those 13 tasks cover eight centers on PHerc0139. Five centers overlap earlier tests. GrowPatch scored higher on average at the other three. [See the largest loss](results/edges.md#when-another-method-works-better) or [rebuild the example](EXTEND.md#run-a-known-case) with `python -m benchmark.edge_demo --fetch --out work/w059` after installation.
 
-**Two strips on the same sheet?** [Export both CT-guided repairs offline](EXTEND.md#compare-neighboring-lines). Compare the same bend across neighboring rows. [See where the second copy helps and hurts](results/cross_bridge.md), including three windows that failed both ways.
+**Two strips on the same sheet?** [Export both CT-guided repairs offline](EXTEND.md#compare-neighboring-lines). Compare the same bend across neighboring rows. [See where the second copy helps and hurts](results/cross_bridge.md), including three windows that failed both ways. For a suspected layer jump, [inspect one point in two CT planes](EXTEND.md#check-one-depth-on-a-fitted-bridge) and try a local edit on a separate copy.
 
 **Have a point on the far side?** [Try a pinned extension offline](EXTEND.md#add-verified-points-at-the-far-edge). Fitting an isolated XYZ point with the strip reduced failures from seven to three in eight simulations on four additional windows. [Compare both point locations, including a regression](results/edge_offset.md).
 

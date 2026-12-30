@@ -185,3 +185,33 @@ python -m lamina.extend --sheet "$d/Input.tifxyz" --bridge --cross-bridge \
   --size 80 --strip 40 --direction right --at 8 48 --volume "$CT_L2" --level 2 \
   --out "$d/Check.tifxyz" --sections "$d/check.png"
 ```
+
+## Check one depth on a fitted bridge
+
+If the bridge appears to jump to another layer, check the same point in two CT planes. The new command accepts a **completed** straight 80 × 80 bridge with 40 approved cells on the near side and eight on the far side. Use an unpinned fit. A depth moves the surrounding sheet, so compare copies before merging any edits.
+
+**Try it offline.** Inspect [window 21](results/mark21.png) and [window 23](results/mark23.png). Gold ticks at the top and bottom locate the same mesh vertex. Zero follows the current surface. Positive offsets go down in both views. If the trace is hard to identify in either plane, leave it alone.
+
+The two commands below use simulated answers from the withheld mesh. They need no scan download. Open each pair of `Fit.tifxyz` and `Edited.tifxyz` in VC. Compare [the gains and losses](results/bridge_mark.md) before trying another integer depth in a new folder.
+
+```sh
+python -m benchmark.bridge_mark_demo --window 21 --depth -11 --out work/check21
+python -m benchmark.bridge_mark_demo --window 23 --depth 11 --out work/check23
+```
+
+**With local CT.** Use the same array, pyramid level, crop origin, direction and top-left target position as the bridge fit. This example uses the PHerc1667 level 2 array and the first demo above.
+
+```sh
+python -m lamina.bridge_mark --sheet work/check21/Fit.tifxyz \
+  --at 8 48 --direction right --volume "$CT_L2" --level 2 --view work/check21.png
+```
+
+Read the view ID from the PNG and the signed depth from the ticks. Replace `VIEW_ID` and `DEPTH` below with the ID and a verified integer from −16 through +16, in selected-level voxels. Leave the input unchanged if the sheet is uncertain. Never use the demo answer on a different window.
+
+```sh
+python -m lamina.bridge_mark --sheet work/check21/Fit.tifxyz \
+  --at 8 48 --direction right --volume "$CT_L2" --level 2 \
+  --apply VIEW_ID DEPTH --out work/checked.tifxyz
+```
+
+A changed view ID, unsupported depth or missing nearby signal stops the edit. The ID depends on the local mesh, sampled CT, selection and level. The copy records the ID, point, depth and grid settings in `meta.json`. Use `--keep-ink` only to copy an aligned annotation and check it again. Review the surrounding area even when the point looks correct. No part of this check guarantees sheet identity.
