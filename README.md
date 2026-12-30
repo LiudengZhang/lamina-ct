@@ -1,6 +1,6 @@
 # Lamina · CT-guided repair of papyrus surfaces
 
-**Extend an uneven edge, repair a hole or check an existing trace.** Lamina follows a papyrus sheet through local CT on a CPU. It saves a separate tifxyz mesh and keeps every coordinate outside the repair fixed. For enclosed gaps, an offline editor lets you adjust depths or leave a possible tear open.
+**Extend an uneven edge, repair a hole or check an existing trace.** Lamina follows a papyrus sheet through local CT on a CPU. It saves a separate tifxyz mesh and keeps every coordinate outside the repair fixed. For small enclosed gaps, an offline editor lets you adjust depths or leave a possible tear open.
 
 [Extend an edge](EXTEND.md) · [Try a real gap offline](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/gap_893.zip) · [Use your scan](REPAIR.md) · [Reproduce the results](benchmark/README.md)
 
@@ -69,6 +69,10 @@ Adaptive scored higher than GrowPatch on all 12. It passed both holes where Grow
 A failure means over 10% of target vertices are missing or deviate by at least half the sheet spacing along the reference normal. This measures geometry. Human editing time and gains in readable text remain unmeasured.
 
 [Case-by-case scores and limitations](results/match.md) · [12 new positions](results/transfer.md) · [PHerc0211](results/match_0211.md) · [Papyrus Fill on two more scrolls](results/eight.md) · [All earlier studies](STUDIES.md)
+
+**Larger holes.** [Try a 160 × 160 repair](results/large.md#inspect-a-repair) with `python -m lamina.repair --large`. It uses CPU and a local Zarr volume. Inspect the new tifxyz in a CT viewer. The HTML editor remains limited to smaller repairs.
+
+On [nine published large holes](results/large.md) at seven previously studied centers, Lamina passed all three GrowPatch failures and all five standalone SurfNet failures. The combined path and Lamina both passed every task. Their mean scores were 90.35 and 90.18, respectively. Equal weighting by center changes the order to 90.78 and 90.85. [See where refinement made a fit worse](results/large.md#where-refinement-hurts) and [inspect a failed repair on another scroll](results/large.md#two-further-scrolls).
 
 ## Replay the comparison offline
 

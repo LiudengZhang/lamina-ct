@@ -1,0 +1,57 @@
+{
+  "seed": 2026122914,
+  "extent": 190,
+  "target": 160,
+  "rim": 15,
+  "gap": 15,
+  "cases": [
+    {
+      "name": "pherc1447_w062__large_0",
+      "origin": [
+        553,
+        1312
+      ],
+      "ct": "PHerc1447/volumes/20250521151220-8.640um-1.2m-116keV-masked.zarr/0",
+      "mesh": "PHerc1447/segments/20260928183145-w062/mesh/intermediate/tifxyz_flattened",
+      "pitch_um": 8.64,
+      "spacing_vox": 14.143518518518517,
+      "xyz_sha256": "13695805226a04dc013ba6f2e6e44125c685f78123ba1d027c0df687bfc992d0"
+    },
+    {
+      "name": "pherc1447_w062__large_1",
+      "origin": [
+        361,
+        734
+      ],
+      "ct": "PHerc1447/volumes/20250521151220-8.640um-1.2m-116keV-masked.zarr/0",
+      "mesh": "PHerc1447/segments/20260928183145-w062/mesh/intermediate/tifxyz_flattened",
+      "pitch_um": 8.64,
+      "spacing_vox": 14.143518518518517,
+      "xyz_sha256": "18c9db83c78cbba396d33d03398f292d783cb5ceae96d0bcf84da18f6b9a5f45"
+    },
+    {
+      "name": "pherc1667_w030__large_0",
+      "origin": [
+        844,
+        337
+      ],
+      "ct": "PHerc1667/volumes/20251217075048-2.399um-0.2m-78keV-masked.zarr/2",
+      "mesh": "PHerc1667/segments/20251220020000-w030_2025122002_flatboi/mesh/20251220020000-on-20251217075048-2.399um.tifxyz",
+      "pitch_um": 9.596,
+      "spacing_vox": 12.734472696957065,
+      "xyz_sha256": "abed77fb67241498090ce99f360400f6a89c7af89fadcd774fdcafc4c691872a"
+    },
+    {
+      "name": "pherc1667_w030__large_1",
+      "origin": [
+        698,
+        958
+      ],
+      "ct": "PHerc1667/volumes/20251217075048-2.399um-0.2m-78keV-masked.zarr/2",
+      "mesh": "PHerc1667/segments/20251220020000-w030_2025122002_flatboi/mesh/20251220020000-on-20251217075048-2.399um.tifxyz",
+      "pitch_um": 9.596,
+      "spacing_vox": 12.734472696957065,
+      "xyz_sha256": "283387dd2e9374517e2844a9250846f72ba83dcdfe3af53c122f66982e78a30b"
+    }
+  ]
+}

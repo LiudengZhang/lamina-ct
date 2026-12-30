@@ -1,6 +1,6 @@
 # Repair one patch from a mesh coordinate
 
-Select a gap or a suspect trace in a local tifxyz. The command builds the two masks for you, runs the Adaptive solver and writes a separate proposal. **Keep the original.** A blank area may be a tear, a deliberate exclusion or the end of a sheet. Check CT continuity on both sides before tracing and inspect the result before accepting it.
+Select a gap or a suspect trace in a local tifxyz. The command builds the two masks for you, runs the Adaptive solver by default and writes a separate proposal. **Keep the original.** A blank area may be a tear, a deliberate exclusion or the end of a sheet. Check CT continuity on both sides before tracing and inspect the result before accepting it.
 
 Use Python 3.11 or newer. Run these commands from the repository root after installing the [dependencies](requirements.txt) with `python -m pip install -r requirements.txt`. The examples below use a shell.
 
@@ -60,6 +60,25 @@ python -m lamina.repair --sheet candidate.tifxyz --at 52 52 --redo 40 \
 
 Automatic filling selects a single four-connected component with all three coordinates equal to −1. If a uint8 `mask.tif` exists, a missing vertex must also have mask value 0. A masked vertex with populated coordinates remains excluded. Fixed vertices and redo squares require finite coordinates with X and Y nonnegative, Z positive and mask 255 when present. Invalid coordinates on other parts of the sheet stay untouched.
 
-Each side of the gap bounding box can span at most 80 vertices. Redo accepts sizes 3 through 80. The five-site editor needs at least five target vertices. The command rejects a fixed rim whose longest horizontal or vertical edge exceeds four times its median edge length. This heuristic caught large discontinuities during development. Smaller jumps, folds and missing papyrus can still escape it. Use the output only as a proposal.
+By default the maximum span is 80 vertices per side and redo accepts sizes 3 through 80. The five-site editor needs at least five target vertices. The command rejects a fixed rim whose longest horizontal or vertical edge exceeds four times its median edge length. This heuristic caught large discontinuities during development. Smaller jumps, folds and missing papyrus can still escape it. Use the output only as a proposal.
+
+## Larger closed gaps
+
+Add `--large` to list, preview or fit a closed gap up to 160 vertices per side. Use this mode only if you can check the result in a CT viewer. The [worked example](results/large.md#inspect-a-repair) includes a public scan and masked tifxyz. On your own mesh, replace the example row and column with a location from the list.
+
+```sh
+python -m lamina.repair --large --sheet source.tifxyz --list
+python -m lamina.repair --large --sheet source.tifxyz --at 156 156 --preview
+python -m lamina.repair --large --sheet source.tifxyz --at 156 156 \
+  --volume scan.zarr/0 --out large-candidate.tifxyz
+```
+
+The same option works with `--redo N` for a valid square. The old square is excluded from fitting. The 15-cell rim and continuity checks still apply. The solver groups CT profiles into spatial tiles, runs the fixed V1 phase fit and takes half a registration step. Expect repeated Zarr reads. Use a local volume with the full region available.
+
+**Check the reported row and column.** Preview and fitting flag sharp bends in the fixed mesh. After fitting, you may also see a warning about the proposed repair. It points to the top-left corner of the first affected quad in full-sheet coordinates. Follow the neighboring layers in CT before keeping a candidate. [Try a real example](results/large.md#inspect-the-failed-location-before-reading-ct). The check can miss wrong windings and can flag genuine bends.
+
+The initial fit also checks the center 37 samples from each CT profile. If signal is missing or locally weak, the command reports the number of all-zero profiles and, when available, a location in the largest weak region. Check the registered volume and adjacent layers. The warning does not remove any vertices or prove a tear.
+
+This mode has one fixed fit. Omit `--fast`, `--half-step`, `--polish`, `--review` and `--signal-sites`. Inspect the entire candidate against the scan, including the corners where a large group of vertices can still jump layers. Retain the original if any part is uncertain. The large-hole tests cover 160 × 160 square masks on PHerc0139, PHerc1447 and PHerc1667. Other shapes and sizes still need separate validation.
 
 Data and example credits are in [ATTRIBUTION.md](ATTRIBUTION.md).

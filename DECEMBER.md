@@ -12,6 +12,12 @@
 
 We ran Lamina on [all 13 small side extensions in the published subset](results/edges.md). Its worst large-error or missing fraction was 6.72%, below the 10% failure threshold. It passed the 11 standalone SurfNet failures and the one failure shared by GrowPatch and the combined path. The other methods use published measurements. The 13 tasks share eight centers. Five centers overlap earlier hole tests. On the seven tasks at the remaining three centers, GrowPatch averaged 89.63 and Lamina 87.05. [Inspect the largest loss](results/edges.md#when-another-method-works-better).
 
+## Repair a larger hole
+
+[Run the 160 × 160 example](results/large.md#inspect-a-repair). The new `--large` option groups CT reads by location, then applies half a registration step. It writes a separate mesh for inspection in a CT viewer. The small-hole default and offline editor are unchanged.
+
+On the nine published 160-cell ring tasks at seven PHerc0139 centers, the CPU fit passed three failures of GrowPatch and five of standalone SurfNet, with zero regressions by the 10% rule. GrowPatch → SurfNet had **zero failures** and a slightly higher task mean score. The [comparison and failure maps](results/large.md) separate repeated locations, additional draws and point-level losses. All large holes are simulated masks on real CT. On eight additional positions across three scrolls, the half step passed seven. [Inspect the PHerc1667 failure](results/large.md#inspect-the-failed-location-before-reading-ct) and its new mesh warning before running a fit.
+
 ## Repair two failed traces yourself
 
 [Open w058](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/depth_w058.zip) in a browser and select **Apply simulated marks**. One reference-derived depth corrects 561 large errors in this example. [Score the downloaded tifxyz](results/transfer.md) against the hidden surface. [On w057](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/depth_w057.zip) the same exercise exposes a problem. The scan is black where the answer would be needed.

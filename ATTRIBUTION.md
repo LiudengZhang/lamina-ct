@@ -27,6 +27,10 @@ The [matched panel](results/match.md) and [additional windows](results/transfer.
 
 The [one-sided extension study](results/edges.md) uses the same PHerc0139 t2 surfaces. We cropped approved strips, withheld squares and rendered CT cross-sections for `examples/edges.npz` and the comparison images. [Published scores and their source lines](benchmark/edge_cases.json) and [timings](https://github.com/nestorvfx/RectoLocalScrollSolvers/blob/54435f432b755469c4214105037507f667dd18f9/docs/results/ways.json) come from Mihajlo Nestorović’s pinned benchmark. The [irregular edge](EXTEND.md#a-real-boundary-on-pherc0814) and the outline transferred to PHerc0139 come from the PHerc0814 auto-grown mesh credited below.
 
+The [large-hole study](results/large.md) reuses those PHerc0139 t2 registrations and the [nine published masks and result rows](benchmark/large_cases.json) from Mihajlo Nestorović’s benchmark. The four additional windows use new coordinates on the same charts. The predicted XYZ in `examples/large.npz` and the derived CT section and error maps in `results/large.png` and `results/large_loss.png` retain [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). G. Angelotti et al., *Vesuvius Challenge – CT Scans of Herculaneum Papyri*, 2026.
+
+The [cross-scroll checks](benchmark/large_other.json) use PHerc1447 w062 and PHerc1667 w030. Coordinates in `examples/large_other.npz` are new predictions in the selected CT levels on masked windows from those charts. Those predictions and the derived image in `results/large_1667.png` retain CC BY-NC 4.0.
+
 The [review site study](results/visible.md) uses PHerc0139 w057 for `examples/visible_w057.zip` and the derived low-signal mask in `benchmark/visible_shadow.bin`. The replay data in `examples/visible.npz` contain cropped PHerc1447 w062 and PHerc1667 w030 geometry, CT profile summaries and predictions including Papyrus Fill 0.5.0. All derived scan data, masks, renders and proposals retain [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The original Lamina code remains MIT.
 
 ## Upstream methods and benchmark code

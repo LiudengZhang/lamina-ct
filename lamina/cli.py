@@ -228,7 +228,23 @@ def run(args, *, select=None):
         solver = trace
         if args.adaptive or args.review or refine_fit:
             from .alternative import trace as solver
-        if getattr(args, "fast", False):
+        if getattr(args, "large", False):
+            from .tiles import trace as tiled_trace
+
+            checks = {}
+            prediction = tiled_trace(seed, k, s, volume, origin, checks=checks)
+            if checks["flagged"]:
+                print(
+                    f"Inspect CT on the initial fit ({checks['reason']}). "
+                    f"{checks['black']}/{checks['target']} all-zero profiles."
+                )
+                if checks["focus"] is not None:
+                    row, col = np.asarray(checks["focus"]) + [a.start for a in window]
+                    print(
+                        f"Largest weak region spans {checks['largest']} vertices. "
+                        f"Inspect row {row}, column {col}."
+                    )
+        elif getattr(args, "fast", False):
             from .fast import trace as fast_trace
 
             prediction = fast_trace(
@@ -268,6 +284,10 @@ def run(args, *, select=None):
         _check_xyz(
             (xyz[solve] - offset) / factor, origin, volume.shape, "Exported cells"
         )
+        if getattr(args, "large", False):
+            from .bends import warn
+
+            warn(xyz[window], k | s, [a.start for a in window], touching=s)
         if args.review:
             from .panel import package, save
 

@@ -13,6 +13,7 @@ from .channels import add_ink_option
 
 RIM = 15
 MAX_SIDE = 80
+LARGE_SIDE = 160
 
 
 class BrokenRim(ValueError):
@@ -61,10 +62,10 @@ def nearest(xyz, valid, point):
     return r, c
 
 
-def window(xyz, valid, rows, cols, target, *, redo=False):
+def window(xyz, valid, rows, cols, target, *, redo=False, max_side=MAX_SIDE):
     """Require a complete rectangle, including the collar and any internal islands."""
-    if max(rows.stop - rows.start, cols.stop - cols.start) > MAX_SIDE:
-        raise ValueError(f"Target exceeds {MAX_SIDE} vertices along one dimension")
+    if max(rows.stop - rows.start, cols.stop - cols.start) > max_side:
+        raise ValueError(f"Target exceeds {max_side} vertices along one dimension")
     if any(
         a.start < RIM or a.stop + RIM > n for a, n in zip((rows, cols), valid.shape)
     ):
@@ -102,17 +103,17 @@ def describe(center, rows, cols, size, extra=""):
     )
 
 
-def list_gaps(xyz, valid, missing):
+def list_gaps(xyz, valid, missing, *, max_side=MAX_SIDE):
     labels, _ = ndimage.label(missing)
     count = 0
     for index, (rows, cols) in enumerate(ndimage.find_objects(labels), start=1):
-        if max(rows.stop - rows.start, cols.stop - cols.start) > MAX_SIDE:
+        if max(rows.stop - rows.start, cols.stop - cols.start) > max_side:
             continue
         target = labels[rows, cols] == index
         r, c = np.unravel_index(target.argmax(), target.shape)
         row, col = rows.start + r, cols.start + c
         try:
-            window(xyz, valid, rows, cols, target)
+            window(xyz, valid, rows, cols, target, max_side=max_side)
         except BrokenRim as exc:
             print(f"Skipped ({row}, {col}), {target.sum()} vertices. {exc}")
             continue
@@ -126,15 +127,15 @@ def list_gaps(xyz, valid, missing):
     print(f"{count} eligible {unit} with a complete {RIM}-cell rim")
 
 
-def select(xyz, valid, missing, center, redo=None):
+def select(xyz, valid, missing, center, redo=None, *, max_side=MAX_SIDE):
     """Return Boolean known and target grids for one conservative selection."""
     r, c = center
     h, w = valid.shape
     if not (0 <= r < h and 0 <= c < w):
         raise ValueError("Use zero-based row and column inside the mesh")
     if redo is not None:
-        if not 3 <= redo <= MAX_SIDE:
-            raise ValueError(f"Choose --redo between 3 and {MAX_SIDE}")
+        if not 3 <= redo <= max_side:
+            raise ValueError(f"Choose --redo between 3 and {max_side}")
         top, left = r - redo // 2, c - redo // 2
         rows, cols = slice(top, top + redo), slice(left, left + redo)
         if (
@@ -146,23 +147,23 @@ def select(xyz, valid, missing, center, redo=None):
         ):
             raise ValueError("--redo requires a fully valid square inside the mesh")
         target = np.ones((redo, redo), dtype=bool)
-        region = window(xyz, valid, rows, cols, target, redo=True)
+        region = window(xyz, valid, rows, cols, target, redo=True, max_side=max_side)
     else:
         if not missing[r, c]:
             raise ValueError(
                 "Select a missing vertex from --list or explicitly use --redo N"
             )
         # An eligible gap fits strictly inside this box, even at its extreme seed.
-        top, left = max(0, r - MAX_SIDE), max(0, c - MAX_SIDE)
+        top, left = max(0, r - max_side), max(0, c - max_side)
         labels, _ = ndimage.label(
-            missing[top : r + MAX_SIDE + 1, left : c + MAX_SIDE + 1]
+            missing[top : r + max_side + 1, left : c + max_side + 1]
         )
         seed = labels[r - top, c - left]
         a, b = ndimage.find_objects(labels)[seed - 1]
         rows = slice(top + a.start, top + a.stop)
         cols = slice(left + b.start, left + b.stop)
         target = labels[a, b] == seed
-        region = window(xyz, valid, rows, cols, target)
+        region = window(xyz, valid, rows, cols, target, max_side=max_side)
     describe(center, rows, cols, int(target.sum()))
     known, solve = np.zeros_like(valid), np.zeros_like(valid)
     solve[rows, cols] = target
@@ -173,11 +174,17 @@ def select(xyz, valid, missing, center, redo=None):
 def prepare(args):
     xyz, _, mask = cli._sheet(args.sheet)
     valid, missing = classify(xyz, mask)
+    limit = LARGE_SIDE if getattr(args, "large", False) else MAX_SIDE
     if args.list:
-        list_gaps(xyz, valid, missing)
+        list_gaps(xyz, valid, missing, max_side=limit)
         return
     center = args.at if args.at is not None else nearest(xyz, valid, args.xyz)
-    known, solve = select(xyz, valid, missing, center, args.redo)
+    known, solve = select(xyz, valid, missing, center, args.redo, max_side=limit)
+    if getattr(args, "large", False):
+        from .bends import warn
+
+        region = ndimage.find_objects((known | solve).astype("u1"))[0]
+        warn(xyz[region], known[region], [a.start for a in region])
     if args.redo is not None:
         x, y, z = xyz[tuple(center)]
         print(f"Replacing a valid square on a copy. Center XYZ {x:.2f} {y:.2f} {z:.2f}")
@@ -192,6 +199,13 @@ def prepare(args):
 
 
 def run(args):
+    if getattr(args, "large", False) and any(
+        getattr(args, key, False)
+        for key in ("fast", "half_step", "polish", "review", "signal_sites")
+    ):
+        raise ValueError(
+            "--large has a fixed automatic fit. Omit --fast, --half-step, --polish and review options"
+        )
     if getattr(args, "signal_sites", False) and not args.review:
         raise ValueError("--signal-sites requires --review")
     if args.list and (args.redo is not None or args.preview):
@@ -263,6 +277,11 @@ def main(argv=None):
     )
     p.add_argument("--out", type=Path, help="New tifxyz directory")
     add_ink_option(p)
+    p.add_argument(
+        "--large",
+        action="store_true",
+        help="Allow up to 160 cells per side with tiled V1 and half a registration step (no HTML review)",
+    )
     p.add_argument(
         "--half-step",
         action="store_true",

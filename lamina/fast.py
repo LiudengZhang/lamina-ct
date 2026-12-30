@@ -62,12 +62,14 @@ def _lock(rays, free):
     return (v @ shifts) / v.sum(axis=1)
 
 
-def trace(P, K, S, ct, offset=(0, 0, 0), *, adaptive=False):
+def trace(P, K, S, ct, offset=(0, 0, 0), *, adaptive=False, sampler=None):
     """Return a standard or adaptive trace for enclosed targets only.
 
     Use the original solvers for edge extensions. The volume must stay
     constant during this call. Coordinates are in the selected CT level.
     """
+    if sampler is None:
+        sampler = sample
     k, s = np.asarray(K, bool), np.asarray(S, bool)
     if k.ndim != 2 or k.shape != s.shape or not binary_fill_holes(k)[s].all():
         raise ValueError("Expected a closed hole with an approved collar")
@@ -106,14 +108,14 @@ def trace(P, K, S, ct, offset=(0, 0, 0), *, adaptive=False):
             # No template yet. Phase differences need only the edge endpoints.
             width = int(2.5 * sig)
             rays = np.zeros((len(p), 2 * width + 1), "f4")
-            rays[edge] = sample(
+            rays[edge] = sampler(
                 ct, origin, p[edge], n[edge], np.arange(-width, width + 1)
             )
         else:
             if anchor is None:
-                anchor = sample(ct, origin, p, n, np.arange(-12, 13))
+                anchor = sampler(ct, origin, p, n, np.arange(-12, 13))
             else:
-                anchor[fringe] = sample(
+                anchor[fringe] = sampler(
                     ct, origin, p[fringe], n[fringe], np.arange(-12, 13)
                 )
             rays = anchor if sig == 5 else anchor[:, 1:-1]

@@ -90,6 +90,12 @@ def extract(root):
             raise ValueError("Incomplete comparison")
     if len(refs) != 13:
         raise ValueError("Expected 13 side extensions of 40 or 80 cells")
+    add_timings(root, refs)
+    return {name: refs[name] for name in names if name in refs}
+
+
+def add_timings(root, refs):
+    """Join timings to exact published scores at the pinned revision."""
     payload = (root / "docs/results/ways.json").read_bytes()
     if hashlib.sha256(payload).hexdigest() != (
         "8eda9e90af4b282cff730d0848364a4ca38b589bd626a002d7571ddc2226439f"
@@ -106,7 +112,6 @@ def extract(root):
         row["published_seconds"] = {
             key: timings[key]["seconds"] for key in ("G", "S5", "GF4CmedK", "RF")
         }
-    return {name: refs[name] for name in names if name in refs}
 
 
 def load():

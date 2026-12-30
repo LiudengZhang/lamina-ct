@@ -18,11 +18,11 @@ from .match_0211 import inputs
 class EdgeVolume:
     """Fetch only slabs requested by the tracer, including any outward drift."""
 
-    def __init__(self, cache, *, native_0814=False):
+    def __init__(self, cache, *, native_0814=False, key=None):
         self.cache = cache
         from .new_b import CT
 
-        self.key = CT if native_0814 else sc.volume_path("0139", "ct")
+        self.key = key or (CT if native_0814 else sc.volume_path("0139", "ct"))
         sc.ensure([self.key + "/.zarray"], cache)
         self.array = zarr.open_array(str(cache / self.key), mode="r")
         if self.array.dtype != np.uint8 or self.array.chunks != (128,) * 3:

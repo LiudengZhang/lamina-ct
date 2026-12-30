@@ -27,7 +27,7 @@ def _lines(root, file):
     return data.splitlines()
 
 
-def extract(root):
+def extract(root, *, sizes=(40, 80), expected=12):
     """Join independent score files by case name after checking both manifests."""
     root = Path(root)
     panel = [
@@ -51,7 +51,7 @@ def extract(root):
             if (
                 case["kind"] != "fill"
                 or design["layout"] != "ring"
-                or design["size"] not in (40, 80)
+                or design["size"] not in sizes
             ):
                 continue
             del case["methods"]
@@ -66,8 +66,8 @@ def extract(root):
                 record[key] = row
         if seen != set(panel):
             raise ValueError(f"Panel mismatch in {file}")
-    if len(refs) != 12:
-        raise ValueError("Expected all 12 small enclosed holes")
+    if len(refs) != expected:
+        raise ValueError(f"Expected all {expected} requested enclosed holes")
     return {name: refs[name] for name in panel if name in refs}
 
 
