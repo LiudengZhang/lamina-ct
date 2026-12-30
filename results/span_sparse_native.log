@@ -1,0 +1,8 @@
+pherc1447_w062__stiff_between/Aware.tifxyz  200 x 200  32000 vertices  63282 triangles  float32 exact=True  OK
+pherc1447_w062__stiff_patches/Aware.tifxyz  200 x 200  30014 vertices  58284 triangles  float32 exact=True  OK
+pherc1667_w030__stiff_between/Aware.tifxyz  200 x 200  32000 vertices  63282 triangles  float32 exact=True  OK
+pherc1667_w030__stiff_patches/Aware.tifxyz  200 x 200  30014 vertices  58284 triangles  float32 exact=True  OK
+pherc1447_w062__sparse_between/Aware.tifxyz  200 x 200  32000 vertices  63282 triangles  float32 exact=True  OK
+pherc1447_w062__sparse_patches/Aware.tifxyz  200 x 200  30014 vertices  58284 triangles  float32 exact=True  OK
+pherc1667_w030__sparse_between/Aware.tifxyz  200 x 200  32000 vertices  63282 triangles  float32 exact=True  OK
+pherc1667_w030__sparse_patches/Aware.tifxyz  200 x 200  30014 vertices  58284 triangles  float32 exact=True  OK

@@ -264,3 +264,16 @@ python -m lamina.span --sheet "$src" --at 20 20 --volume "$CT" --stiff --out wor
 Preview samples the 4,427 approved points without writing a surface. This example has zero exact-zero readings. If many appear on your sheet, check the scan mask, level, alignment and missing Zarr chunks before fitting. A clean preview cannot verify the interior.
 
 Both fits start from the **original blank input**. The second doubles the bending penalty and records it in `lamina_last_span.phase_bend`. Inspect the warning near row 46, column 179 on this second copy. Even though the geometry score improves here, the area still stretches to 2.21 times the median. Stiff can also smooth across real curvature and make a repair worse. Leave the original blank if neither proposal follows the sheet.
+
+### When part of the scan reads zero
+
+Check the scan ID, alignment, Zarr level and completeness first. If the volume has missing chunks, restore them before fitting. If it really uses zero as background, you can compare a second fit that ignores phase matches across the mask edge. Avoid this option on signed or normalized CT where zero is an ordinary signal value.
+
+```bash
+python -m lamina.span --sheet "$src" --at 20 20 --volume "$CT" --preview
+python -m lamina.span --sheet "$src" --at 20 20 --volume "$CT" --zero-aware --out work/alternative.tifxyz
+```
+
+Use the same blank input, level, crop origin and target corner for both copies. These commands continue the PHerc1447 example above. It has no zero anchors, so the second command keeps the default fit. [Rebuild an example where the option activates](results/span_sparse.md#reproduce).
+
+At least 10% of approved vertices must read exactly zero to change the fit. The output records the requested option, zero count and actual method in `meta.json` under `lamina_last_span`. On six artificial median cuts this option increased the total error count. Use it only as an experimental comparison. A proposal still covers the whole square, including places where CT provides no evidence. Do not accept an unlit continuation based on its smoothness. Keep the original gap open if the layer cannot be verified.

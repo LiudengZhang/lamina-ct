@@ -241,12 +241,23 @@ def run(args, *, select=None, joint_pins=False):
                 from .tiles import trace as tiled_trace
 
             checks = {}
-            options = (
-                {"stiff": True} if getattr(args, "span", False) and args.stiff else {}
-            )
+            options = {}
+            if getattr(args, "span", False):
+                if args.stiff:
+                    options["stiff"] = True
+                elif getattr(args, "zero_aware", False):
+                    options["zero_aware"] = True
             prediction = tiled_trace(
                 seed, k, s, volume, origin, checks=checks, **options
             )
+            if options.get("zero_aware"):
+                print(f"Zero CT at {checks['zero_anchors']}/{k.sum()} approved cells.")
+                if checks["masked"]:
+                    print(
+                        "Zero-aware phase fit. Unlit areas rely on geometry and can cross layers. Check scan coverage before using this copy."
+                    )
+                else:
+                    print("Below the 10% zero threshold. Used the default fit.")
             if checks["flagged"]:
                 print(
                     f"Inspect CT on the initial fit ({checks['reason']}). "
@@ -391,7 +402,7 @@ def run(args, *, select=None, joint_pins=False):
         message = warning(xyz[solve], args.at)
         if message:
             print(message)
-            if not args.stiff:
+            if not args.stiff and not checks.get("masked"):
                 print(
                     "For a second fit, use --stiff with the original input and a new --out. Compare both in CT."
                 )
@@ -408,6 +419,11 @@ def run(args, *, select=None, joint_pins=False):
             "level": args.level,
             "origin_xyz": list(args.origin),
         }
+        if getattr(args, "zero_aware", False):
+            info = meta["lamina_last_span"]
+            info.update(zero_aware_requested=True, zero_anchors=checks["zero_anchors"])
+            if checks["masked"]:
+                info["method"] = "span-half-zero-aware-v1"
     _write(out, xyz, meta, mask, source=args.sheet, keep_ink=keep_ink)
     print(
         f"Wrote {out} ({int(solve.sum())} traced, {int((target & known).sum())} pinned)"

@@ -1,0 +1,75 @@
+{
+  "seed": 2026123012,
+  "gate": 0.1,
+  "stress": [
+    "0139_w056__13_context_patches_k20_s160__L0",
+    "0139_w057__12_context_between_k20_s160__L2",
+    "pherc1447_w062__patches",
+    "pherc1447_w062__between",
+    "pherc1667_w030__patches",
+    "pherc1667_w030__between"
+  ],
+  "cut": "zero Z below floor(median anchor Z)",
+  "cases": [
+    {
+      "name": "pherc1447_w062__sparse_patches",
+      "origin": [
+        570,
+        479
+      ],
+      "mesh": "PHerc1447/segments/20260928183145-w062/mesh/intermediate/tifxyz_flattened",
+      "ct": "PHerc1447/volumes/20250521151220-8.640um-1.2m-116keV-masked.zarr/0",
+      "spacing_vox": 14.143518518518517,
+      "mask": "0139_w056__13_context_patches_k20_s160__L0",
+      "case": {
+        "layout": "patches"
+      },
+      "xyz_sha256": "055399c014520e10399e617c73f14be4be5553b536c8a49806cae629a82d4f4a"
+    },
+    {
+      "name": "pherc1447_w062__sparse_between",
+      "origin": [
+        570,
+        479
+      ],
+      "mesh": "PHerc1447/segments/20260928183145-w062/mesh/intermediate/tifxyz_flattened",
+      "ct": "PHerc1447/volumes/20250521151220-8.640um-1.2m-116keV-masked.zarr/0",
+      "spacing_vox": 14.143518518518517,
+      "mask": "0139_w057__12_context_between_k20_s160__L2",
+      "case": {
+        "layout": "between"
+      },
+      "xyz_sha256": "055399c014520e10399e617c73f14be4be5553b536c8a49806cae629a82d4f4a"
+    },
+    {
+      "name": "pherc1667_w030__sparse_patches",
+      "origin": [
+        740,
+        112
+      ],
+      "mesh": "PHerc1667/segments/20251220020000-w030_2025122002_flatboi/mesh/20251220020000-on-20251217075048-2.399um.tifxyz",
+      "ct": "PHerc1667/volumes/20251217075048-2.399um-0.2m-78keV-masked.zarr/2",
+      "spacing_vox": 12.734472696957065,
+      "mask": "0139_w056__13_context_patches_k20_s160__L0",
+      "case": {
+        "layout": "patches"
+      },
+      "xyz_sha256": "a3f3914e98a43922931d4ef6fdd272a92423fcb2df0dc0a8a15bd32fdf011083"
+    },
+    {
+      "name": "pherc1667_w030__sparse_between",
+      "origin": [
+        740,
+        112
+      ],
+      "mesh": "PHerc1667/segments/20251220020000-w030_2025122002_flatboi/mesh/20251220020000-on-20251217075048-2.399um.tifxyz",
+      "ct": "PHerc1667/volumes/20251217075048-2.399um-0.2m-78keV-masked.zarr/2",
+      "spacing_vox": 12.734472696957065,
+      "mask": "0139_w057__12_context_between_k20_s160__L2",
+      "case": {
+        "layout": "between"
+      },
+      "xyz_sha256": "a3f3914e98a43922931d4ef6fdd272a92423fcb2df0dc0a8a15bd32fdf011083"
+    }
+  ]
+}

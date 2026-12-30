@@ -76,7 +76,29 @@ def trace(P, K, S, ct, offset=(0, 0, 0), *, adaptive=False, sampler=None):
     return _phase(P, k, s, ct, offset, adaptive, sampler)
 
 
-def _phase(P, k, s, ct, offset, adaptive, sampler, *, reg=6, periods=PERIODS):
+def _masked_shift(rays, i, j, sig, periods):
+    """Estimate phase only between lit centers. Else favor equal displacement."""
+    lit = rays[:, rays.shape[1] // 2] != 0
+    take = lit[i] & lit[j]
+    grad = np.zeros(len(i))
+    weight = np.ones(len(i))
+    if take.any():
+        grad[take], weight[take] = phase_shift(rays, i[take], j[take], sig, periods)
+    return grad, weight
+
+
+def _masked_lock(rays, free):
+    """Exclude zero centers from both the template and its candidate shifts."""
+    lit = rays[:, rays.shape[1] // 2] != 0
+    result = np.zeros(free.sum())
+    if (lit & ~free).any() and (lit & free).any():
+        result[lit[free]] = _lock(rays[lit], free[lit])
+    return result
+
+
+def _phase(
+    P, k, s, ct, offset, adaptive, sampler, *, reg=6, periods=PERIODS, masked=False
+):
     """Internal fit after the caller validates the layout."""
     # This performs the original input checks and uses only approved XYZ.
     q = baseline(P, k, s, ct, offset, use_phase=False)
@@ -106,6 +128,8 @@ def _phase(P, k, s, ct, offset, adaptive, sampler, *, reg=6, periods=PERIODS):
     # flow.axes uses a first difference followed by a Gaussian of sigma
     # 1.6 and radius 6. At distances >7 both position and normal are fixed.
     fringe = maximum_filter(s, size=15, mode="constant")[mask]
+    shift = _masked_shift if masked else phase_shift
+    lock = _masked_lock if masked else _lock
     anchor = None
     for sig in (17, 11, 8, 6, 5, 4, 5, 4, 4):
         n = axes(q, mask)
@@ -125,13 +149,13 @@ def _phase(P, k, s, ct, offset, adaptive, sampler, *, reg=6, periods=PERIODS):
                     ct, origin, p[fringe], n[fringe], np.arange(-12, 13)
                 )
             rays = anchor if sig == 5 else anchor[:, 1:-1]
-        grad, weight = phase_shift(rays, i, j, sig, periods)
+        grad, weight = shift(rays, i, j, sig, periods)
         curv = np.sum((h @ p) * (abs(h) @ n), axis=-1) / 4
         lhs = g.T @ g.multiply(weight[:, None]) + penalty
         rhs = g.T @ (weight * grad) - reg * b.T @ curv
         if sig <= 5:
             lhs = lhs + 0.6 * sp.eye(lhs.shape[0])
-            rhs += 0.6 * _lock(rays, free)
+            rhs += 0.6 * lock(rays, free)
         q[s] += n[free] * spsolve(lhs, rhs)[:, None]
         if sig >= 5:
             q[s] += move(q[mask])

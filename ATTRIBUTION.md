@@ -84,3 +84,5 @@ The [span archives](examples/context), [CT sections](results/context.png) and [s
 The matched tasks, masks and published baselines come from Mihajlo Nestorović’s [RectoLocalScrollSolvers](https://github.com/nestorvfx/RectoLocalScrollSolvers/tree/54435f432b755469c4214105037507f667dd18f9), MIT, copyright 2026 nestorvfx. The original notices in the mesh and thin-plate code apply. The optional mask check calls the upstream generator from a separate checkout.
 
 The [second-fit predictions](examples/span_stiff), [comparison figure](results/span_stiff.png), [metrics](results/span_stiff.csv) and local exports use the same sources, masks and data terms (G. Angelotti et al., 2026, CC BY-NC 4.0). The [two later positions](benchmark/span_stiff.json) use the same PHerc1447 and PHerc1667 meshes. The replay reconstructs those windows locally from the public sources.
+
+The [zero-aware span study](results/span_sparse.md) uses the same sources and two [additional chart locations](benchmark/span_sparse.json). It includes simulated zero-filled CT slices. Derived data and local surface exports retain CC BY-NC 4.0 (G. Angelotti et al., 2026).

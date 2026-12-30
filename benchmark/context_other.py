@@ -13,8 +13,11 @@ from .build_holdouts import get_mesh
 from .context_cases import FILE
 
 
-def other(mesh, *, next_pair=False):
-    rng = np.random.default_rng(2026123011 if next_pair else 2026123007)
+def other(mesh, *, next_pair=False, sparse_pair=False):
+    if next_pair and sparse_pair:
+        raise ValueError("Choose one draw")
+    seed = 2026123011 if next_pair else 2026123007
+    rng = np.random.default_rng(2026123012 if sparse_pair else seed)
     for src in v.SOURCES:
         xyz = get_mesh(mesh, src)
         valid = binary_erosion((np.isfinite(xyz) & (xyz > 0)).all(-1), iterations=2)
@@ -29,8 +32,12 @@ def other(mesh, *, next_pair=False):
         boxes.extend(
             (*x["origin"], 80, 128) for x in bm.OLD + bm.NEW if x["mesh"] == src["mesh"]
         )
-        if next_pair:
+        if next_pair or sparse_pair:
             old = json.loads(FILE.with_name("context_other.json").read_text())
+            if sparse_pair:
+                old.extend(
+                    json.loads(FILE.with_name("span_stiff.json").read_text())["cases"]
+                )
             boxes.extend(
                 (*row["origin"], 200, 200) for row in old if row["mesh"] == src["mesh"]
             )
@@ -58,7 +65,13 @@ def other(mesh, *, next_pair=False):
                 layout = name.split("_context_")[1].split("_")[0]
                 case = {
                     "name": src["surface"]
-                    + ("__stiff_" if next_pair else "__")
+                    + (
+                        "__sparse_"
+                        if sparse_pair
+                        else "__stiff_"
+                        if next_pair
+                        else "__"
+                    )
                     + layout,
                     "origin": [r, c],
                     "mesh": src["mesh"],

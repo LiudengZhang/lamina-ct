@@ -10,6 +10,8 @@
 
 [Compare two fits from the same input](results/span_stiff.md). At two later sites the default failed all four tasks. Doubling the bending penalty brought one PHerc1447 patch below the 10% threshold. Both PHerc1667 tasks still failed badly. Preview now checks the approved points for zero CT readings before fitting when a scan is supplied.
 
+[What if the scan is partly masked?](results/span_sparse.md) On the two failed PHerc1667 layouts above, the optional zero-aware fit fixed 9,676 bad cells and introduced 1,958. Both still failed. Artificial clipping sometimes made it worse, so keep the original when the layer cannot be verified.
+
 ## Continue from one side
 
 [Run the new CPU extension command](EXTEND.md) with one approved strip and no enclosing rim. It can find an uneven boundary, preserve the existing trace inside the square and write only to a copy. On a [real PHerc0814 edge](EXTEND.md#a-real-boundary-on-pherc0814) it proposed 1,550 new coordinates and preserved all 292,816 other entries. The original scan has no ground truth there.

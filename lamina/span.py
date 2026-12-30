@@ -45,8 +45,20 @@ def select(xyz, mask, at):
     return known, target
 
 
-def trace(seed, known, target, ct, origin=(0, 0, 0), *, checks=None, stiff=False):
+def trace(
+    seed,
+    known,
+    target,
+    ct,
+    origin=(0, 0, 0),
+    *,
+    checks=None,
+    stiff=False,
+    zero_aware=False,
+):
     """Jointly fit temporary vertices inside the context box. Export only the square."""
+    if stiff and zero_aware:
+        raise ValueError("Choose a single span variant")
     box = find_objects((known | target).astype("u1"))[0]
     if (
         max(a.stop - a.start for a in box) > 200
@@ -59,8 +71,23 @@ def trace(seed, known, target, ct, origin=(0, 0, 0), *, checks=None, stiff=False
     unknown = np.zeros_like(known)
     unknown[box] = True
     unknown &= ~known
+    options = {}
+    if zero_aware:
+        zeros = zero_anchors(ct, np.asarray(origin), seed[known])
+        if zeros * 10 >= known.sum():
+            options["masked"] = True
+        if checks is not None:
+            checks.update(zero_anchors=zeros, masked=bool(options))
     base = fast._phase(
-        seed, known, unknown, ct, origin, False, tiles.profiles, reg=12 if stiff else 6
+        seed,
+        known,
+        unknown,
+        ct,
+        origin,
+        False,
+        tiles.profiles,
+        reg=12 if stiff else 6,
+        **options,
     )
     base, refined = tiles._refine(base, known, unknown, ct, origin, checks, target)
     result = seed.copy()
@@ -94,7 +121,13 @@ def main(argv=None):
         action="store_true",
         help="Check geometry without fitting. Add --volume to sample approved cells.",
     )
-    p.add_argument(
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--zero-aware",
+        action="store_true",
+        help="For zero-filled scans, suppress phase matching at zero centers when at least 10%% of approved cells read zero.",
+    )
+    mode.add_argument(
         "--stiff",
         action="store_true",
         help="Double the phase bending penalty. Compare this separate fit with the original in CT.",
@@ -126,9 +159,9 @@ def main(argv=None):
 
     try:
         if args.preview:
-            if args.out or args.keep_ink or args.stiff:
+            if args.out or args.keep_ink or args.stiff or args.zero_aware:
                 p.error(
-                    "Preview only checks the input. Omit --out, --keep-ink and --stiff"
+                    "Preview only checks the input. Omit --out, --keep-ink, --stiff and --zero-aware"
                 )
             xyz, _, mask = cli._sheet(args.sheet)
             k, _ = pick(xyz, mask)

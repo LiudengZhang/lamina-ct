@@ -74,8 +74,8 @@ def test_temporary_points_never_leave_the_fit(monkeypatch, stiff, penalty):
     assert (q[s] == 4).all()
 
 
-@pytest.mark.parametrize("stiff", [False, True])
-def test_copy_and_provenance(tmp_path, monkeypatch, stiff):
+@pytest.mark.parametrize("stiff,aware", [(False, False), (True, False), (False, True)])
+def test_copy_and_provenance(tmp_path, monkeypatch, stiff, aware):
     import zarr
 
     case = cr.CASES[5]
@@ -94,7 +94,8 @@ def test_copy_and_provenance(tmp_path, monkeypatch, stiff):
     def fit(seed, k, s, volume, origin, checks, **options):
         assert bool(options.get("stiff")) == stiff
         assert (seed[~k] == -1).all()
-        checks.update(flagged=False)
+        assert bool(options.get("zero_aware")) == aware
+        checks.update(flagged=False, masked=aware, zero_anchors=999)
         seed[s] = expected[cr.layout(case)[1]]
         return seed
 
@@ -108,6 +109,7 @@ def test_copy_and_provenance(tmp_path, monkeypatch, stiff):
             "--out",
             str(dest),
             *(["--stiff"] if stiff else []),
+            *(["--zero-aware"] if aware else []),
             "--at",
             "32",
             "32",
@@ -117,6 +119,9 @@ def test_copy_and_provenance(tmp_path, monkeypatch, stiff):
     np.testing.assert_array_equal(before, cli._sheet(src)[0])
     np.testing.assert_array_equal(expected, q)
     np.testing.assert_array_equal(m, (q[..., 2] > 0) * 255)
+    if aware:
+        assert meta["lamina_last_span"]["zero_anchors"] == 999
+        assert meta["lamina_last_span"]["method"] == "span-half-zero-aware-v1"
     assert meta["lamina_last_span"]["known"] == case["known_cells"]
     assert meta["lamina_last_span"]["top_left_rc"] == [32, 32]
     assert meta["lamina_last_span"]["phase_bend"] == (12 if stiff else 6)
@@ -159,3 +164,98 @@ def test_preview_ct(tmp_path, capsys):
 def test_bad_anchor_sample():
     with pytest.raises(ValueError, match="Non-finite"):
         span.zero_anchors(np.full((4, 4, 4), np.nan), np.zeros(3), np.ones((2, 3)))
+
+
+def test_zero_edge_excluded_from_phase_and_lock():
+    rng = np.random.default_rng(28)
+    rays = rng.uniform(20, 150, (5, 25))
+    rays[1:3, 12] = 0
+    i, j = np.arange(4), np.arange(1, 5)
+    free = np.arange(5) >= 2
+    before = fast._masked_shift(rays, i, j, 5, fast.PERIODS)
+    original = fast._masked_lock(rays, free)
+    assert original[0] == 0
+    np.testing.assert_array_equal(before[0][:3], 0)
+    np.testing.assert_array_equal(before[1][:3], 1)
+    rays[1:3, :12] = 1e6
+    np.testing.assert_array_equal(
+        fast._masked_shift(rays, i, j, 5, fast.PERIODS), before
+    )
+    np.testing.assert_array_equal(fast._masked_lock(rays, free), original)
+    rays[:2, 12] = 0
+    np.testing.assert_array_equal(fast._masked_lock(rays, free), 0)
+    rays[:] = 0
+    dz, w = fast._masked_shift(rays, i, j, 5, fast.PERIODS)
+    np.testing.assert_array_equal(dz, 0)
+    np.testing.assert_array_equal(w, 1)
+
+
+@pytest.mark.parametrize("zeros,active", [(639, False), (640, True)])
+def test_zero_count_gates_only_phase(zeros, active, monkeypatch):
+    seed, k, s = sample(1)
+    assert k.sum() == 6400
+
+    def count(vol, origin, approved):
+        np.testing.assert_array_equal(approved, seed[k])
+        return zeros
+
+    def phase(q, known, unknown, *args, reg, masked=False):
+        assert masked is active and reg == 6 and (q[~known] == -1).all()
+        q = q.copy()
+        q[unknown] = 20
+        return q
+
+    monkeypatch.setattr(span, "zero_anchors", count)
+    monkeypatch.setattr(fast, "_phase", phase)
+    monkeypatch.setattr(span.tiles, "_refine", lambda q, *args: (q, q + 2))
+    checks = {}
+    output = span.trace(seed, k, s, None, zero_aware=True, checks=checks)
+    assert checks == {"zero_anchors": zeros, "masked": active}
+    np.testing.assert_array_equal(output[~s], seed[~s])
+    np.testing.assert_array_equal(output[s], 21)
+    with pytest.raises(ValueError, match="single"):
+        span.trace(seed, k, s, None, zero_aware=True, stiff=True)
+
+
+def test_clip_preserves_input():
+    from benchmark.span_sparse import Clipped
+
+    a = np.ones((5, 4, 3))
+    v = Clipped(a, 2)
+    np.testing.assert_array_equal(v[1:4, :, :][:, 0, 0], [0, 1, 1])
+    np.testing.assert_array_equal(v[3:5, :, :], 1)
+    np.testing.assert_array_equal(a, 1)
+
+
+@pytest.mark.parametrize("quantile", [None, 0.5, 0.8])
+def test_sparse_replay_uses_anchors_only(quantile, monkeypatch):
+    from benchmark import span_sparse as replay
+
+    case = cr.CASES[1]
+    seed, k, s = sample(1)
+
+    class Stub:
+        read_cpu = 0
+        shape = (30000,) * 3
+
+    monkeypatch.setattr(replay, "EdgeVolume", lambda *args, **kwargs: Stub())
+    monkeypatch.setattr(
+        span, "zero_anchors", lambda *args: 0 if quantile is None else 1000
+    )
+    calls = []
+
+    def fake(seed_only, known, target, ct, checks, zero_aware):
+        calls.append(zero_aware)
+        np.testing.assert_array_equal(seed_only, seed)
+        np.testing.assert_array_equal(known, k)
+        np.testing.assert_array_equal(target, s)
+        if quantile is None:
+            assert isinstance(ct, Stub)
+        else:
+            assert ct.cut == int(np.quantile(seed[k][:, 2], quantile))
+        checks.update(masked=True, zero_anchors=1000)
+        return seed_only.copy()
+
+    monkeypatch.setattr(span, "trace", fake)
+    replay.predict(case, seed[k], None, quantile)
+    assert calls == ([False] if quantile is None else [False, True])
