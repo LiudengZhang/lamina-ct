@@ -11,3 +11,6 @@ freshA/
 freshB/
 atlas/
 edit_demo/
+
+/build/
+/*.egg-info/

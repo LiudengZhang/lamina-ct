@@ -1,0 +1,49 @@
+# From a real gap to a reviewed full mesh
+
+[Try it without a checkout](../START.md) · [Original gap and CT](../TRIAL.md) · [Export rules](../PARTIAL.md) · [VC3D setup](native.md#reproduce)
+
+**PHerc0814, one existing 1,158-point hole.** We rebuilt the automatic proposal from the public scan, opened the matching kit in offline Chromium 131, chose **Leave weak area open** once and downloaded the partial patch. These are scripted actions. The true surface inside the hole is unknown.
+
+[![The green line stops at the omitted region of the same CT slice.](section.png)](../PARTIAL.md)
+
+| Stage | Observed result |
+|---|---|
+| Full input | 654 × 2,186 grid, two eligible holes and three skipped small components |
+| CPU fit | 1,158 proposed vertices. The starting rim contains 3,234 fixed vertices |
+| Browser export | 271 weak points plus 21 disconnected points left open. 866 retained |
+| Full copy | 866 new XYZ triples. All 1,428,486 grid entries outside this hole unchanged |
+| Native conversion of the full copy | 580,736 vertices, 1,143,770 triangles. Exact float32 XYZ and expected connectivity |
+
+The full count includes valid vertices from the rest of the sheet. No inpainting was enabled. Rejecting the entire repair restored the input XYZ. The editor needs no network. Fetching a complete original for replay is optional.
+
+## Reproduce the result
+
+Use a full source checkout, Python 3.11+, curl, Chromium, Playwright for Python and the [native converter](native.md). Set `CHROME` and `VC` to the executable paths. Use a fresh work directory and allow at least 2 GiB of working space for conversion and verification.
+
+```sh
+python -m pip install ./downloads/lamina-ct-2.2.0.zip
+python -m pip install playwright
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python -m benchmark.natural --gap 1158
+python -m benchmark.native_complete --chrome "$CHROME" --tool "$VC" --out work/browser
+lamina-example --source work/natural/meshes/PHerc0814_20250929040153.tifxyz \
+  --panel work/browser/gap_1158.html --edits work/browser/partial_1158.zip \
+  --out work/reviewed.tifxyz
+python -m benchmark.native_readback --tool "$VC" --surface work/reviewed.tifxyz
+```
+
+The CT rebuild checks the source hashes. The browser uses the distributed example. Both gave the same panel ID in our build. The full-copy command checks source hashes and panel identity, replays the record, checks the change mask and reads back the saved XYZ. The [converter check](../benchmark/native_readback.py) verifies the UV correspondence and both triangles of every complete quad.
+
+We also installed the source ZIP outside the checkout in a fresh Python 3.12 environment. The five commands opened, the editor rendered identically and the CT fit matched the development fit exactly. We compared each of eight exports from the two real holes (one mark, partial, mixed and reject-all) with its window on a fresh full copy. All matched at float32 precision. These checks cover file handling and scripted edits. They do not measure tracing speed or verify a physical tear.
+
+## Check the download
+
+The [source ZIP](../downloads/lamina-ct-2.2.0.zip) includes the solver, local editor assets, installation metadata, license and start guide. It omits datasets and benchmarks. To rebuild from the corresponding revision, run `python -m benchmark.package_cli --out work/package`. Compare extracted contents if compression libraries differ.
+
+| SHA-256 input | Digest |
+|---|---|
+| Source ZIP as distributed | `7f78650c4cfccc1ea192d487dc88a07b19dd4e6b7aa1becbcb8d046d223ff32c` |
+| [Browser ZIP](../examples/gap_1158.zip) | `a573251ea662fd5295e03496d4541af2f2bfa689d9960daeda7680929bf37fd3` |
+| Reviewed XYZ, C order, little-endian float32 | `670ce4865c0cbfe46c5b1c375ec4e8e827c8f494494206f1b705464be4c6f660` |
+
+[Data and derivative geometry credits](../ATTRIBUTION.md) · [MIT software](../LICENSE)

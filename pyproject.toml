@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lamina-ct"
+version = "2.2.0"
+description = "CPU repair and offline review of papyrus surfaces in CT"
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+dynamic = ["dependencies"]
+
+[project.urls]
+Homepage = "https://github.com/LiudengZhang/lamina-ct"
+
+[project.scripts]
+lamina-repair = "lamina.repair:main"
+lamina-merge = "lamina.merge:main"
+lamina-extend = "lamina.extend:main"
+lamina-span = "lamina.span:main"
+lamina-example = "lamina.example:main"
+
+[tool.setuptools]
+packages = ["lamina"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+lamina = ["*.js", "review.html"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}

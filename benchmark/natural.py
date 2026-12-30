@@ -18,18 +18,7 @@ from scipy import ndimage
 
 from benchmark import build_holdouts, new_b, scroll_cache
 from lamina import cli, repair
-
-SOURCE = {
-    "surface": "PHerc0814_20250929040153.tifxyz",
-    "mesh": "PHerc0814/segments/20250929040153-auto_grown_20250929040153260/mesh/"
-    "20250929040153-on-20260309142202-2.399um.tifxyz",
-    "sha256": [
-        "bdfaf16f2dcf618b2c5f0595d281fba02b9bace66a312a8f500ed386eb0e6046",
-        "ffffbe08f4a29c9469be24cb848e689c13838362e8a79dd76b33d2c968041b74",
-        "88245a095da884bffe3845e8157af377d3c748fb7a8bdb0e6a87c24d40191523",
-        "49396bd106518ed0c6c731bcc7517cdb96eacc331cfdefed90bb1be89c5aa531",
-    ],
-}
+from lamina.example import SOURCE
 
 # Row-major first missing vertex, SHA-256 of raw C-order uint8 ZYX crop.
 GAPS = {
