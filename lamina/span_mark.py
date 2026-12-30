@@ -182,6 +182,44 @@ def adjust(points, normals, field, vertical):
     return points + normals * delta.reshape(-1, 1)
 
 
+def partial_visibility(obs):
+    # A probe needs 17/33 samples. Neighbors can end partway through
+    # the scan mask. Allow a quarter profile only for local propagation.
+    rays = obs["target"][:, :, 2:-2]
+    return (np.count_nonzero(rays, axis=2) >= 9) & (
+        np.ptp(rays, axis=2) > 0.2 * obs["contrast"]
+    )
+
+
+def bend_guard(q, k, s, normals, obs, depth, field, vertical, factor):
+    """Retry a creased edit locally, preserving the reviewed site and depth."""
+    offset = (factor - 1) / 2
+
+    def sharp(points):
+        # Test both diagonals on the actual level-zero float32 storage grid.
+        saved = (q * factor + offset).astype("f4")
+        saved[s] = points * factor + offset
+        return set(map(tuple, bends.cells(saved, k | s, s)))
+
+    pts = q[s]
+    original = sharp(pts)
+    added = sharp(adjust(pts, normals, field, vertical)) - original
+    if not added:
+        return field, 0
+
+    partial = partial_visibility(obs)
+    i, j = obs["sites"][2]
+    r, c = np.indices(partial.shape)
+    d = ((r - i) ** 2 + (c - j) ** 2) / 36
+    local = falloff({"visible": partial}, i, j, d, depth)
+    if (
+        local[i, j] != field[i, j]
+        or sharp(adjust(pts, normals, local, vertical)) - original
+    ):
+        return field, len(added)
+    return local, len(added)
+
+
 def select(xyz, mask, at):
     r, c = at
     if min(r, c) < 20 or r + 180 > xyz.shape[0] or c + 180 > xyz.shape[1]:
@@ -262,6 +300,22 @@ def run(args):
             )
     else:
         field = move(obs, 2, depth)
+    if args.bend_guard:
+        candidate, count = bend_guard(
+            q, k, s, normals, obs, depth, field, vertical, factor
+        )
+        retry = candidate is not field
+        if retry:
+            field = candidate
+            partial = int(((abs(field) >= 1) & ~obs["visible"]).sum())
+            print(
+                f"Local spread avoided {count} new sharp quads. "
+                f"{partial} partially visible points moved at least one voxel. Check in CT."
+            )
+        elif count:
+            print(
+                f"Local retry unsafe. Original spread retained with {count} new sharp quads. Inspect before use."
+            )
     updated = adjust(q[s], normals, field, vertical)
     cli._check_xyz(updated, origin, ct.shape, "Adjusted span")
     changed = s.copy()
@@ -282,6 +336,14 @@ def run(args):
     }
     if args.wide:
         meta["lamina_span_mark"].update(limit=24, slope=slope)
+    if args.bend_guard:
+        meta["lamina_span_mark"].update(
+            bend_guard=True, initial_new_quads=count, local_retry=retry
+        )
+        if retry:
+            meta["lamina_span_mark"].update(
+                width="small", slope=None, partial_ge_one=partial
+            )
     cli._write(dest, xyz, meta, mask, source=args.sheet, keep_ink=args.keep_ink)
     print("Saved a separate mesh. Check the corrected region before reuse.")
 
@@ -300,12 +362,19 @@ def main(argv=None):
         action="store_true",
         help="Show ±32 voxels. Allow edits up to ±24 with supporting CT.",
     )
+    ap.add_argument(
+        "--bend-guard",
+        action="store_true",
+        help="On apply, retry new sharp bends locally using partial CT profiles.",
+    )
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--view", type=Path, help="New two-plane PNG")
     mode.add_argument("--apply", nargs=2, metavar=("VIEW_ID", "DEPTH"))
     ap.add_argument("--out", type=Path)
     add_ink_option(ap)
     args = ap.parse_args(argv)
+    if args.bend_guard and args.view:
+        ap.error("Use --bend-guard with --apply")
     if args.view and (args.view.suffix.lower() != ".png" or args.out or args.keep_ink):
         ap.error("For a view, use a new PNG without --out or --keep-ink")
     if args.apply and not args.out:

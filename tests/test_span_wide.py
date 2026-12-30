@@ -82,6 +82,15 @@ def test_wide_view_id_and_inner_depth(tmp_path, capsys):
     sm.main(args + ["--wide", "--apply", b[2], "2", "--out", str(out)])
     np.testing.assert_array_equal(cli._sheet(regular)[0], cli._sheet(out)[0])
     assert cli._sheet(out)[1]["lamina_span_mark"]["limit"] == 24
+    safe = tmp_path / "guard"
+    with pytest.raises(SystemExit):
+        sm.main(args + ["--bend-guard", "--view", str(tmp_path / "bad.png")])
+    sm.main(args + ["--bend-guard", "--apply", a[2], "2", "--out", str(safe)])
+    xyz, meta, _ = cli._sheet(safe)
+    np.testing.assert_array_equal(xyz, cli._sheet(regular)[0])
+    assert meta["lamina_span_mark"]["bend_guard"]
+    assert not meta["lamina_span_mark"]["local_retry"]
+    assert meta["lamina_span_mark"]["initial_new_quads"] == 0
 
 
 def test_wide_ledger():

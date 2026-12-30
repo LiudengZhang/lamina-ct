@@ -21,18 +21,25 @@ def other(
     mark_pair=False,
     wide_pair=False,
     confirm_pair=False,
+    guard_pair=False,
 ):
-    if sum((next_pair, sparse_pair, mark_pair, wide_pair, confirm_pair)) > 1:
+    if (
+        sum((next_pair, sparse_pair, mark_pair, wide_pair, confirm_pair, guard_pair))
+        > 1
+    ):
         raise ValueError("Choose one draw")
     seed = 2026123011 if next_pair else 2026123007
     seed = 2026123012 if sparse_pair else seed
-    extended = wide_pair or confirm_pair
+    extended = wide_pair or confirm_pair or guard_pair
     prior = [x[0] for x in other(mesh, mark_pair=True)] if extended else []
-    if confirm_pair:
+    if guard_pair:
+        prior.extend(x[0] for x in other(mesh, confirm_pair=True))
+    if confirm_pair or guard_pair:
         prior.extend(x[0] for x in other(mesh, wide_pair=True))
     seed = 2026123013 if mark_pair else seed
     seed = 2026123014 if wide_pair else seed
-    rng = np.random.default_rng(2026123015 if confirm_pair else seed)
+    seed = 2026123015 if confirm_pair else seed
+    rng = np.random.default_rng(2026123016 if guard_pair else seed)
     for src in v.SOURCES:
         xyz = get_mesh(mesh, src)
         valid = binary_erosion((np.isfinite(xyz) & (xyz > 0)).all(-1), iterations=2)
@@ -70,7 +77,7 @@ def other(
             for r, c, h, w in boxes:
                 valid[max(0, r - 15) : r + h + 15, max(0, c - 15) : c + w + 15] = False
             good = _squares(valid, 200)
-        if confirm_pair and not good.any():
+        if (confirm_pair or guard_pair) and not good.any():
             continue
         n = 200
         r, c = map(int, np.unravel_index(rng.choice(np.flatnonzero(good)), good.shape))
@@ -92,7 +99,9 @@ def other(
                     if layout != "between":
                         continue
                     prefix = (
-                        "__confirm_"
+                        "__guard_"
+                        if guard_pair
+                        else "__confirm_"
                         if confirm_pair
                         else "__wide_"
                         if wide_pair

@@ -14,7 +14,7 @@
 
 [Check one depth on a completed span](EXTEND.md#check-one-depth-on-a-large-span). In nine development tasks a simulated mark brought one of three failures below the threshold and lost none of six passes. At two further locations [both orientations failed at each site](results/span_mark.md). Three suggested sites had no reference crossing in view.
 
-[Follow the layer beyond the original depth view](EXTEND.md#when-the-sheet-leaves-the-depth-view). One additional development failure passed with a simulated depth outside ±16. [Three later locations](results/span_wide.md) showed no extra rescues at the simulated reference depths. A wrong mark can still move hundreds of cells.
+[Follow the layer beyond the original depth view](EXTEND.md#when-the-sheet-leaves-the-depth-view). One additional development failure passed with a simulated depth outside ±16. [Three later locations](results/span_wide.md) showed no extra rescues at the simulated reference depths. A wrong mark can still move hundreds of cells. [Retry a creased edit](results/span_guard.md) at the same signed depth. On one failed PHerc1667 span this removed six new sharp bends. The span still failed.
 
 ## Continue from one side
 

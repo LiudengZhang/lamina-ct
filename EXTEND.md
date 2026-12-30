@@ -329,3 +329,16 @@ python -m lamina.span_mark --sheet "$sheet" --at 20 20 --level 2 \
 ```
 
 Outside ±16, the command requires signal at the mark and a surrounding region that disagrees with the approved strips. It compares the proposed change with its mirror image along the normals. If the direction is uncertain it keeps the mark local. It never reverses the entered sign. A refusal creates no copy. Look for a sharp-bend warning and check neighboring sections before using the result. The copy records the spread and slope in `meta.json`. A standard view ID cannot authorize a wide edit.
+
+### If a depth edit creates sharp bends
+
+A corrected point can sit among CT profiles that end halfway through the viewing window. In that situation the ordinary spread can move one point by several voxels and leave its neighbor fixed. Inspect the original and the copy. If the layer is clear at the probe, try the same reading with `--bend-guard` on **the original fitted span**. Use the same view ID and a fresh output directory. For the wide example above, run
+
+```bash
+python -m lamina.span_mark --sheet "$sheet" --at 20 20 --level 2 \
+  --volume "$CT" --wide --apply "$ID" "$DEPTH" --bend-guard --out work/local.tifxyz
+```
+
+For a standard view omit `--wide`. The option changes only how an accepted mark spreads. It tests both diagonals of each quad after rounding to the stored precision. If an edit introduces a sharp or degenerate quad, Lamina tries a local spread that can reach partially visible neighbors. It uses that spread only if the probe keeps its full signed displacement and **no new quad** is flagged. Otherwise the original spread remains in the copy and the command warns you.
+
+Check the reported number of partially visible points moved by at least one voxel. In `meta.json`, `lamina_span_mark.local_retry` tells you which spread was saved. A successful retry also records `partial_ge_one`. Existing sharp bends can remain. A smooth surface can still follow the wrong winding. If neighboring sections are ambiguous, retain the unedited span for review. [See a real CT example with simulated depth and the cost of a wrong reading](results/span_guard.md).
