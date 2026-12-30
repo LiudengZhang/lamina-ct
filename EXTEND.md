@@ -303,3 +303,29 @@ python -m lamina.span_mark --sheet "$sheet" --at 20 20 --volume "$CT" \
 Inspect adjacent CT before accepting the copy. Small corrections stay near the mark. A move of at least eight voxels can spread farther along the span if the current neighborhood is dim and the requested depth is brighter. The input, approved strips and mask stay unchanged. The copy records the view, depth, level, direction and spread under `lamina_span_mark` in `meta.json`. Changing the target, sampled signal or fitted geometry invalidates the view ID. See [ink channel handling](CHANNELS.md) before using `--keep-ink`.
 
 The benchmark cache covers only the reads made during replay. Use that cache only for the exact rebuilt proposal and view above. Use complete matching CT for other inputs. [Read the limitations and all failed trials](results/span_mark.md).
+
+### When the sheet leaves the depth view
+
+If a layer runs off the top or bottom, keep the same completed two-strip fit and request a new view with `--wide`. The probe stays put. Both sections now show **±32** voxels. Gray labels are for context. You can enter depths up to **±24**. Only follow a layer if you can identify it in both sections. Otherwise keep the original gap open.
+
+Try this PHerc1667 example after installing the benchmark dependencies. It downloads public mesh and CT data, checks both strip orientations and exports the horizontal example. Use new output paths.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+case=pherc1667_w030__mark_between
+python -m benchmark.span_wide --group development --case "$case" \
+  --mesh work/mesh --cache work/ct --out work/wide
+sheet="work/wide/$case/Span.tifxyz"
+CT=work/ct/PHerc1667/volumes/20251217075048-2.399um-0.2m-78keV-masked.zarr/2
+python -m lamina.span_mark --sheet "$sheet" --at 20 20 --level 2 \
+  --volume "$CT" --wide --view work/wide.png
+```
+
+Read the signed depth in level-two voxels. Set `ID` from the wide PNG and `DEPTH` from your inspection. The [simulated reading and its effect](results/span_wide.md#the-development-rescue) are available for a practice run. Use this partial CT cache only for this exact rebuilt view and copy.
+
+```bash
+python -m lamina.span_mark --sheet "$sheet" --at 20 20 --level 2 \
+  --volume "$CT" --wide --apply "$ID" "$DEPTH" --out work/checked.tifxyz
+```
+
+Outside ±16, the command requires signal at the mark and a surrounding region that disagrees with the approved strips. It compares the proposed change with its mirror image along the normals. If the direction is uncertain it keeps the mark local. It never reverses the entered sign. A refusal creates no copy. Look for a sharp-bend warning and check neighboring sections before using the result. The copy records the spread and slope in `meta.json`. A standard view ID cannot authorize a wide edit.

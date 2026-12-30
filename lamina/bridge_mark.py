@@ -89,8 +89,11 @@ def render(samples, site, location, direction, token):
     from PIL import Image, ImageDraw, ImageFont
 
     i, j = site
+    limit = (samples.shape[-1] - 5) // 2
     r, c = location
-    im = Image.new("RGB", (1110, 808), "#10212c")
+    height = 7 * (2 * limit + 1)
+    extra = height - 231
+    im = Image.new("RGB", (1110, 808 + 2 * extra), "#10212c")
     draw = ImageDraw.Draw(im)
 
     def label(x, y, text, size=18, color="#f8fafc"):
@@ -102,7 +105,9 @@ def render(samples, site, location, direction, token):
     label(
         70,
         61,
-        "Gold ticks locate the same point in both views. Read the signed depth at the margin.",
+        "Gold ticks locate the same point. Edit within ±24 only. Gray depths show context."
+        if limit > 24
+        else "Gold ticks locate the same point in both views. Read the signed depth at the margin.",
         18,
         mint,
     )
@@ -110,7 +115,7 @@ def render(samples, site, location, direction, token):
     for y, plane, col, title in [
         (124, samples[i], j + 8, f"Along the bridge    /    {direction}"),
         (
-            470,
+            470 + extra,
             samples[:, j + 8],
             i,
             "Across the bridge    /    increasing "
@@ -121,43 +126,49 @@ def render(samples, site, location, direction, token):
         xy = np.clip((plane[:, 2:-2].T - lo) * 255 / max(hi - lo, 1e-8), 0, 255)
         im.paste(
             Image.fromarray(xy.astype("u1")).resize(
-                (960, 231), Image.Resampling.BILINEAR
+                (960, height), Image.Resampling.BILINEAR
             ),
             (70, y),
         )
         mid = 70 + int(960 * (col + 0.5) / len(plane))
-        for side in [y - 1, y + 231]:
+        for side in [y - 1, y + height]:
             sign = -1 if side < y else 1
             draw.polygon(
                 [(mid, side), (mid - 6, side + sign * 10), (mid + 6, side + sign * 10)],
                 gold,
             )
-        for d in range(-16, 17, 4):
-            top = y + 3 + 7 * (16 + d)
+        for d in range(-limit, limit + 1, 4):
+            top = y + int(height * (limit + d + 0.5) / (2 * limit + 1))
             for x in (26, 1040):
                 label(
                     x,
                     top - 9,
                     f"{d:+}" if d else "0",
                     16,
-                    mint if d == 0 else "#f8fafc",
+                    "#94a3b8"
+                    if abs(d) > 24
+                    else mint
+                    if d == 0
+                    else gold
+                    if abs(d) > 16
+                    else "#f8fafc",
                 )
     label(
         70,
-        383,
+        383 + extra,
         f"View ID    {token}        |        0 is the fitted surface. Positive depth runs down.",
         19,
         gold,
     )
     label(
         70,
-        742,
+        742 + 2 * extra,
         "Only apply a depth if the same sheet is clear in both views. Otherwise keep the original.",
         18,
     )
     label(
         70,
-        772,
+        772 + 2 * extra,
         "Depth in selected-level voxels. Inspect adjacent CT before accepting any copy.",
         17,
         mint,

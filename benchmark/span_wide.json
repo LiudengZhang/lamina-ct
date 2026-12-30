@@ -1,0 +1,26 @@
+{
+  "seed": 2026123014,
+  "window_sha256": [
+    "80eb023fc3ed64ac9507150760eb6a57d9c8b80a0ac852b70f0f1bfbfd4c0b6d",
+    "7bf5308e47cae13278039a2221d78d7a2bfaf6966a2b1592ceb1a169ebcff8f4"
+  ],
+  "offsets": [
+    0,
+    -1,
+    1,
+    -8,
+    8
+  ],
+  "absolute_stress": [
+    -20,
+    20
+  ],
+  "axes": [
+    "horizontal",
+    "vertical"
+  ],
+  "confirm_seed": 2026123015,
+  "confirm_sha256": [
+    "e41ac530e87fc6e63f97417ba0edefa08ec21e72ddae5062d5e79d0d1e22842b"
+  ]
+}

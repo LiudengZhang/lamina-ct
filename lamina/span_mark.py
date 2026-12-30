@@ -7,24 +7,27 @@ from pathlib import Path
 import numpy as np
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 
-from . import bridge_mark, cli, flow, span, tiles
+from . import bends, bridge_mark, cli, flow, span, tiles
 from .repair import classify
 
 BORDER = np.minimum(np.arange(1, 161), np.arange(160, 0, -1))[None, :]
 WIDTHS = {"round": (12, 12), "along": (8, 24), "small": (6, 6)}
 
 
-def sample(q, k, s, volume, origin, vertical):
+def sample(q, k, s, volume, origin, vertical, *, wide=False):
     """Keep the native normal sign. Only reorder rays for display and selection."""
     a = k | s
     ns = flow.axes(q, a)
-    rays = tiles.profiles(volume, np.asarray(origin), q[a], ns, np.arange(-18, 19))
+    radius = 34 if wide else 18
+    rays = tiles.profiles(
+        volume, np.asarray(origin), q[a], ns, np.arange(-radius, radius + 1)
+    )
     if not np.isfinite(rays).all():
         raise ValueError("Non-finite CT at this span")
     if vertical:
-        samples = rays.reshape(200, 160, 37).transpose(1, 0, 2)
+        samples = rays.reshape(200, 160, -1).transpose(1, 0, 2)
     else:
-        samples = rays.reshape(160, 200, 37)
+        samples = rays.reshape(160, 200, -1)
     return samples, ns[s[a]]
 
 
@@ -55,6 +58,7 @@ def observe(samples):
     )
     sites = np.array([(80, 80), (i, j), near])
     return {
+        "agreement": agreement,
         "sites": sites,
         "visible": visible,
         "rays": rays[sites[:, 0], sites[:, 1]],
@@ -91,11 +95,86 @@ def move(obs, idx, depth, mode="guarded"):
     i, j = obs["sites"][idx]
     r, c = np.indices((160, 160))
     d = ((r - i) / h) ** 2 + ((c - j) / w) ** 2
+    return falloff(obs, i, j, d, depth)
+
+
+def falloff(obs, i, j, d, depth):
     weight = np.where(d <= 16, np.exp(-0.5 * d), 0) * np.minimum(1, BORDER / 14)
     if not obs["visible"].all():
         margin = distance_transform_edt(obs["visible"])
         weight *= np.minimum(1, margin / min(4, margin[i, j]))
     return depth * weight
+
+
+def supports_spread(samples, obs, field):
+    """Compare the requested shift with no shift and its mirror along the same rays."""
+    ref = (
+        np.concatenate((samples[:, :20], samples[:, -20:]), axis=1)
+        .reshape(-1, 69)
+        .mean(0)[26:43]
+    )
+    x = samples[:, 20:-20]
+    r, c = np.nonzero(field)
+    w = np.abs(field[r, c])
+    step = np.rint(field[r, c]).astype(int)
+
+    def shifted(offset):
+        y = x[r[:, None], c[:, None], 34 + offset[:, None] + np.arange(-8, 9)].astype(
+            float
+        )
+        return ((y - y.mean(-1, keepdims=True)) @ (ref - ref.mean())) / (1 + y.std(-1))
+
+    proposed = shifted(step)
+    original = obs["agreement"][r, c]
+    return bool(
+        np.average(proposed > original, weights=w) >= 0.60
+        and np.average(proposed, weights=w)
+        > max(np.average(original, weights=w), np.average(shifted(-step), weights=w))
+    )
+
+
+def wide_field(samples, obs, depth, *, mode="checked"):
+    """For a distant mark, follow the slope of the band of weak CT agreement."""
+    if (
+        samples.shape != (160, 200, 69)
+        or not isinstance(depth, (int, np.integer))
+        or not 16 < abs(depth) <= 24
+    ):
+        raise ValueError(
+            "Expected a wide view and a depth of 17 to 24 voxels on either side"
+        )
+    i, j = obs["sites"][2]
+    if i < 0 or not obs["visible"][i, j]:
+        raise ValueError("No site with sufficient CT contrast")
+    ray = samples[i, j + 20]
+    if ray[33 + depth : 36 + depth].max() <= obs["floor"]:
+        raise ValueError("No CT signal within one voxel of the requested depth")
+    r, c = np.indices((160, 160))
+    r -= i
+    c -= j
+    g = gaussian_filter(obs["agreement"], 4)
+    kernel = np.exp(-0.5 * ((r / 16) ** 2 + (c / 30) ** 2))
+    if mode != "open" and (
+        i < 10 or i >= 150 or kernel[g < 0].sum() <= 0.5 * kernel.sum()
+    ):
+        raise ValueError(
+            "Insufficient surrounding disagreement to justify a distant correction"
+        )
+    weights = kernel * np.maximum(0, -g)
+    slope = np.clip(
+        (weights * r * c).sum() / max(1, (weights * c * c).sum()), -0.5, 0.5
+    )
+    if mode == "straight":
+        slope = 0.0
+    d = ((r - slope * c) / 10) ** 2 + (c / 30) ** 2
+    field = falloff(obs, i, j, d, depth)
+    # A single bright voxel on an otherwise flat set of rays is not enough
+    # to propagate a distant response across a large patch.
+    patch = samples[max(0, i - 4) : i + 5, j + 16 : j + 25, 32 + depth : 37 + depth]
+    flat = np.median(np.ptp(patch, axis=2)) <= 0.05 * obs["contrast"]
+    if mode == "checked" and (flat or not supports_spread(samples, obs, field)):
+        return falloff(obs, i, j, (r * r + c * c) / 36, depth), None
+    return field, float(slope)
 
 
 def adjust(points, normals, field, vertical):
@@ -139,8 +218,9 @@ def run(args):
     ct, origin, factor, offset, points = cli._approved_ct(args, xyz[roi][a])
     q = np.full((200, 200, 3), -1.0)
     q[a] = points
-    samples, normals = sample(q, k, s, ct, origin, vertical)
-    obs = observe(samples)
+    samples, normals = sample(q, k, s, ct, origin, vertical, wide=args.wide)
+    # The outer planes must never influence site selection or old depth edits.
+    obs = observe(samples[:, :, 16:-16] if args.wide else samples)
     i, j = map(int, obs["sites"][2])
     if i < 0:
         raise ValueError("No nearby contrast. Keep the original span under review.")
@@ -148,7 +228,16 @@ def run(args):
     location = [r + j, c + i] if vertical else [r + i, c + j]
     direction = "down" if vertical else "right"
     key = hashlib.sha256(
-        str(("span-v1", args.at, direction, args.level, args.origin, location)).encode()
+        str(
+            (
+                "span-wide-v1" if args.wide else "span-v1",
+                args.at,
+                direction,
+                args.level,
+                args.origin,
+                location,
+            )
+        ).encode()
     )
     key.update(points.astype("<f8").tobytes())
     key.update(samples.astype("<f4").tobytes())
@@ -164,12 +253,21 @@ def run(args):
     if args.apply[0] != token:
         raise ValueError("View ID mismatch. Inspect a fresh view.")
     depth = int(args.apply[1])
-    field = move(obs, 2, depth)
+    slope = None
+    if args.wide and abs(depth) > 16:
+        field, slope = wide_field(samples, obs, depth)
+        if slope is None:
+            print(
+                "Weak directional evidence. Kept the correction local. Check the intended layer."
+            )
+    else:
+        field = move(obs, 2, depth)
     updated = adjust(q[s], normals, field, vertical)
     cli._check_xyz(updated, origin, ct.shape, "Adjusted span")
     changed = s.copy()
     changed[s] = (updated != q[s]).any(axis=1)
     xyz[roi][changed] = updated[changed[s]] * factor + offset
+    bends.warn(xyz[roi], a, np.asarray(args.at) - 20, touching=s)
     meta["lamina_span_mark"] = {
         "view": token,
         "row": location[0],
@@ -178,8 +276,12 @@ def run(args):
         "level": args.level,
         "at": args.at,
         "direction": direction,
-        "width": choose_width(obs, 2, depth),
+        "width": ("tilted" if slope is not None else "small")
+        if abs(depth) > 16
+        else choose_width(obs, 2, depth),
     }
+    if args.wide:
+        meta["lamina_span_mark"].update(limit=24, slope=slope)
     cli._write(dest, xyz, meta, mask, source=args.sheet, keep_ink=args.keep_ink)
     print("Saved a separate mesh. Check the corrected region before reuse.")
 
@@ -193,6 +295,11 @@ def main(argv=None):
     ap.add_argument("--level", type=int, choices=range(5), default=0)
     ap.add_argument("--origin", type=int, nargs=3, default=[0, 0, 0])
     ap.add_argument("--at", type=int, nargs=2, required=True, metavar=("ROW", "COL"))
+    ap.add_argument(
+        "--wide",
+        action="store_true",
+        help="Show ±32 voxels. Allow edits up to ±24 with supporting CT.",
+    )
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--view", type=Path, help="New two-plane PNG")
     mode.add_argument("--apply", nargs=2, metavar=("VIEW_ID", "DEPTH"))

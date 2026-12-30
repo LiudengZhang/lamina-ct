@@ -14,6 +14,8 @@
 
 [Check one depth on a completed span](EXTEND.md#check-one-depth-on-a-large-span). In nine development tasks a simulated mark brought one of three failures below the threshold and lost none of six passes. At two further locations [both orientations failed at each site](results/span_mark.md). Three suggested sites had no reference crossing in view.
 
+[Follow the layer beyond the original depth view](EXTEND.md#when-the-sheet-leaves-the-depth-view). One additional development failure passed with a simulated depth outside ±16. [Three later locations](results/span_wide.md) showed no extra rescues at the simulated reference depths. A wrong mark can still move hundreds of cells.
+
 ## Continue from one side
 
 [Run the new CPU extension command](EXTEND.md) with one approved strip and no enclosing rim. It can find an uneven boundary, preserve the existing trace inside the square and write only to a copy. On a [real PHerc0814 edge](EXTEND.md#a-real-boundary-on-pherc0814) it proposed 1,550 new coordinates and preserved all 292,816 other entries. The original scan has no ground truth there.

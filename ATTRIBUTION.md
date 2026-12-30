@@ -88,3 +88,5 @@ The [second-fit predictions](examples/span_stiff), [comparison figure](results/s
 The [zero-aware span study](results/span_sparse.md) uses the same sources and two [additional chart locations](benchmark/span_sparse.json). It includes simulated zero-filled CT slices. Derived data and local surface exports retain CC BY-NC 4.0 (G. Angelotti et al., 2026).
 
 The [single-depth span tests](results/span_mark.md) reuse those sources, the two-strip mask and two [further draws](benchmark/span_mark.json) from PHerc1447 and PHerc1667. One orientation transposes the mask. All simulated gaps, local CT views, surface exports and derived measurements retain CC BY-NC 4.0 (G. Angelotti et al., 2026).
+
+The [wider depth experiment](results/span_wide.md) uses the same registered scans, the two-strip mask and three further masked windows on PHerc1447 and PHerc1667. The [draw record](benchmark/span_wide.json) contains checksums. The measurements and locally generated views and meshes retain CC BY-NC 4.0 (G. Angelotti et al., 2026).

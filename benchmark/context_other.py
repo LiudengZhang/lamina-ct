@@ -13,12 +13,26 @@ from .build_holdouts import get_mesh
 from .context_cases import FILE
 
 
-def other(mesh, *, next_pair=False, sparse_pair=False, mark_pair=False):
-    if sum((next_pair, sparse_pair, mark_pair)) > 1:
+def other(
+    mesh,
+    *,
+    next_pair=False,
+    sparse_pair=False,
+    mark_pair=False,
+    wide_pair=False,
+    confirm_pair=False,
+):
+    if sum((next_pair, sparse_pair, mark_pair, wide_pair, confirm_pair)) > 1:
         raise ValueError("Choose one draw")
     seed = 2026123011 if next_pair else 2026123007
     seed = 2026123012 if sparse_pair else seed
-    rng = np.random.default_rng(2026123013 if mark_pair else seed)
+    extended = wide_pair or confirm_pair
+    prior = [x[0] for x in other(mesh, mark_pair=True)] if extended else []
+    if confirm_pair:
+        prior.extend(x[0] for x in other(mesh, wide_pair=True))
+    seed = 2026123013 if mark_pair else seed
+    seed = 2026123014 if wide_pair else seed
+    rng = np.random.default_rng(2026123015 if confirm_pair else seed)
     for src in v.SOURCES:
         xyz = get_mesh(mesh, src)
         valid = binary_erosion((np.isfinite(xyz) & (xyz > 0)).all(-1), iterations=2)
@@ -33,16 +47,17 @@ def other(mesh, *, next_pair=False, sparse_pair=False, mark_pair=False):
         boxes.extend(
             (*x["origin"], 80, 128) for x in bm.OLD + bm.NEW if x["mesh"] == src["mesh"]
         )
-        if next_pair or sparse_pair or mark_pair:
+        if next_pair or sparse_pair or mark_pair or extended:
             old = json.loads(FILE.with_name("context_other.json").read_text())
-            if sparse_pair or mark_pair:
+            if sparse_pair or mark_pair or extended:
                 old.extend(
                     json.loads(FILE.with_name("span_stiff.json").read_text())["cases"]
                 )
-            if mark_pair:
+            if mark_pair or extended:
                 old.extend(
                     json.loads(FILE.with_name("span_sparse.json").read_text())["cases"]
                 )
+            old.extend(prior)
             boxes.extend(
                 (*row["origin"], 200, 200) for row in old if row["mesh"] == src["mesh"]
             )
@@ -55,6 +70,8 @@ def other(mesh, *, next_pair=False, sparse_pair=False, mark_pair=False):
             for r, c, h, w in boxes:
                 valid[max(0, r - 15) : r + h + 15, max(0, c - 15) : c + w + 15] = False
             good = _squares(valid, 200)
+        if confirm_pair and not good.any():
+            continue
         n = 200
         r, c = map(int, np.unravel_index(rng.choice(np.flatnonzero(good)), good.shape))
         factor = 2 ** int(src["ct"].split("/")[-1])
@@ -71,10 +88,16 @@ def other(mesh, *, next_pair=False, sparse_pair=False, mark_pair=False):
                 prefix = (
                     "__stiff_" if next_pair else "__sparse_" if sparse_pair else "__"
                 )
-                if mark_pair:
+                if mark_pair or extended:
                     if layout != "between":
                         continue
-                    prefix = "__mark_"
+                    prefix = (
+                        "__confirm_"
+                        if confirm_pair
+                        else "__wide_"
+                        if wide_pair
+                        else "__mark_"
+                    )
                 case = {
                     "name": src["surface"] + prefix + layout,
                     "origin": [r, c],
