@@ -35,7 +35,7 @@ We evaluated 40 × 40 masks at 22 additional locations on 14 previously sampled 
 | Papyrus Fill CT | 94.04 | 0/22 | 12/90 |
 | Thin plate | 85.72 | 4/22 | 34/90 |
 
-Lamina scored higher than Papyrus Fill CT at 12 of the 22 locations. Papyrus Fill CT scored higher at the remaining 10. The paired score difference (Lamina minus Papyrus Fill CT) had a mean of 1.98 points and a median of 0.27 points. In the worst Lamina repair, 8.125% of vertices were unmatched or reached the error cutoff. [Paired results](results/auto.md) · [Later locations](results/auto.csv) · [Development locations](results/auto_dev.csv)
+Lamina scored higher than Papyrus Fill CT at 12 of the 22 locations. Papyrus Fill CT scored higher at the remaining 10. The paired score difference (Lamina minus Papyrus Fill CT) had a mean of 1.98 points and a median of 0.27 points. The mean difference came largely from PHerc1447. Without its five holes, the means were 97.01 for Lamina and 97.22 for Papyrus Fill CT. In the worst Lamina repair, 8.125% of vertices were unmatched or reached the error cutoff. [Paired results](results/auto.md) · [Later locations](results/auto.csv) · [Development locations](results/auto_dev.csv)
 
 The [homepage figure](results/enclosed.png) uses the reference, Adaptive and Papyrus Fill CT columns from rows 2 and 4 of the [full figure](results/auto.jpg). The thin plate scored higher than Adaptive on PHerc1447 Next 00.
 
