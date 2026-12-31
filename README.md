@@ -1,25 +1,47 @@
 # Lamina CT
 
-**Local repair of papyrus surfaces from X-ray CT**
+**Repair small, enclosed gaps in a papyrus surface mesh using local X-ray CT.**
 
-A trace that jumps to a neighboring sheet mixes two layers in the flattened image. Lamina CT repairs small, enclosed gaps without retracing the surrounding papyrus. You can inspect the repair offline, leave uncertain regions open and save a new `tifxyz` mesh.
-
-The [solver](STUDIES.md#what-changed-in-the-solver) tracks shifts between neighboring CT profiles while holding the traced rim fixed. It runs on a CPU without training or manual marks.
+A single jump to a neighboring sheet can mix two layers in the flattened image. When the rim of a gap is already traced, Lamina uses it to reconstruct just the missing patch. The fit runs on a CPU without a trained model or manual marks.
 
 [Try the offline demo](#try-the-offline-demo) · [Install](#use-your-own-mesh) · [View results](#evaluation)
+
+## How can we follow the same sheet across a gap?
+
+A line through the rolled papyrus crosses several sheets, each visible as a peak in CT intensity. The peaks can look nearly identical, yet they shift together as the sheets bend. **Lamina uses the traced rim to identify the sheet and the shift between neighboring profiles to estimate its slope.**
+
+<picture>
+  <source media="(max-width: 760px)" srcset="results/phase-mobile.svg">
+  <img src="results/phase.svg" alt="Two neighboring profiles A and B cross a stack of curved sheets. Their intensity peaks shift by Δz. Combining local shifts with a fixed rim recovers the bend across the gap.">
+</picture>
+
+**Figure 1. From CT profiles to a surface (schematic).** Lamina samples CT perpendicular to a smooth initial surface at neighboring points A and B. It estimates their relative depth shift Δz from differences in Fourier phase, then fits a surface to the shifts across the gap while keeping the rim fixed.
+
+<details>
+<summary>How the traced rim guides the fit</summary>
+
+Along the known rim, we can measure how much the estimated shifts disagree with the trace. If they suggest large corrections along a smooth rim, Lamina penalizes bending more strongly inside the gap.
+
+The [solver](lamina/flow.py) combines shifts at three spatial periods in a weighted least-squares fit. At fine scales it also compares the local CT profile with a template from the rim. The [adaptive bending penalty](lamina/alternative.py) uses only the traced rim and its CT profiles. [Method and development history](STUDIES.md#what-changed-in-the-solver)
+
+</details>
+
+## Reconstruction on real CT
+
+We hid a 40 × 40 patch on each of two published surfaces and reconstructed it with Lamina and Papyrus Fill CT. The CT sections show how closely each prediction follows the withheld trace.
 
 <a href="results/auto.jpg"><picture>
   <source media="(max-width: 760px)" srcset="results/enclosed-mobile.png">
   <img src="results/enclosed.png" alt="Two 40 × 40 holes on PHerc1447 and PHerc0483A. Each shows the withheld surface, Lamina and Papyrus Fill CT above the matching CT section.">
 </picture></a>
 
-**Figure 1. Reconstruction of two simulated gaps.** Gold boxes mark the 40 × 40 regions hidden from each method. The corresponding CT sections show the reference in cyan and each prediction in pink. Lamina scored higher in panel a and Papyrus Fill CT in panel b. [Geometry scores](results/auto.md) range from 0 to 100. Scale bars, 0.5 mm.
+**Figure 2. Two simulated gaps on different scrolls.** Gold boxes outline the hidden regions. Cyan marks the reference and pink the prediction. Lamina scored higher in panel a and Papyrus Fill CT in panel b. [Geometry scores](results/auto.md) range from 0 to 100. Scale bars, 0.5 mm.
 
 ## Try the offline demo
 
 [Download ZIP (4.9 MiB)](https://raw.githubusercontent.com/LiudengZhang/lamina-ct/main/examples/gap_1158.zip) · [Full walkthrough](START.md)
 
-In an existing gap in the **PHerc0814** mesh, the proposed trace crosses a dark interval where the path of the sheet is unclear. Try leaving just that part open.
+Try repairing an existing gap in the **PHerc0814** mesh. The proposed trace crosses a dark interval where the path of the sheet is unclear. Leave that part open and export the rest to a new `tifxyz` mesh.
 
 1. Extract the ZIP and open `gap_1158.html` in a desktop browser. No installation is required.
 2. In **XY slices**, toggle **Proposal** to compare the trace with the underlying CT.
@@ -28,13 +50,32 @@ In an existing gap in the **PHerc0814** mesh, the proposed trace crosses a dark 
 
 [![Three views of the same PHerc0814 repair. The green trace stops across the striped area after 292 vertices are left open.](results/partial-repair.gif)](results/roundtrip.md)
 
-**Figure 2. Partial repair of an existing gap.** The green trace stops at the excluded region. The stripes cover 271 vertices with weak signal (orange) and 21 disconnected vertices. The export retains **866 of 1,158** proposed vertices. [Still images and controls](PARTIAL.md)
+**Figure 3. Partial repair of an existing gap.** The green trace stops at the excluded region. The stripes cover 271 vertices with weak signal (orange) and 21 disconnected vertices. The export retains **866 of 1,158** proposed vertices. [Still images and controls](PARTIAL.md)
 
 On the full mesh, all 1,428,486 grid entries outside the gap stayed unchanged. [VC3D readback](results/roundtrip.md) verified the saved coordinates and triangle connectivity. The true surface inside this gap is unknown.
 
 ## Evaluation
 
 To measure accuracy, we masked parts of published surfaces on real CT and compared each reconstruction with the withheld geometry. A task failed if more than 10% of target vertices were unmatched or deviated along the surface normal by at least half the local layer spacing.
+
+### Small enclosed gaps across scans
+
+At [22 additional locations on 14 previously sampled scans](results/auto.md), Lamina and Papyrus Fill CT both passed every 40 × 40 repair. Each score covers all 1,600 hidden vertices (100 is best).
+
+| Method | Mean score | Failures |
+|:---|---:|---:|
+| **Lamina CT** | **96.02** | **0/22** |
+| Papyrus Fill CT | 94.04 | 0/22 |
+| Thin plate | 85.72 | 4/22 |
+
+Lamina scored higher at 12 locations and Papyrus Fill CT at 10. Most of the mean difference came from PHerc1447. Excluding its five gaps, the means were 97.01 and 97.22, respectively.
+
+<details>
+<summary>What did adapting the bending penalty change?</summary>
+
+On these same 22 gaps, the [fixed-penalty solver](results/auto.md#paired-score-changes) averaged 94.86 points. The adaptive fit averaged 96.02. Nine scores rose, ten stayed the same and three fell. Both fits passed all 22 tasks.
+
+</details>
 
 ### Matched tasks on PHerc0139
 
@@ -49,18 +90,6 @@ Lamina passed **42 of 42 tasks**. GrowPatch → SurfNet passed 39, with [one edg
 | SurfNet alone | 20 | 22 |
 
 We tested 42 of the 80 tasks in the published subset80 benchmark. Lamina used one solver per mask layout and no manual marks. The other rows come from [published results on the same masks](DECEMBER.md#what-the-comparison-shows). Locations recur across layouts and overlap development.
-
-### Other scrolls
-
-At [22 additional locations on 14 previously sampled scans](results/auto.md), Lamina and Papyrus Fill CT both passed every 40 × 40 repair. Each score covers all 1,600 hidden vertices (100 is best).
-
-| Method | Mean score | Failures |
-|:---|---:|---:|
-| **Lamina CT** | **96.02** | **0/22** |
-| Papyrus Fill CT | 94.04 | 0/22 |
-| Thin plate | 85.72 | 4/22 |
-
-Lamina scored higher at 12 locations and Papyrus Fill CT at 10. Most of the mean difference came from PHerc1447. Excluding its five gaps, the means were 97.01 and 97.22, respectively.
 
 [Results by case](DECEMBER.md) · [Reproduction guide](benchmark/README.md)
 
@@ -105,7 +134,7 @@ One-sided extension failed on [17 of 20 tests](results/cross_side.csv) on PHerc1
 
 [![The same CT slice shows the approved strip, thin-plate extrapolation, Lamina and the withheld reference.](results/edges.jpg)](results/edges.md)
 
-**Figure 3. PHerc0139, winding 059.** Lamina (green) follows the bend while the thin plate (orange) crosses layers. The proportions of unmatched vertices or large errors were [6.72% and 59.59%](results/edges.md#follow-the-turn-on-winding-059), respectively.
+**Figure 4. PHerc0139, winding 059.** Lamina (green) follows the bend while the thin plate (orange) crosses layers. The proportions of unmatched vertices or large errors were [6.72% and 59.59%](results/edges.md#follow-the-turn-on-winding-059), respectively.
 
 </details>
 
